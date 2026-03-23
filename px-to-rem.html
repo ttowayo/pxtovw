@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0 user-scalable=no"
+    />
+    <title>PX ↔ REM Converter</title>
+    <link rel="icon" href="favicon.ico" />
+    <meta name="title" content="PX ↔ REM 계산기" />
+    <meta
+      name="description"
+      content="PX-REM 변환기는 기준 폰트 크기를 바탕으로 픽셀(px)과 렘(rem) 단위 간의 변환을 쉽고 빠르게 도와주는 계산기입니다."
+    />
+    <meta
+      name="keywords"
+      content="PX-REM 변환기, px to rem convert, px to rem, rem to px, rem to px convert, rem 계산기, 루트 폰트, CSS 접근성, 반응형 폰트"
+    />
+    <meta
+      property="og:title"
+      content="PX-REM 변환기 | px to rem | rem to px | CSS 단위 변환"
+    />
+    <meta property="og:site_name" content="PX-REM 변환기" />
+    <meta
+      property="og:description"
+      content="PX-REM 변환기는 기준 폰트 크기를 바탕으로 픽셀(px)과 렘(rem) 단위 간의 변환을 쉽고 빠르게 도와줍니다."
+    />
+    <meta property="og:url" content="https://pxtovw.co.kr/px-to-rem.html" />
+    <meta property="og:image" content="https://pxtovw.co.kr/img/og.png" />
+    <!-- site verification -->
+    <meta
+      name="naver-site-verification"
+      content="20103ff533a39100e375ea8cc675b287b31cadb6"
+    />
+    <meta
+      name="google-site-verification"
+      content="vIfbWBh0H5UPBCqtAVVb7PiNFfPiswQ6N6SRisPMDTs"
+    />
+    <!-- font add -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-9S15LY0JFE"
+    ></script>
+    <!-- adsbygoogle -->
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9223960755326477"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-9S15LY0JFE");
+    </script>
+    <!-- Google Tag Manager -->
+    <script>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != "dataLayer" ? "&l=" + l : "";
+        j.async = true;
+        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, "script", "dataLayer", "GTM-W9S8HFM9");
+    </script>
+    <!-- End Google Tag Manager -->
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/reset.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="visit-section">
+        <div class="visit-box">
+          <p>Visit Total : <span id="visit-total">0</span></p>
+          <p>Today : <span id="visit-today">0</span></p>
+          <p>Yesterday : <span id="visit-yesterday">0</span></p>
+        </div>
+        <div class="right-tools">
+          <select
+            class="blog-select"
+            onchange="if (this.value) location.href = this.value;"
+          >
+            <option value="">📖 블로그 및 문서</option>
+            <option value="how-to-use.html">📖 사용법 보기</option>
+            <option value="blog-css-units.html">📐 CSS 단위 가이드</option>
+            <option value="blog-responsive-design.html">
+              📱 반응형 디자인
+            </option>
+            <option value="blog-mobile-first.html">📱 모바일 퍼스트</option>
+            <option value="blog-css-best-practices.html">
+              🎨 CSS 모범 사례
+            </option>
+            <option value="blog-viewport-units.html">📐 뷰포트 단위</option>
+          </select>
+          <div class="version-info">
+            <button id="version-btn" class="version-btn">
+              v1.1.0 <span>▼</span>
+            </button>
+            <div class="version-modal" id="version-modal">
+              <h3>
+                업데이트 노트
+                <button
+                  type="button"
+                  class="close-version-btn"
+                  id="close-version-btn"
+                >
+                  &times;
+                </button>
+              </h3>
+              <div class="version-item">
+                <strong>v1.1.0 (2026.03.23)</strong>
+                <ul>
+                  <li>PX ↔ REM 변환기 및 CSS Clamp 생성기 기능 추가</li>
+                  <li>상단 네비게이션(GNB) 추가 및 보조 도구 사용성 개선</li>
+                  <li>모바일 환경 UI 최적화(가독성 개편 및 vw 적용 확대)</li>
+                </ul>
+              </div>
+              <div class="version-item">
+                <strong>v1.0.1 (2026.03.23)</strong>
+                <ul>
+                  <li>
+                    CSS "속성삭제" 체크 시 주석이 포함된 경우 발생하는 변환 오류
+                    수정
+                  </li>
+                  <li>광고 배너 높이 조정</li>
+                </ul>
+              </div>
+              <div class="version-item">
+                <strong>v1.0.0 (2024.10.01)</strong>
+                <ul>
+                  <li>PX ↔ VW 양방향 변환 기본 기능 출시</li>
+                  <li>Breakpoints 프리셋 제공 및 CSS 텍스트 일괄 변환 지원</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GNB Menu -->
+      <nav class="gnb-menu">
+        <div class="gnb-menu-inner">
+          <a href="index.html" class="gnb-item">PX ↔ VW</a>
+          <a href="px-to-rem.html" class="gnb-item active">PX ↔ REM</a>
+          <a href="clamp-generator.html" class="gnb-item"
+            >CSS Clamp Generator</a
+          >
+        </div>
+      </nav>
+
+      <div class="main-box">
+        <div class="ad-banner left">
+          <div class="pc">
+            <script src="https://ads-partners.coupang.com/g.js"></script>
+            <script>
+              new PartnersCoupang.G({
+                id: 666605,
+                template: "carousel",
+                trackingCode: "AF6310726",
+                width: "160",
+                height: "860",
+                tsource: "",
+              });
+            </script>
+          </div>
+          <div class="mo">
+            <script src="https://ads-partners.coupang.com/g.js"></script>
+            <script>
+              new PartnersCoupang.G({
+                id: 666606,
+                template: "carousel",
+                trackingCode: "AF6310726",
+                width: "100%",
+                height: "90",
+                tsource: "",
+              });
+            </script>
+          </div>
+          <span
+            >이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의
+            수수료를 제공받습니다.</span
+          >
+        </div>
+        <div class="main">
+          <div class="convert-section">
+            <div class="convert-box-section">
+              <div class="convert-box" id="px-to-rem-box">
+                <h2>PX to REM</h2>
+                <h3>Root Font Size</h3>
+                <div class="vw-preset-group">
+                  <button type="button" class="rem-preset-btn" data-value="10">
+                    10px
+                  </button>
+                  <button type="button" class="rem-preset-btn" data-value="12">
+                    12px
+                  </button>
+                  <button type="button" class="rem-preset-btn" data-value="14">
+                    14px
+                  </button>
+                  <button type="button" class="rem-preset-btn" data-value="16">
+                    16px
+                  </button>
+                  <button type="button" class="rem-preset-btn" data-value="20">
+                    20px
+                  </button>
+                  <button type="button" class="rem-preset-btn" data-value="24">
+                    24px
+                  </button>
+                </div>
+                <input type="number" id="rem1-root" value="16" /> PX / 소수점 :
+                <input
+                  type="number"
+                  id="rem1-float"
+                  value="3"
+                  min="0"
+                  max="5"
+                />
+                <div class="row">
+                  <input type="number" id="rem-px-input" placeholder="PX" />
+                  <input
+                    type="text"
+                    id="rem-output"
+                    placeholder="REM"
+                    readonly
+                  />
+                  <label style="margin-left: 6px"
+                    ><input
+                      type="checkbox"
+                      id="rem-unit-check"
+                      checked
+                    />단위포함(rem)</label
+                  >
+                </div>
+                <div class="btn-box">
+                  <button id="px-to-rem-btn">
+                    <span style="margin-right: 4px">🧮</span>Convert
+                  </button>
+                  <button type="button" id="rem-copy-btn">
+                    <span style="margin-right: 4px">📋</span>Copy
+                  </button>
+                  <button type="button" id="rem-clear-btn">
+                    <span style="margin-right: 4px">🗑️</span>Clear
+                  </button>
+                </div>
+              </div>
+              <div class="css-box" id="css-rem1-box">
+                <div class="css-header">
+                  Root Font Size
+                  <input type="number" id="css-rem1-root" value="16" /> PX /
+                  소수점 :
+                  <input
+                    type="number"
+                    id="css-rem1-float"
+                    value="3"
+                    min="0"
+                    max="5"
+                  />
+                  <label>
+                    <input
+                      type="checkbox"
+                      id="css-rem1-remove"
+                    />속성삭제(Remove property)
+                  </label>
+                </div>
+                <div class="textarea-box">
+                  <textarea
+                    id="css-rem1-input"
+                    placeholder="Enter the source"
+                  ></textarea>
+                  <textarea id="css-rem1-output" readonly></textarea>
+                </div>
+                <div class="button-box">
+                  <button id="css-rem1-btn">
+                    <span style="margin-right: 4px">🧮</span>Convert
+                  </button>
+                  <button id="css-rem1-copy-btn">
+                    <span style="margin-right: 4px">📋</span>Copy
+                  </button>
+                  <button type="button" id="css-rem1-clear-btn">
+                    <span style="margin-right: 4px">🗑️</span>Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="convert-box-section">
+              <div class="convert-box" id="rem-to-px-box">
+                <h2>REM to PX</h2>
+                <h3>Root Font Size</h3>
+                <div class="vw-preset-group">
+                  <button type="button" class="rem2-preset-btn" data-value="10">
+                    10px
+                  </button>
+                  <button type="button" class="rem2-preset-btn" data-value="12">
+                    12px
+                  </button>
+                  <button type="button" class="rem2-preset-btn" data-value="14">
+                    14px
+                  </button>
+                  <button type="button" class="rem2-preset-btn" data-value="16">
+                    16px
+                  </button>
+                  <button type="button" class="rem2-preset-btn" data-value="20">
+                    20px
+                  </button>
+                  <button type="button" class="rem2-preset-btn" data-value="24">
+                    24px
+                  </button>
+                </div>
+                <input type="number" id="rem2-root" value="16" /> PX /
+                <label
+                  ><input type="checkbox" id="rem-px-no-float" checked /> 소수점
+                  없음(반올림)</label
+                >
+                <div class="row">
+                  <input type="number" id="rem-input" placeholder="REM" />
+                  <input
+                    type="text"
+                    id="rem-px-output"
+                    placeholder="PX"
+                    readonly
+                  />
+                  <label style="margin-left: 6px"
+                    ><input
+                      type="checkbox"
+                      id="rem-px-unit-check"
+                      checked
+                    />단위포함(px)</label
+                  >
+                </div>
+                <div class="btn-box">
+                  <button id="rem-to-px-btn">
+                    <span style="margin-right: 4px">🧮</span>Convert
+                  </button>
+                  <button type="button" id="rem-px-copy-btn">
+                    <span style="margin-right: 4px">📋</span>Copy
+                  </button>
+                  <button type="button" id="rem-px-clear-btn">
+                    <span style="margin-right: 4px">🗑️</span>Clear
+                  </button>
+                </div>
+              </div>
+              <div class="css-box" id="css-rem2-box">
+                <div class="css-header">
+                  Root Font Size
+                  <input type="number" id="css-rem2-root" value="16" /> PX
+                  <label
+                    ><input
+                      type="checkbox"
+                      id="css-rem2-remove"
+                    />속성삭제(Remove property)</label
+                  >
+                  <label style="margin-left: 8px"
+                    ><input type="checkbox" id="css-rem2-no-float" checked />
+                    소수점 없음(반올림)</label
+                  >
+                </div>
+                <div class="textarea-box">
+                  <textarea
+                    id="css-rem2-input"
+                    placeholder="Enter the source"
+                  ></textarea>
+                  <textarea id="css-rem2-output" readonly></textarea>
+                </div>
+                <div class="button-box">
+                  <button id="css-rem2-btn">
+                    <span style="margin-right: 4px">🧮</span>Convert
+                  </button>
+                  <button id="css-rem2-copy-btn">
+                    <span style="margin-right: 4px">📋</span>Copy
+                  </button>
+                  <button type="button" id="css-rem2-clear-btn">
+                    <span style="margin-right: 4px">🗑️</span>Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ad-banner right">
+          <div class="pc">
+            <script src="https://ads-partners.coupang.com/g.js"></script>
+            <script>
+              new PartnersCoupang.G({
+                id: 666605,
+                template: "carousel",
+                trackingCode: "AF6310726",
+                width: "160",
+                height: "860",
+                tsource: "",
+              });
+            </script>
+          </div>
+          <div class="mo">
+            <script src="https://ads-partners.coupang.com/g.js"></script>
+            <script>
+              new PartnersCoupang.G({
+                id: 666606,
+                template: "carousel",
+                trackingCode: "AF6310726",
+                width: "100%",
+                height: "90",
+                tsource: "",
+              });
+            </script>
+          </div>
+          <span
+            >이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의
+            수수료를 제공받습니다.</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- 모바일 전환 버튼 -->
+    <button class="mobile-toggle-btn" id="mobile-toggle-rem-btn">
+      PX to REM
+    </button>
+    <!-- Supabase 클라이언트 라이브러리 -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/script.js"></script>
+    <script src="js/rem.js"></script>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript
+      ><iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-W9S8HFM9"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+      ></iframe
+    ></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9223960755326477"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

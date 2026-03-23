@@ -92,47 +92,79 @@
           <p>Today : <span id="visit-today">0</span></p>
           <p>Yesterday : <span id="visit-yesterday">0</span></p>
         </div>
-        <div class="blog-links-container">
-          <div class="blog-links">
-            <a href="how-to-use.html" class="blog-link">📖 사용법 보기</a>
-            <a href="blog-css-units.html" class="blog-link"
-              >📐 CSS 단위 가이드</a
-            >
-            <a href="blog-responsive-design.html" class="blog-link"
-              >📱 반응형 디자인</a
-            >
-            <a href="blog-mobile-first.html" class="blog-link"
-              >📱 모바일 퍼스트</a
-            >
-            <a href="blog-css-best-practices.html" class="blog-link"
-              >🎨 CSS 모범 사례</a
-            >
-            <a href="blog-viewport-units.html" class="blog-link"
-              >📐 뷰포트 단위</a
-            >
-          </div>
-        </div>
-        <div class="version-info">
-          <button id="version-btn" class="version-btn">v1.0.1 <span style="font-size:10px;">▼</span></button>
-          <div class="version-modal" id="version-modal">
-            <h3>업데이트 노트 <button type="button" class="close-version-btn" id="close-version-btn">&times;</button></h3>
-            <div class="version-item">
-              <strong>v1.0.1 (2026.03.23)</strong>
-              <ul>
-                <li>CSS "속성삭제" 체크 시 주석이 포함된 경우 발생하는 변환 오류 수정</li>
-                <li>광고 배너 높이 조정</li>
-              </ul>
-            </div>
-            <div class="version-item">
-              <strong>v1.0.0 (2024.10.01)</strong>
-              <ul>
-                <li>PX ↔ VW 양방향 변환 기본 기능 출시</li>
-                <li>Breakpoints 프리셋 제공 및 CSS 텍스트 일괄 변환 지원</li>
-              </ul>
+        <div class="right-tools">
+          <select
+            class="blog-select"
+            onchange="if (this.value) location.href = this.value;"
+          >
+            <option value="">📖 블로그 및 문서</option>
+            <option value="how-to-use.html">📖 사용법 보기</option>
+            <option value="blog-css-units.html">📐 CSS 단위 가이드</option>
+            <option value="blog-responsive-design.html">
+              📱 반응형 디자인
+            </option>
+            <option value="blog-mobile-first.html">📱 모바일 퍼스트</option>
+            <option value="blog-css-best-practices.html">
+              🎨 CSS 모범 사례
+            </option>
+            <option value="blog-viewport-units.html">📐 뷰포트 단위</option>
+          </select>
+          <div class="version-info">
+            <button id="version-btn" class="version-btn">
+              v1.1.0 <span>▼</span>
+            </button>
+            <div class="version-modal" id="version-modal">
+              <h3>
+                업데이트 노트
+                <button
+                  type="button"
+                  class="close-version-btn"
+                  id="close-version-btn"
+                >
+                  &times;
+                </button>
+              </h3>
+              <div class="version-item">
+                <strong>v1.1.0 (2026.03.23)</strong>
+                <ul>
+                  <li>PX ↔ REM 변환기 및 CSS Clamp 생성기 기능 추가</li>
+                  <li>상단 네비게이션(GNB) 추가 및 보조 도구 사용성 개선</li>
+                  <li>모바일 환경 UI 최적화(가독성 개편 및 vw 적용 확대)</li>
+                </ul>
+              </div>
+              <div class="version-item">
+                <strong>v1.0.1 (2026.03.23)</strong>
+                <ul>
+                  <li>
+                    CSS "속성삭제" 체크 시 주석이 포함된 경우 발생하는 변환 오류
+                    수정
+                  </li>
+                  <li>광고 배너 높이 조정</li>
+                </ul>
+              </div>
+              <div class="version-item">
+                <strong>v1.0.0 (2024.10.01)</strong>
+                <ul>
+                  <li>PX ↔ VW 양방향 변환 기본 기능 출시</li>
+                  <li>Breakpoints 프리셋 제공 및 CSS 텍스트 일괄 변환 지원</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- GNB Menu -->
+      <nav class="gnb-menu">
+        <div class="gnb-menu-inner">
+          <a href="index.html" class="gnb-item active">PX ↔ VW</a>
+          <a href="px-to-rem.html" class="gnb-item">PX ↔ REM</a>
+          <a href="clamp-generator.html" class="gnb-item"
+            >CSS Clamp Generator</a
+          >
+        </div>
+      </nav>
+
       <div class="main-box">
         <div class="ad-banner left">
           <div class="pc">
