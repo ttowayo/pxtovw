@@ -4,11 +4,14 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0 user-scalable=no"
+      content="width=device-width, initial-scale=1.0"
     />
     <title>PX to VW 변환기 (픽셀 ↔ 뷰포트) | CSS 단위 계산기</title>
     <link rel="icon" href="favicon.ico" />
     <link rel="canonical" href="https://pxtovw.co.kr/" />
+    <link rel="alternate" hreflang="ko" href="https://pxtovw.co.kr/" />
+    <link rel="alternate" hreflang="en" href="https://pxtovw.co.kr/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://pxtovw.co.kr/en/" />
     <meta
       name="title"
       content="PX to VW 변환기 | 반응형 CSS 단위 자동 계산기"
@@ -58,6 +61,46 @@
         "description": "픽셀(px)과 뷰포트(vw) 단위를 양방향으로 쉽게 변환해주는 반응형 웹 디자인을 위한 프론트엔드 개발자 도구입니다.",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "All"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "px를 vw로 변환하는 공식은 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "vw 값 = (변환할 px 값 ÷ 기준 뷰포트 너비 px) × 100입니다. 예를 들어 1920px 기준 시안에서 96px는 (96 ÷ 1920) × 100 = 5vw가 됩니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "기준 뷰포트 너비는 몇으로 설정해야 하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "디자인 시안의 아트보드 너비를 그대로 입력하면 됩니다. 데스크톱 시안은 보통 1920px 또는 1440px, 모바일 시안은 375px 또는 360px이 많이 사용됩니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "폰트 크기도 vw로 변환해도 되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "가능하지만 주의가 필요합니다. 작은 화면에서 글자가 너무 작아지거나 큰 화면에서 지나치게 커질 수 있으므로, clamp() 함수로 최소·최대 크기를 제한하는 것을 권장합니다. 또한 vw로만 지정된 폰트는 브라우저 확대/축소가 잘 동작하지 않아 접근성에 불리할 수 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "CSS 코드 전체를 한 번에 vw로 변환할 수 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네. 이 페이지의 CSS 일괄 변환 도구에 CSS 코드를 붙여넣으면 코드 안의 모든 px 값을 찾아 한 번에 vw로 변환해 줍니다. 반대로 vw를 px로 되돌리는 변환도 지원합니다."
+            }
+          }
+        ]
       }
     </script>
     <!-- site verification -->
@@ -136,6 +179,7 @@
                 <option value="blog-mobile-font-responsive.html">✍️ 모바일 폰트 계산법</option>
                 <option value="blog-vw-accessibility.html">♿ VW와 웹 접근성</option>
               </select>
+              <a href="en/index.html" class="gnb-item" style="text-decoration: none">🇺🇸 EN</a>
             </div>
           </div>
         </div>
@@ -143,6 +187,9 @@
           <div class="gnb-menu-inner">
             <a href="index.html" class="gnb-item active">PX ↔ VW</a>
             <a href="px-to-rem.html" class="gnb-item">PX ↔ REM</a>
+            <a href="px-to-em.html" class="gnb-item">PX ↔ EM</a>
+            <a href="letter-spacing.html" class="gnb-item">Letter Spacing</a>
+            <a href="line-height.html" class="gnb-item">Line Height</a>
             <a href="clamp-generator.html" class="gnb-item">CSS Clamp</a>
             <a href="flexbox-visualizer.html" class="gnb-item">Flex Layout</a>
             <a href="grid-generator.html" class="gnb-item">Grid Layout</a>
@@ -395,6 +442,18 @@
 
         <h3>4. 사용 시 주의사항</h3>
         <p>모든 요소를 VW로 만드는 것이 항상 정답은 아닙니다. 폰트의 경우 너무 작은 화면에서 글자가 읽기 힘들 정도로 작아질 수 있으므로, <code>clamp()</code> 함수를 함께 사용하거나 최소/최대 폰트 크기를 제한하는 것이 좋습니다. 또한 보더(Border) 두께나 미세한 그림자 효과 등은 고정 PX 단위를 사용하는 것이 시각적으로 더 깔끔합니다.</p>
+      </section>
+
+      <section class="tool-info-section">
+        <h2>자주 묻는 질문 (FAQ)</h2>
+        <h3>Q. px를 vw로 변환하는 공식은 무엇인가요?</h3>
+        <p>vw 값 = (변환할 px 값 ÷ 기준 뷰포트 너비 px) × 100입니다. 1920px 기준 시안에서 96px는 (96 ÷ 1920) × 100 = 5vw가 됩니다.</p>
+        <h3>Q. 기준 뷰포트 너비는 몇으로 설정해야 하나요?</h3>
+        <p>디자인 시안의 아트보드 너비를 그대로 입력하면 됩니다. 데스크톱 시안은 보통 1920px 또는 1440px, 모바일 시안은 375px 또는 360px이 많이 사용됩니다.</p>
+        <h3>Q. 폰트 크기도 vw로 변환해도 되나요?</h3>
+        <p>가능하지만 작은 화면에서 글자가 너무 작아질 수 있으므로 <a href="clamp-generator.html">clamp() 생성기</a>로 최소·최대 크기를 제한하는 것을 권장합니다. vw로만 지정된 폰트는 브라우저 확대/축소가 잘 동작하지 않아 접근성에 불리할 수 있습니다.</p>
+        <h3>Q. CSS 코드 전체를 한 번에 vw로 변환할 수 있나요?</h3>
+        <p>네. CSS 일괄 변환 도구에 코드를 붙여넣으면 모든 px 값을 한 번에 vw로 변환해 줍니다. 반대 방향(vw → px) 변환도 지원합니다.</p>
       </section>
     </div>
     <!-- 모바일 전환 버튼 -->

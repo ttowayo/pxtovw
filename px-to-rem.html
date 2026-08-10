@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0 user-scalable=no"
+      content="width=device-width, initial-scale=1.0"
     />
     <title>PX to REM 변환기 (픽셀 ↔ 렘) | 반응형 웹 접근성 CSS 도구</title>
     <link rel="icon" href="favicon.ico" />
@@ -60,6 +60,46 @@
         "operatingSystem": "All"
       }
     </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "1rem은 몇 px인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "1rem은 html 루트 요소의 폰트 크기와 같습니다. 대부분의 브라우저 기본값은 16px이므로 별도 설정이 없다면 1rem = 16px입니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "px를 rem으로 변환하는 공식은 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "rem 값 = 변환할 px 값 ÷ 루트 폰트 크기(px)입니다. 루트가 16px일 때 24px는 24 ÷ 16 = 1.5rem이 됩니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "html에 font-size: 62.5% 트릭은 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "html 요소에 font-size: 62.5%를 지정하면 기본 16px의 62.5%인 10px이 1rem이 되어, 1.6rem = 16px처럼 10 단위로 쉽게 계산할 수 있습니다. 이 도구에서 루트 폰트 크기를 10으로 설정하면 같은 환경으로 변환됩니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "왜 px 대신 rem을 사용해야 하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "사용자가 브라우저 설정에서 기본 글자 크기를 키우면 rem으로 지정된 모든 크기가 함께 커져 웹 접근성이 좋아집니다. px로 고정하면 사용자의 폰트 설정이 무시됩니다."
+            }
+          }
+        ]
+      }
+    </script>
     <!-- site verification -->
     <meta
       name="naver-site-verification"
@@ -110,6 +150,16 @@
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4275974341995601"
       crossorigin="anonymous"
     ></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://pxtovw.co.kr/" },
+          { "@type": "ListItem", "position": 2, "name": "PX to REM 변환기 (픽셀 ↔ 렘)", "item": "https://pxtovw.co.kr/px-to-rem.html" }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div class="container">
@@ -142,6 +192,9 @@
           <div class="gnb-menu-inner">
             <a href="index.html" class="gnb-item">PX ↔ VW</a>
             <a href="px-to-rem.html" class="gnb-item active">PX ↔ REM</a>
+            <a href="px-to-em.html" class="gnb-item">PX ↔ EM</a>
+            <a href="letter-spacing.html" class="gnb-item">Letter Spacing</a>
+            <a href="line-height.html" class="gnb-item">Line Height</a>
             <a href="clamp-generator.html" class="gnb-item">CSS Clamp</a>
             <a href="flexbox-visualizer.html" class="gnb-item">Flex Layout</a>
             <a href="grid-generator.html" class="gnb-item">Grid Layout</a>
@@ -374,6 +427,18 @@
 
         <h3>4. 도구 활용 및 실무 팁</h3>
         <p>상단의 <strong>Base Font Size</strong> 칸에 기준이 되는 폰트 크기를 입력하세요(기본 16px). 시안에 적힌 PX 값을 입력하면 즉시 REM 값으로 변환됩니다. 최근에는 CSS에서 <code>html { font-size: 62.5%; }</code>와 같은 트릭을 사용하여 1rem을 10px로 맞춰서 계산을 편하게 하는 경우도 많은데, 이 도구에서 Base를 10으로 설정하면 그런 환경에서도 정확한 변환이 가능합니다.</p>
+      </section>
+
+      <section class="tool-info-section">
+        <h2>자주 묻는 질문 (FAQ)</h2>
+        <h3>Q. 1rem은 몇 px인가요?</h3>
+        <p>1rem은 html 루트 요소의 폰트 크기와 같습니다. 대부분의 브라우저 기본값은 16px이므로 별도 설정이 없다면 1rem = 16px입니다.</p>
+        <h3>Q. px를 rem으로 변환하는 공식은 무엇인가요?</h3>
+        <p>rem 값 = 변환할 px 값 ÷ 루트 폰트 크기(px)입니다. 루트가 16px일 때 24px는 24 ÷ 16 = 1.5rem이 됩니다.</p>
+        <h3>Q. html에 font-size: 62.5% 트릭은 무엇인가요?</h3>
+        <p>html 요소에 font-size: 62.5%를 지정하면 10px이 1rem이 되어 1.6rem = 16px처럼 10 단위로 쉽게 계산할 수 있습니다. 이 도구에서 루트 폰트 크기를 10으로 설정하면 같은 환경으로 변환됩니다.</p>
+        <h3>Q. 왜 px 대신 rem을 사용해야 하나요?</h3>
+        <p>사용자가 브라우저 설정에서 기본 글자 크기를 키우면 rem으로 지정된 모든 크기가 함께 커져 웹 접근성이 좋아집니다. px로 고정하면 사용자의 폰트 설정이 무시됩니다.</p>
       </section>
     </div>
 
