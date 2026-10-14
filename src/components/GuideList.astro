@@ -1,0 +1,42 @@
+---
+import { GUIDES, GUIDE_CATEGORY, type GuideCategory, type Lang } from "../data/site";
+import { formatDate, readMinutes } from "../lib/text";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+// 각 글 본문으로 읽는 시간 계산
+const articles = import.meta.glob<string>("../legacy/**/*.article.html", { query: "?raw", import: "default", eager: true });
+const bodyOf = (href: string) => {
+  const key = Object.keys(articles).find((k) => k.endsWith(href.replace(/^\//, "").replace(".html", ".article.html")));
+  return key ? articles[key] : "";
+};
+
+const categories = (Object.keys(GUIDE_CATEGORY) as GuideCategory[]).filter((c) => GUIDES[lang].some((g) => g.category === c));
+const minLabel = (n: number) => (lang === "ko" ? `${n}분 읽기` : `${n} min read`);
+---
+
+{
+  categories.map((c) => (
+    <section class="guide-section-block">
+      <h2>{GUIDE_CATEGORY[c][lang]}</h2>
+      <p>{GUIDE_CATEGORY[c].desc[lang]}</p>
+      <div class="guide-cards">
+        {GUIDES[lang]
+          .filter((g) => g.category === c)
+          .map((g) => (
+            <a class:list={["guide-card", c === "start" && "is-featured"]} href={g.href}>
+              <strong>{g.title}</strong>
+              <span>{g.desc}</span>
+              <small>
+                {formatDate(g.updated ?? g.date, lang)} · {minLabel(readMinutes(bodyOf(g.href), lang))}
+              </small>
+            </a>
+          ))}
+      </div>
+    </section>
+  ))
+}

@@ -1,7 +1,7 @@
 export type Lang = "ko" | "en";
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.2.1";
+export const VERSION = "v3.3.0";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -188,34 +188,66 @@ export const PRESET_WIDTHS = [360, 375, 390, 768, 1024, 1280, 1440, 1920];
 
 export const basePath = (w: number) => `/px-to-vw/${w}.html`;
 
+export type GuideCategory = "start" | "vw" | "basics";
+
 export interface Guide {
   href: string;
   title: string;
   desc: string;
+  category: GuideCategory;
+  /** 작성일 (YYYY-MM-DD) */
+  date: string;
+  /** 크게 고쳐 쓴 날짜 (YYYY-MM-DD) */
+  updated?: string;
+  /** 글 끝에 연결할 도구 */
+  tool: { href: string; label: string };
 }
+
+export const GUIDE_CATEGORY: Record<GuideCategory, { ko: string; en: string; desc: { ko: string; en: string } }> = {
+  start: { ko: "시작하기", en: "Getting started", desc: { ko: "변환기를 처음 쓴다면 여기부터", en: "New here? Start with these" } },
+  vw: { ko: "VW 실무", en: "Working with vw", desc: { ko: "시안을 vw로 옮길 때 실제로 부딪히는 문제들", en: "Real problems when turning designs into vw" } },
+  basics: { ko: "CSS 기초", en: "CSS basics", desc: { ko: "단위와 반응형 설계의 기본 개념", en: "Core concepts of units and responsive design" } },
+};
+
+const VW_TOOL = { href: "/", label: "PX to VW 변환기" };
+const CLAMP_TOOL = { href: "/clamp-generator.html", label: "CSS Clamp 생성기" };
+const REM_TOOL = { href: "/px-to-rem.html", label: "PX ↔ REM 변환기" };
 
 export const GUIDES: Record<Lang, Guide[]> = {
   ko: [
-    { href: "/how-to-use.html", title: "PX-VW 변환기 사용법", desc: "기준 너비 설정부터 CSS 일괄 변환까지" },
-    { href: "/blog-1440px-conversion.html", title: "1440px 시안 변환 실무 가이드", desc: "디자이너 시안을 vw로 옮기는 실전 방법" },
-    { href: "/blog-mobile-font-responsive.html", title: "모바일 폰트 반응형 계산법", desc: "VW와 REM으로 가독성 지키기" },
-    { href: "/blog-clamp-vs-vw.html", title: "clamp() vs VW 차이점", desc: "폰트 반응형에 무엇을 써야 할까" },
-    { href: "/blog-when-not-to-use-vw.html", title: "VW를 쓰면 안 되는 5가지 경우", desc: "보더·폰트·접근성 주의사항" },
-    { href: "/blog-vw-accessibility.html", title: "VW 단위와 웹 접근성", desc: "브라우저 줌 문제 해결 방법" },
-    { href: "/blog-viewport-units.html", title: "뷰포트 단위 심화", desc: "vw, vh, vmin, vmax, dvh 활용" },
-    { href: "/blog-css-units.html", title: "CSS 단위 완벽 가이드", desc: "px, vw, rem, em, % 비교" },
-    { href: "/blog-responsive-design.html", title: "반응형 웹 디자인 기초", desc: "미디어 쿼리와 유동 레이아웃" },
-    { href: "/blog-mobile-first.html", title: "모바일 퍼스트 전략", desc: "모바일 우선 웹 개발 가이드" },
-    { href: "/blog-css-best-practices.html", title: "CSS 모범 사례", desc: "유지보수하기 쉬운 CSS 작성법" },
+    { href: "/how-to-use.html", title: "PX-VW 변환기 사용법", desc: "기준 너비 설정부터 CSS 일괄 변환까지", category: "start", date: "2025-07-13", updated: "2026-10-14", tool: VW_TOOL },
+    { href: "/blog-1440px-conversion.html", title: "1440px 시안 변환 실무 가이드", desc: "디자이너 시안을 vw로 옮기는 실전 방법", category: "vw", date: "2025-07-22", updated: "2026-10-14", tool: { href: "/px-to-vw/1440.html", label: "1440px 기준 변환표" } },
+    { href: "/blog-mobile-font-responsive.html", title: "모바일 폰트 반응형 계산법", desc: "VW와 REM으로 가독성 지키기", category: "vw", date: "2025-07-23", tool: CLAMP_TOOL },
+    { href: "/blog-clamp-vs-vw.html", title: "clamp() vs VW 차이점", desc: "폰트 반응형에 무엇을 써야 할까", category: "vw", date: "2025-07-21", tool: CLAMP_TOOL },
+    { href: "/blog-when-not-to-use-vw.html", title: "VW를 쓰면 안 되는 5가지 경우", desc: "보더·폰트·접근성 주의사항", category: "vw", date: "2025-07-20", tool: VW_TOOL },
+    { href: "/blog-vw-accessibility.html", title: "VW 단위와 웹 접근성", desc: "브라우저 줌 문제 해결 방법", category: "vw", date: "2025-07-24", tool: REM_TOOL },
+    { href: "/blog-viewport-units.html", title: "뷰포트 단위 심화", desc: "vw, vh, vmin, vmax, dvh 활용", category: "basics", date: "2025-07-11", tool: VW_TOOL },
+    { href: "/blog-css-units.html", title: "CSS 단위 완벽 가이드", desc: "px, vw, rem, em, % 비교", category: "basics", date: "2025-07-11", tool: REM_TOOL },
+    { href: "/blog-responsive-design.html", title: "반응형 웹 디자인 기초", desc: "미디어 쿼리와 유동 레이아웃", category: "basics", date: "2025-07-11", tool: CLAMP_TOOL },
+    { href: "/blog-mobile-first.html", title: "모바일 퍼스트 전략", desc: "모바일 우선 웹 개발 가이드", category: "basics", date: "2025-07-11", tool: { href: "/px-to-vw/360.html", label: "360px 기준 변환표" } },
+    { href: "/blog-css-best-practices.html", title: "CSS 모범 사례", desc: "유지보수하기 쉬운 CSS 작성법", category: "basics", date: "2025-07-11", tool: { href: "/css-tools.html", label: "CSS 압축·정렬 도구" } },
   ],
   en: [
-    { href: "/en/blog-when-not-to-use-vw.html", title: "When NOT to use vw", desc: "5 cases where viewport units backfire" },
-    { href: "/en/blog-clamp-vs-vw.html", title: "clamp() vs vw", desc: "Which to use for fluid typography" },
-    { href: "/en/blog-viewport-units.html", title: "Viewport units explained", desc: "vw, vh, vmin, vmax, dvh, svh, lvh" },
+    { href: "/en/blog-when-not-to-use-vw.html", title: "When NOT to use vw", desc: "5 cases where viewport units backfire", category: "vw", date: "2025-07-20", tool: { href: "/en/", label: "PX to VW Converter" } },
+    { href: "/en/blog-clamp-vs-vw.html", title: "clamp() vs vw", desc: "Which to use for fluid typography", category: "vw", date: "2025-07-21", tool: { href: "/en/clamp-generator.html", label: "CSS Clamp Generator" } },
+    { href: "/en/blog-viewport-units.html", title: "Viewport units explained", desc: "vw, vh, vmin, vmax, dvh, svh, lvh", category: "basics", date: "2025-07-11", tool: { href: "/en/", label: "PX to VW Converter" } },
   ],
 };
 
+export const findGuide = (href: string) => [...GUIDES.ko, ...GUIDES.en].find((g) => g.href === href);
+
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+  {
+    version: "v3.3.0",
+    date: "2026.10.14",
+    items: [
+      { ko: "가이드 글 디자인 전면 개편: 목차, 읽는 시간, 안내 상자, 관련 글, 도구 바로가기", en: "Guide articles redesigned with a table of contents, reading time, callouts, related posts and tool links" },
+      { ko: "가이드 목록을 시작하기·VW 실무·CSS 기초로 분류", en: "Guides grouped into Getting started, Working with vw and CSS basics" },
+      { ko: "코드 예시가 한 줄로 뭉쳐 보이던 문제 수정", en: "Fixed code examples collapsing onto a single line" },
+      { ko: "사용법 가이드를 새 변환기 화면에 맞게 다시 작성", en: "How-to guide rewritten for the new converter" },
+      { ko: "사이트 소개·문의·개인정보처리방침·이용약관 페이지도 새 디자인 적용", en: "About, contact, privacy and terms pages moved to the new design" },
+    ],
+  },
   {
     version: "v3.2.1",
     date: "2026.10.14",

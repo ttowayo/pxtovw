@@ -1,9 +1,7 @@
 ---
-import Base from "../../layouts/Base.astro";
+import Article from "../../layouts/Article.astro";
 import head from "../../legacy/en/about.head.html?raw";
-import body from "../../legacy/en/about.body.html?raw";
+import body from "../../legacy/en/about.article.html?raw";
 ---
 
-<Base lang="en" path="/en/about.html" rawHead={head} legacyCss blogCss alternate={{"ko":"/about.html","en":"/en/about.html"}}>
-  <Fragment set:html={body} />
-</Base>
+<Article lang="en" path="/en/about.html" rawHead={head} body={body} title="About" lead="PX to VW — the easiest CSS conversion toolkit for responsive web development" alternate={{"ko":"/about.html","en":"/en/about.html"}} />

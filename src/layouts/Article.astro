@@ -1,0 +1,116 @@
+---
+import Base from "./Base.astro";
+import { GUIDES, GUIDE_CATEGORY, findGuide, type Lang } from "../data/site";
+import { formatDate, readMinutes } from "../lib/text";
+
+interface Props {
+  lang: Lang;
+  path: string;
+  /** 기존 페이지의 head 원문 (title, 메타, 구조화 데이터) */
+  rawHead: string;
+  alternate?: { ko?: string; en?: string };
+  title: string;
+  lead?: string;
+  /** 본문 HTML */
+  body: string;
+}
+
+const { lang, path, rawHead, alternate, title, lead, body } = Astro.props;
+const guide = findGuide(path);
+
+// h2에 id를 붙이고 목차 만들기
+const toc: { id: string; text: string }[] = [];
+const html = body.replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g, (_, attrs = "", inner: string) => {
+  const id = `s${toc.length + 1}`;
+  toc.push({ id, text: inner.replace(/<[^>]+>/g, "").trim() });
+  return `<h2 id="${id}"${attrs}>${inner}</h2>`;
+});
+
+const minutes = readMinutes(body, lang);
+const fmtDate = (d: string) => formatDate(d, lang);
+
+const related = guide ? GUIDES[lang].filter((g) => g.href !== guide.href).sort((a, b) => Number(b.category === guide.category) - Number(a.category === guide.category)).slice(0, 3) : [];
+
+const t = {
+  ko: { guides: "가이드", toc: "목차", read: `${minutes}분 읽기`, written: "작성", updated: "수정", try: "읽은 내용을 바로 계산해 보세요", open: "열기", related: "함께 보면 좋은 글" },
+  en: { guides: "Guides", toc: "On this page", read: `${minutes} min read`, written: "Published", updated: "Updated", try: "Try it out right away", open: "Open", related: "Keep reading" },
+}[lang];
+const guidesHref = lang === "ko" ? "/guides.html" : "/en/guides.html";
+---
+
+<Base lang={lang} path={path} rawHead={rawHead} alternate={alternate} active={guide ? "guides" : undefined}>
+  <div class="article-wrap">
+    <header class="article-head">
+      {
+        guide && (
+          <nav class="breadcrumb" aria-label="breadcrumb">
+            <a href={guidesHref}>{t.guides}</a> › {GUIDE_CATEGORY[guide.category][lang]}
+          </nav>
+        )
+      }
+      <h1>{title}</h1>
+      {lead && <p class="article-lead">{lead}</p>}
+      {
+        guide && (
+          <p class="article-meta">
+            <span>
+              {t.written} {fmtDate(guide.date)}
+            </span>
+            {guide.updated && (
+              <span>
+                {t.updated} {fmtDate(guide.updated)}
+              </span>
+            )}
+            <span>{t.read}</span>
+          </p>
+        )
+      }
+    </header>
+
+    <div class:list={["article-grid", (!guide || toc.length < 3) && "no-toc"]}>
+      <article class="card prose" set:html={html} />
+      {
+        guide && toc.length >= 3 && (
+          <aside class="article-toc" aria-label={t.toc}>
+            <p class="article-toc-title">{t.toc}</p>
+            <ol>
+              {toc.map((item) => (
+                <li>
+                  <a href={`#${item.id}`}>{item.text}</a>
+                </li>
+              ))}
+            </ol>
+          </aside>
+        )
+      }
+    </div>
+
+    {
+      guide && (
+        <a class="article-cta" href={guide.tool.href}>
+          <span>
+            <small>{t.try}</small>
+            <strong>{guide.tool.label}</strong>
+          </span>
+          <span class="btn btn-primary">{t.open} →</span>
+        </a>
+      )
+    }
+
+    {
+      related.length > 0 && (
+        <section class="article-related">
+          <h2 class="section-title">{t.related}</h2>
+          <div class="link-grid">
+            {related.map((g) => (
+              <a class="link-card" href={g.href}>
+                <strong>{g.title}</strong>
+                <span>{g.desc}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</Base>

@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { GUIDES } from "../data/site";
+import GuideList from "../components/GuideList.astro";
 ---
 
 <Base
@@ -15,16 +15,5 @@ import { GUIDES } from "../data/site";
     <h1>가이드</h1>
     <p>시안을 반응형 CSS로 옮길 때 필요한 단위와 실무 팁을 정리했습니다.</p>
   </div>
-  <div class="wrap">
-    <div class="link-grid">
-      {
-        GUIDES.ko.map((g) => (
-          <a class="link-card" href={g.href}>
-            <strong>{g.title}</strong>
-            <span>{g.desc}</span>
-          </a>
-        ))
-      }
-    </div>
-  </div>
+  <GuideList lang="ko" />
 </Base>

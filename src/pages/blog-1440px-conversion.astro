@@ -1,9 +1,7 @@
 ---
-import Base from "../layouts/Base.astro";
+import Article from "../layouts/Article.astro";
 import head from "../legacy/blog-1440px-conversion.head.html?raw";
-import body from "../legacy/blog-1440px-conversion.body.html?raw";
+import body from "../legacy/blog-1440px-conversion.article.html?raw";
 ---
 
-<Base lang="ko" path="/blog-1440px-conversion.html" rawHead={head} legacyCss blogCss active="guides">
-  <Fragment set:html={body} />
-</Base>
+<Article lang="ko" path="/blog-1440px-conversion.html" rawHead={head} body={body} title="디자이너 시안 1440px 기준 변환 실무" lead="왜 하필 1440px일까요? 그리고 이 기준을 어떻게 VW로 가장 효율적으로 바꿀 수 있을까요?" />
