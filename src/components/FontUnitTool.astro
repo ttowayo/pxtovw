@@ -3,20 +3,23 @@ import type { Lang } from "../data/site";
 
 interface Props {
   lang: Lang;
+  /** rem: 루트 폰트 기준, em: 부모 요소 폰트 기준 */
+  unit: "rem" | "em";
 }
 
-const { lang } = Astro.props;
+const { lang, unit } = Astro.props;
 const presets = [10, 12, 14, 16, 18, 20];
+const U = unit.toUpperCase();
 
 const t = {
   ko: {
-    root: "루트 폰트 크기",
-    rootHint: "html의 font-size (브라우저 기본값 16px)",
+    root: unit === "rem" ? "루트 폰트 크기" : "부모 폰트 크기",
+    rootHint: unit === "rem" ? "html의 font-size (브라우저 기본값 16px)" : "em을 적용할 요소의 부모 font-size",
     decimals: "소수점",
     unit: "단위 포함",
     clickCopy: "클릭해서 복사",
     quick: "자주 쓰는 값",
-    quickSub: "클릭하면 rem 값이 복사됩니다.",
+    quickSub: `클릭하면 ${unit} 값이 복사됩니다.`,
     bulk: "CSS 일괄 변환",
     bulkSub: "CSS를 붙여넣으면 모든 값이 바로 변환됩니다. @media 조건은 그대로 둡니다.",
     keep1: "1px 이하는 px 유지",
@@ -28,19 +31,19 @@ const t = {
     clear: "지우기",
     sample: "예시 넣기",
     snippet: "SCSS로 직접 계산하기",
-    snippetSub: "루트 폰트 크기가 반영된 함수입니다.",
+    snippetSub: unit === "rem" ? "루트 폰트 크기가 반영된 함수입니다." : "부모 폰트 크기가 반영된 함수입니다.",
     copy: "복사",
     copied: "복사했습니다",
     usage: "사용",
   },
   en: {
-    root: "Root font size",
-    rootHint: "The html font-size (16px by default in browsers)",
+    root: unit === "rem" ? "Root font size" : "Parent font size",
+    rootHint: unit === "rem" ? "The html font-size (16px by default in browsers)" : "The font-size of the element's parent",
     decimals: "Decimals",
     unit: "Include unit",
     clickCopy: "Click to copy",
     quick: "Common values",
-    quickSub: "Click a value to copy it in rem.",
+    quickSub: `Click a value to copy it in ${unit}.`,
     bulk: "Batch CSS converter",
     bulkSub: "Paste CSS and every value converts instantly. @media conditions are left untouched.",
     keep1: "Keep ≤1px as px",
@@ -52,7 +55,7 @@ const t = {
     clear: "Clear",
     sample: "Insert sample",
     snippet: "Calculate in SCSS",
-    snippetSub: "A function with your root font size baked in.",
+    snippetSub: unit === "rem" ? "A function with your root font size baked in." : "A function with your parent font size baked in.",
     copy: "Copy",
     copied: "Copied",
     usage: "Usage",
@@ -62,7 +65,7 @@ const t = {
 const sample = ".card {\n  font-size: 18px;\n  line-height: 28px;\n  padding: 24px 32px;\n  border: 1px solid #ddd;\n}";
 ---
 
-<section class="vt" data-rem data-usage={t.usage}>
+<section class="vt" data-fu data-unit={unit} data-usage={t.usage}>
   <div class="card vt-settings">
     <div class="vt-base">
       <label class="vt-label" for="rt-root">{t.root}</label>
@@ -85,22 +88,22 @@ const sample = ".card {\n  font-size: 18px;\n  line-height: 28px;\n  padding: 24
 
   <div class="vt-pair">
     <div class="card vt-card">
-      <div class="vt-card-head"><h2><label for="rt-px">PX → REM</label></h2></div>
+      <div class="vt-card-head"><h2><label for="rt-px">PX → {U}</label></h2></div>
       <div class="vt-input">
         <input id="rt-px" class="field" type="number" inputmode="decimal" step="any" placeholder="24" autofocus />
         <span class="unit">px</span>
       </div>
       <button type="button" class="vt-result" id="rt-px-out" aria-live="polite">
-        <span class="vt-result-value is-empty">0rem</span>
+        <span class="vt-result-value is-empty">0{unit}</span>
         <span class="vt-result-copy">{t.clickCopy}</span>
       </button>
       <p class="vt-formula" id="rt-px-formula"></p>
     </div>
     <div class="card vt-card">
-      <div class="vt-card-head"><h2><label for="rt-rem">REM → PX</label></h2></div>
+      <div class="vt-card-head"><h2><label for="rt-rem">{U} → PX</label></h2></div>
       <div class="vt-input">
         <input id="rt-rem" class="field" type="number" inputmode="decimal" step="any" placeholder="1.5" />
-        <span class="unit">rem</span>
+        <span class="unit">{unit}</span>
       </div>
       <button type="button" class="vt-result" id="rt-rem-out" aria-live="polite">
         <span class="vt-result-value is-empty">0px</span>
@@ -123,8 +126,8 @@ const sample = ".card {\n  font-size: 18px;\n  line-height: 28px;\n  padding: 24
         <p class="section-sub">{t.bulkSub}</p>
       </div>
       <div class="seg" role="group" aria-label={t.bulk}>
-        <button type="button" data-dir="px-rem" aria-pressed="true">px → rem</button>
-        <button type="button" data-dir="rem-px" aria-pressed="false">rem → px</button>
+        <button type="button" data-dir="to" aria-pressed="true">px → {unit}</button>
+        <button type="button" data-dir="from" aria-pressed="false">{unit} → px</button>
       </div>
     </div>
     <div class="vt-bulk-opts">
@@ -163,10 +166,10 @@ const sample = ".card {\n  font-size: 18px;\n  line-height: 28px;\n  padding: 24
 </section>
 
 <script>
-  import { convertCssUnits, fmt, pxToRem, remToPx } from "../lib/vw";
+  import { convertCssUnits, fmt, pxToRem as pxToUnit, remToPx as unitToPx } from "../lib/vw";
   import { byId, copyText, loadPrefs, num, savePrefs, setResult, syncPresets } from "../lib/client";
 
-  const root = document.querySelector<HTMLElement>("[data-rem]");
+  const root = document.querySelector<HTMLElement>("[data-fu]");
   if (root) init(root);
 
   function init(root: HTMLElement) {
@@ -183,9 +186,10 @@ const sample = ".card {\n  font-size: 18px;\n  line-height: 28px;\n  padding: 24
     const quick = byId("rt-quick");
     const toast = byId("rt-toast");
     const segBtns = root.querySelectorAll<HTMLButtonElement>(".seg [data-dir]");
-    let dir: "px-rem" | "rem-px" = "px-rem";
+    const unit = root.dataset.unit!;
+    let dir: "to" | "from" = "to";
 
-    const KEY = "pxtovw.rem";
+    const KEY = `pxtovw.${unit}`;
     const saved = loadPrefs(KEY);
     if (saved.root) rootEl.value = saved.root;
     if (saved.dec != null) decEl.value = String(saved.dec);
@@ -193,7 +197,7 @@ const sample = ".card {\n  font-size: 18px;\n  line-height: 28px;\n  padding: 24
     if (saved.keep1 != null) keep1El.checked = saved.keep1;
     if (saved.comment != null) commentEl.checked = saved.comment;
     if (saved.only != null) onlyEl.checked = saved.only;
-    if (saved.dir) dir = saved.dir;
+    if (saved.dir === "to" || saved.dir === "from") dir = saved.dir;
     if (saved.css) cssIn.value = saved.css;
 
     const save = () =>
@@ -217,46 +221,47 @@ const sample = ".card {\n  font-size: 18px;\n  line-height: 28px;\n  padding: 24
       syncPresets(root, r);
 
       const px = num(pxEl);
-      setResult(byId("rt-px-out"), r && px !== null ? fmt(pxToRem(px, r), dec()) + u("rem") : null, "0" + u("rem"));
-      byId("rt-px-formula").textContent = r && px !== null ? `${px} ÷ ${r} = ${fmt(pxToRem(px, r), 5)}rem` : "";
+      setResult(byId("rt-px-out"), r && px !== null ? fmt(pxToUnit(px, r), dec()) + u(unit) : null, "0" + u(unit));
+      byId("rt-px-formula").textContent = r && px !== null ? `${px} ÷ ${r} = ${fmt(pxToUnit(px, r), 5)}${unit}` : "";
 
       const rem = num(remEl);
-      setResult(byId("rt-rem-out"), r && rem !== null ? fmt(remToPx(rem, r), dec()) + u("px") : null, "0" + u("px"));
-      byId("rt-rem-formula").textContent = r && rem !== null ? `${rem} × ${r} = ${fmt(remToPx(rem, r), 5)}px` : "";
+      setResult(byId("rt-rem-out"), r && rem !== null ? fmt(unitToPx(rem, r), dec()) + u("px") : null, "0" + u("px"));
+      byId("rt-rem-formula").textContent = r && rem !== null ? `${rem} × ${r} = ${fmt(unitToPx(rem, r), 5)}px` : "";
 
       quick.innerHTML = r
         ? [1, 2, 4, 6, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 56, 64, 72, 80, 96]
             .map((p) => {
-              const v = fmt(pxToRem(p, r), dec()) + "rem";
+              const v = fmt(pxToUnit(p, r), dec()) + unit;
               return `<button type="button" data-value="${v}"><span>${p}px</span><b>${v}</b></button>`;
             })
             .join("")
         : "";
 
       renderCss();
+      const v = unit === "rem" ? "root" : "parent";
       byId("rt-scss").textContent = `@use "sass:math";
 
-$root-font-size: ${r || 16};
+$${v}-font-size: ${r || 16};
 
-@function rem($px, $root: $root-font-size) {
-  @return math.div($px, $root) * 1rem;
+@function ${unit}($px, $${v}: $${v}-font-size) {
+  @return math.div($px, $${v}) * 1${unit};
 }
 
-// ${root.dataset.usage}: font-size: rem(24);  // → ${fmt(pxToRem(24, r || 16), 4)}rem`;
+// ${root.dataset.usage}: font-size: ${unit}(24);  // → ${fmt(pxToUnit(24, r || 16), 4)}${unit}`;
       save();
     }
 
     function renderCss() {
       const r = base();
       segBtns.forEach((s) => s.setAttribute("aria-pressed", String(s.dataset.dir === dir)));
-      keep1El.disabled = dir !== "px-rem";
-      const toRem = dir === "px-rem";
+      keep1El.disabled = dir !== "to";
+      const toUnit = dir === "to";
       cssOut.value =
         cssIn.value && r
           ? convertCssUnits(cssIn.value, {
-              from: toRem ? "px" : "rem",
-              to: toRem ? "rem" : "px",
-              convert: (n) => (toRem ? pxToRem(n, r) : remToPx(n, r)),
+              from: toUnit ? "px" : unit,
+              to: toUnit ? unit : "px",
+              convert: (n) => (toUnit ? pxToUnit(n, r) : unitToPx(n, r)),
               decimals: dec(),
               keepBelow: keep1El.checked ? 1 : 0,
               comment: commentEl.checked,

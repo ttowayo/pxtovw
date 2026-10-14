@@ -1,7 +1,7 @@
 export type Lang = "ko" | "en";
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.1.0";
+export const VERSION = "v3.2.0";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -216,6 +216,16 @@ export const GUIDES: Record<Lang, Guide[]> = {
 };
 
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+  {
+    version: "v3.2.0",
+    date: "2026.10.14",
+    items: [
+      { ko: "PX ↔ EM 변환기를 실시간 변환 방식으로 새로 제작 (CSS 일괄 변환·SCSS em() 함수 포함)", en: "PX ↔ EM converter rebuilt with live conversion, batch CSS and an SCSS em() function" },
+      { ko: "Clamp 생성기 재작성: 화면 너비 슬라이더 미리보기, 여러 크기를 CSS 변수로 한 번에 생성", en: "Clamp generator rebuilt: screen-width slider preview and a whole type scale as CSS variables" },
+      { ko: "Clamp: 1.0000rem처럼 붙던 불필요한 0 제거, 화면이 커질수록 작아지는 값도 올바르게 생성", en: "Clamp: no more trailing zeros like 1.0000rem, and sizes that shrink on wider screens now work" },
+      { ko: "모바일에서 도구 화면이 가로로 넘치던 문제 수정", en: "Fixed tool pages overflowing horizontally on mobile" },
+    ],
+  },
   {
     version: "v3.1.0",
     date: "2026.10.14",
