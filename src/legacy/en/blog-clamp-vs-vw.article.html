@@ -1,32 +1,15 @@
-<div class="blog-container">
-    <div class="blog-header">
-      <h1>CSS clamp() vs vw: What's the Difference?</h1>
-      <div class="blog-meta">
-        <span>📅 July 21, 2025</span> |
-        <span>👨‍💻 CSS Techniques</span> |
-        <span>🛠️ Tool Comparison</span>
-      </div>
-      <p>Pure proportional scaling with vw, or bounded scaling with clamp() — which one should you reach for?</p>
-    </div>
-
-    <div class="blog-content">
-      <p>When you build responsive designs, the statement "elements should grow as the screen grows" is true. But "they should grow and shrink without limit" is not. That gap is exactly where the fundamental difference between vw and <code>clamp()</code> lives.</p>
+<p>When you build responsive designs, the statement "elements should grow as the screen grows" is true. But "they should grow and shrink without limit" is not. That gap is exactly where the fundamental difference between vw and <code>clamp()</code> lives.</p>
 
       <h2>1. vw: A World of Pure Proportion</h2>
       <p>The vw unit maps 1:1 to the viewport width. Set <code>font-size: 5vw</code> and your text renders at 100px on a 2000px screen — and at just 10px on a 200px screen.</p>
 
-      <div class="warning-box">
-        <h4>⚠️ The Limits of Using vw Alone</h4>
-        <p>On mobile, text shrinks until it's unreadable; on desktop, it balloons until it's overwhelming. The only way to rein it in is to pile on media query after media query.</p>
-      </div>
+      <aside class="callout callout-warning"><p class="callout-title">The Limits of Using vw Alone</p><p>On mobile, text shrinks until it's unreadable; on desktop, it balloons until it's overwhelming. The only way to rein it in is to pile on media query after media query.</p></aside>
 
       <h2>2. clamp(): Freedom, With Boundaries</h2>
       <p>Modern CSS's <code>clamp()</code> function takes three arguments: a <strong>minimum, a preferred value, and a maximum</strong>.</p>
 
-      <div class="code-block">
-        /* Syntax: clamp(MIN, VAL, MAX) */
-        h1 { font-size: clamp(18px, 5vw, 32px); }
-      </div>
+      <pre class="code"><code>/* Syntax: clamp(MIN, VAL, MAX) */
+h1 { font-size: clamp(18px, 5vw, 32px); }</code></pre>
 
       <p>The code above behaves like this:</p>
       <ul>
@@ -36,7 +19,7 @@
       </ul>
 
       <h2>3. Key Differences at a Glance</h2>
-      <table class="comparison-table">
+      <div class="table-scroll"><table>
         <thead>
           <tr>
             <th>Aspect</th>
@@ -66,24 +49,12 @@
             <td>Excellent</td>
           </tr>
         </tbody>
-      </table>
+      </table></div>
 
       <h2>4. What Do Developers Actually Use in Production?</h2>
       <p>In real-world projects today, <code>clamp()</code> is by far the preferred way to implement <strong>fluid typography</strong>. And with our <a href="clamp-generator.html">Clamp Generator</a>, you can get the optimal values without doing any of the math yourself.</p>
 
-      <div class="tip-box">
-        <h4>💡 Pro Tip</h4>
-        <p>Use <strong>vw</strong> for simple background layouts and decorative elements, and use <strong>clamp()</strong> for fonts and key content boxes where text legibility matters.</p>
-      </div>
+      <aside class="callout callout-tip"><p class="callout-title">Pro Tip</p><p>Use <strong>vw</strong> for simple background layouts and decorative elements, and use <strong>clamp()</strong> for fonts and key content boxes where text legibility matters.</p></aside>
 
       <h2>Conclusion</h2>
       <p>Think of vw as the engine and clamp() as the limiter that keeps that engine's speed in check. Only when you combine the two appropriately do you get truly responsive web design.</p>
-    </div>
-
-    <div class="nav-links">
-      <a href="/en/">Back to Main</a>
-      <a href="blog-when-not-to-use-vw.html">Previous Post</a>
-      <a href="../blog-1440px-conversion.html">Next Post</a>
-    </div>
-  </div>
-  <script src="/js/script.js"></script>
