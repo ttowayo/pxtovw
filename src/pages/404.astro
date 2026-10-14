@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import { TOOLS } from "../data/site";
+
+const units = TOOLS.filter((t) => t.group === "units");
+---
+
+<Base lang="ko" path="/404.html" title="페이지를 찾을 수 없습니다 | PX to VW" description="요청하신 페이지를 찾을 수 없습니다." noindex>
+  <div class="page-hero">
+    <p class="eyebrow">404</p>
+    <h1>페이지를 찾을 수 없습니다</h1>
+    <p>주소가 바뀌었거나 삭제된 페이지입니다. 아래 도구나 <a href="/guides.html">가이드</a>에서 찾아보세요.</p>
+  </div>
+  <div class="wrap">
+    <div class="link-grid">
+      {
+        units.map((t) => (
+          <a class="link-card" href={t.href}>
+            <strong>{t.label.ko}</strong>
+            <span>{t.desc.ko}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>
