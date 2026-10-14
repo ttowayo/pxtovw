@@ -1,7 +1,7 @@
 export type Lang = "ko" | "en";
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.3.0";
+export const VERSION = "v3.3.1";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -216,27 +216,37 @@ const REM_TOOL = { href: "/px-to-rem.html", label: "PX ↔ REM 변환기" };
 export const GUIDES: Record<Lang, Guide[]> = {
   ko: [
     { href: "/how-to-use.html", title: "PX-VW 변환기 사용법", desc: "기준 너비 설정부터 CSS 일괄 변환까지", category: "start", date: "2025-07-13", updated: "2026-10-14", tool: VW_TOOL },
-    { href: "/blog-1440px-conversion.html", title: "1440px 시안 변환 실무 가이드", desc: "디자이너 시안을 vw로 옮기는 실전 방법", category: "vw", date: "2025-07-22", updated: "2026-10-14", tool: { href: "/px-to-vw/1440.html", label: "1440px 기준 변환표" } },
-    { href: "/blog-mobile-font-responsive.html", title: "모바일 폰트 반응형 계산법", desc: "VW와 REM으로 가독성 지키기", category: "vw", date: "2025-07-23", tool: CLAMP_TOOL },
-    { href: "/blog-clamp-vs-vw.html", title: "clamp() vs VW 차이점", desc: "폰트 반응형에 무엇을 써야 할까", category: "vw", date: "2025-07-21", tool: CLAMP_TOOL },
-    { href: "/blog-when-not-to-use-vw.html", title: "VW를 쓰면 안 되는 5가지 경우", desc: "보더·폰트·접근성 주의사항", category: "vw", date: "2025-07-20", tool: VW_TOOL },
-    { href: "/blog-vw-accessibility.html", title: "VW 단위와 웹 접근성", desc: "브라우저 줌 문제 해결 방법", category: "vw", date: "2025-07-24", tool: REM_TOOL },
-    { href: "/blog-viewport-units.html", title: "뷰포트 단위 심화", desc: "vw, vh, vmin, vmax, dvh 활용", category: "basics", date: "2025-07-11", tool: VW_TOOL },
-    { href: "/blog-css-units.html", title: "CSS 단위 완벽 가이드", desc: "px, vw, rem, em, % 비교", category: "basics", date: "2025-07-11", tool: REM_TOOL },
-    { href: "/blog-responsive-design.html", title: "반응형 웹 디자인 기초", desc: "미디어 쿼리와 유동 레이아웃", category: "basics", date: "2025-07-11", tool: CLAMP_TOOL },
-    { href: "/blog-mobile-first.html", title: "모바일 퍼스트 전략", desc: "모바일 우선 웹 개발 가이드", category: "basics", date: "2025-07-11", tool: { href: "/px-to-vw/360.html", label: "360px 기준 변환표" } },
-    { href: "/blog-css-best-practices.html", title: "CSS 모범 사례", desc: "유지보수하기 쉬운 CSS 작성법", category: "basics", date: "2025-07-11", tool: { href: "/css-tools.html", label: "CSS 압축·정렬 도구" } },
+    { href: "/blog-1440px-conversion.html", title: "1440px 시안 VW 변환 실무", desc: "계산 공식과 큰 화면 크기 제한", category: "vw", date: "2025-07-22", updated: "2026-10-15", tool: { href: "/px-to-vw/1440.html", label: "1440px 기준 변환표" } },
+    { href: "/blog-mobile-font-responsive.html", title: "모바일 폰트 반응형 계산법", desc: "기준 너비별 VW 공식과 clamp()", category: "vw", date: "2025-07-23", updated: "2026-10-15", tool: CLAMP_TOOL },
+    { href: "/blog-clamp-vs-vw.html", title: "clamp() vs VW 차이와 계산법", desc: "기울기·절편 계산과 rem을 섞는 이유", category: "vw", date: "2025-07-21", updated: "2026-10-15", tool: CLAMP_TOOL },
+    { href: "/blog-when-not-to-use-vw.html", title: "VW를 쓰면 안 되는 6가지 경우", desc: "보더·폰트·100vw 가로 스크롤 주의사항", category: "vw", date: "2025-07-20", updated: "2026-10-15", tool: VW_TOOL },
+    { href: "/blog-vw-accessibility.html", title: "VW 단위와 웹 접근성", desc: "확대·글꼴 설정 문제 해결법", category: "vw", date: "2025-07-24", updated: "2026-10-15", tool: REM_TOOL },
+    { href: "/blog-viewport-units.html", title: "CSS 뷰포트 단위 가이드", desc: "vw·vh와 svh·dvh·lvh 차이", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: VW_TOOL },
+    { href: "/blog-css-units.html", title: "CSS 단위 가이드", desc: "px·rem·em·%·vw부터 svh·ch·cqi까지", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: REM_TOOL },
+    { href: "/blog-responsive-design.html", title: "반응형 웹 디자인 기초", desc: "뷰포트·미디어 쿼리·컨테이너 쿼리·반응형 이미지", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: CLAMP_TOOL },
+    { href: "/blog-mobile-first.html", title: "모바일 퍼스트 CSS 실전 가이드", desc: "min-width 작성 순서와 모바일 UI 패턴", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: { href: "/px-to-vw/360.html", label: "360px 기준 변환표" } },
+    { href: "/blog-css-best-practices.html", title: "반응형 CSS 단위 모범 사례", desc: "rem·em·vw·clamp 실무 규칙 10가지", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: REM_TOOL },
   ],
   en: [
-    { href: "/en/blog-when-not-to-use-vw.html", title: "When NOT to use vw", desc: "5 cases where viewport units backfire", category: "vw", date: "2025-07-20", tool: { href: "/en/", label: "PX to VW Converter" } },
-    { href: "/en/blog-clamp-vs-vw.html", title: "clamp() vs vw", desc: "Which to use for fluid typography", category: "vw", date: "2025-07-21", tool: { href: "/en/clamp-generator.html", label: "CSS Clamp Generator" } },
-    { href: "/en/blog-viewport-units.html", title: "Viewport units explained", desc: "vw, vh, vmin, vmax, dvh, svh, lvh", category: "basics", date: "2025-07-11", tool: { href: "/en/", label: "PX to VW Converter" } },
+    { href: "/en/blog-when-not-to-use-vw.html", title: "When NOT to use vw", desc: "6 cases where viewport units backfire", category: "vw", date: "2025-07-20", updated: "2026-10-15", tool: { href: "/en/", label: "PX to VW Converter" } },
+    { href: "/en/blog-clamp-vs-vw.html", title: "clamp() vs vw", desc: "Slope, intercept and why to mix in rem", category: "vw", date: "2025-07-21", updated: "2026-10-15", tool: { href: "/en/clamp-generator.html", label: "CSS Clamp Generator" } },
+    { href: "/en/blog-viewport-units.html", title: "Viewport units explained", desc: "vw, vh, vmin, vmax and svh vs dvh vs lvh", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: { href: "/en/", label: "PX to VW Converter" } },
   ],
 };
 
 export const findGuide = (href: string) => [...GUIDES.ko, ...GUIDES.en].find((g) => g.href === href);
 
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+  {
+    version: "v3.3.1",
+    date: "2026.10.15",
+    items: [
+      { ko: "가이드 12편 내용 전면 검토·수정: 사실 오류, 오래된 정보, 깨지는 예제 코드 정정", en: "All 12 guides reviewed and corrected: factual errors, outdated info and broken code examples" },
+      { ko: "모바일 100vh 문제를 svh·dvh·lvh 기준으로 다시 설명하고 100vw 스크롤바 문제 추가", en: "Mobile 100vh explained with svh, dvh and lvh; 100vw scrollbar issue added" },
+      { ko: "모든 clamp() 예제를 rem을 섞은 접근성 기준으로 수정", en: "Every clamp() example now mixes in rem for accessibility" },
+      { ko: "모바일 퍼스트·반응형 기초 글 역할 분리, CSS 모범 사례를 단위 규칙 10가지로 재작성", en: "Mobile-first and responsive guides split by role; CSS best practices rewritten as 10 unit rules" },
+    ],
+  },
   {
     version: "v3.3.0",
     date: "2026.10.14",
@@ -366,7 +376,7 @@ export const CHANGELOG: { version: string; date: string; items: { ko: string; en
     date: "2026.03.23",
     items: [
       { ko: "PX ↔ REM 변환기 및 CSS Clamp 생성기 기능 추가", en: "PX ↔ REM converter and CSS Clamp generator added" },
-      { ko: "상단 네비게이션(GNB) 추가 및 보조 도구 사용성 개선", en: "Top navigation (GNB) added, utility usability improved" },
+      { ko: "상단 내비게이션(GNB) 추가 및 보조 도구 사용성 개선", en: "Top navigation (GNB) added, utility usability improved" },
       { ko: "모바일 환경 UI 최적화(가독성 개편 및 vw 적용 확대)", en: "Mobile UI optimization (readability, wider vw usage)" },
     ],
   },

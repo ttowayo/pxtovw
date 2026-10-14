@@ -1,552 +1,355 @@
-<p>CSS는 웹 디자인의 핵심이지만, 잘못 작성된 CSS는 유지보수를 어렵게 만들고 성능을 저하시킬 수 있습니다. 이 글에서는 효율적이고 유지보수 가능한 CSS를 작성하기 위한 모범 사례들을 알아보겠습니다.</p>
-      
-      <h2>1. CSS 구조화 및 조직화</h2>
-      
-      <h3>1.1 논리적 구조</h3>
-      
-      <p>CSS 파일을 논리적으로 구조화하면 유지보수가 쉬워집니다. 일반적으로 다음과 같은 순서로 작성합니다:</p>
-      
-      <pre class="code"><code>/* 1. 리셋/정규화 */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+<p>반응형 CSS에서 문제가 생기는 지점은 대부분 단위 선택입니다. 글꼴을 px로 고정해 사용자 설정이 무시되거나, vw만 써서 확대가 되지 않거나, 100vh 때문에 모바일 주소창 아래로 버튼이 숨는 식입니다. 이 글에서는 rem·em·vw·clamp()를 중심으로 실무에서 바로 적용할 수 있는 단위 규칙 10가지를 예제와 함께 정리합니다. 각 단위의 기본 개념은 <a href="/blog-css-units.html">CSS 단위 가이드</a>에서 먼저 확인할 수 있습니다.</p>
+
+      <h2>한눈에 보기</h2>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>규칙</th>
+            <th>권장 단위·기법</th>
+            <th>관련 도구</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. 루트 글꼴 크기 지키기</td>
+            <td><code>html { font-size: 100%; }</code></td>
+            <td><a href="/px-to-rem.html">PX to REM 변환기</a></td>
+          </tr>
+          <tr>
+            <td>2. 글꼴·간격 토큰은 rem</td>
+            <td>CSS 변수 + rem</td>
+            <td><a href="/px-to-rem.html">PX to REM 변환기</a></td>
+          </tr>
+          <tr>
+            <td>3. 글자에 맞춰 커질 여백은 em</td>
+            <td>버튼 패딩, 아이콘 크기에 em</td>
+            <td><a href="/px-to-em.html">PX to EM 변환기</a></td>
+          </tr>
+          <tr>
+            <td>4. line-height는 단위 없이</td>
+            <td><code>line-height: 1.6</code></td>
+            <td><a href="/line-height.html">행간 계산기</a></td>
+          </tr>
+          <tr>
+            <td>5. letter-spacing은 em</td>
+            <td><code>letter-spacing: -0.02em</code></td>
+            <td><a href="/letter-spacing.html">자간 변환기</a></td>
+          </tr>
+          <tr>
+            <td>6. 유동 글꼴은 clamp(rem + vw)</td>
+            <td><code>clamp(최솟값, rem + vw, 최댓값)</code></td>
+            <td><a href="/clamp-generator.html">clamp 생성기</a></td>
+          </tr>
+          <tr>
+            <td>7. 미디어 쿼리는 em</td>
+            <td>em 미디어 쿼리, 컨테이너 쿼리와 cqi</td>
+            <td><a href="/px-to-em.html">PX to EM 변환기</a></td>
+          </tr>
+          <tr>
+            <td>8. 100vh·100vw 피하기</td>
+            <td>svh·dvh, 100%</td>
+            <td><a href="/blog-viewport-units.html">뷰포트 단위 가이드</a></td>
+          </tr>
+          <tr>
+            <td>9. 논리 속성 쓰기</td>
+            <td><code>margin-inline</code>, <code>padding-block</code>, <code>inset</code></td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>10. @layer와 압축</td>
+            <td><code>@layer</code>, 배포 전 압축</td>
+            <td><a href="/css-tools.html">CSS 압축·정렬 도구</a></td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <h2>1. 루트 글꼴 크기 지키기</h2>
+
+      <p>브라우저는 사용자가 설정에서 고른 기본 글꼴 크기(기본값 16px)를 html 요소에 적용합니다. <code>html { font-size: 16px; }</code>처럼 px로 덮어쓰면 기본 글꼴을 20px로 키운 사용자에게도 1rem이 16px로 고정되어, rem을 쓴 의미가 사라집니다. 브라우저 확대(줌)는 px에도 적용되지만, 글꼴 크기 설정은 px를 무시한다는 차이를 기억하세요.</p>
+
+      <pre class="code"><code>/* 피해야 할 예: 사용자 글꼴 설정을 덮어씀 */
+html {
+  font-size: 16px;
 }
 
-/* 2. 기본 스타일 */
-html, body {
-  font-family: 'Arial', sans-serif;
-  line-height: 1.6;
-  color: #333;
-}
-
-/* 3. 레이아웃 */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-
-/* 4. 헤더 */
-.header {
-  background: #fff;
-  padding: 1rem 0;
-  border-bottom: 1px solid #e0e0e0;
-}
-
-/* 5. 네비게이션 */
-.nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-/* 6. 메인 콘텐츠 */
-.main {
-  padding: 2rem 0;
-}
-
-/* 7. 컴포넌트 */
-.card {
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  padding: 1.5rem;
-}
-
-/* 8. 폼 */
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-/* 9. 버튼 */
-.btn {
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background 0.3s;
-}
-
-/* 10. 유틸리티 클래스 */
-.text-center { text-align: center; }
-.text-left { text-align: left; }
-.text-right { text-align: right; }
-
-/* 11. 미디어 쿼리 */
-@media (max-width: 768px) {
-  .container {
-    padding: 0 0.5rem;
-  }
+/* 권장: 브라우저 기본값을 그대로 사용 */
+html {
+  font-size: 100%;  /* 기본 설정이면 1rem = 16px, 사용자가 20px로 바꾸면 1rem = 20px */
 }</code></pre>
-      
-      <h3>1.2 파일 분할</h3>
-      
-      <p>큰 프로젝트에서는 CSS를 여러 파일로 분할하여 관리하는 것이 좋습니다:</p>
-      
-      <ul>
-        <li><strong>reset.css</strong>: 브라우저 기본 스타일 리셋</li>
-        <li><strong>base.css</strong>: 기본 스타일 (html, body, typography)</li>
-        <li><strong>layout.css</strong>: 레이아웃 관련 스타일</li>
-        <li><strong>components.css</strong>: 재사용 가능한 컴포넌트</li>
-        <li><strong>utilities.css</strong>: 유틸리티 클래스</li>
-        <li><strong>responsive.css</strong>: 반응형 스타일</li>
-      </ul>
-      
-      <aside class="callout callout-tip"><p class="callout-title">파일 분할 팁</p><p>프로젝트 규모에 따라 적절한 수준의 분할을 선택하세요. 작은 프로젝트는 단일 파일로, 큰 프로젝트는 기능별로 분할하는 것이 효과적입니다.</p></aside>
-      
-      <h2>2. 네이밍 컨벤션</h2>
-      
-      <h3>2.1 BEM 방법론</h3>
-      
-      <p>BEM(Block Element Modifier)은 CSS 클래스 네이밍의 표준 방법론입니다:</p>
-      
-      <pre class="code"><code>/* Block: 독립적인 컴포넌트 */
-.card { }
-.button { }
-.form { }
 
-/* Element: Block의 일부 */
-.card__title { }
-.card__content { }
-.button__icon { }
-.form__input { }
+      <p>계산을 쉽게 하려고 <code>html { font-size: 62.5%; }</code>(1rem = 10px)를 쓰는 방법도 있습니다. 비율이라 사용자 설정은 따르지만, 글꼴 크기를 따로 지정하지 않은 요소와 외부 위젯이 10px로 작아지는 문제가 생깁니다. 계산은 <a href="/px-to-rem.html">PX to REM 변환기</a>에 맡기고 루트는 100%로 두는 편이 안전합니다.</p>
 
-/* Modifier: Block이나 Element의 변형 */
-.card--featured { }
-.button--primary { }
-.button--large { }
-.form__input--error { }</code></pre>
-      
-      <h3>2.2 실제 예시</h3>
-      
-      <pre class="code"><code>/* HTML 구조 */
-&lt;div class="card card--featured"&gt;
-  &lt;h3 class="card__title"&gt;제목&lt;/h3&gt;
-  &lt;p class="card__content"&gt;내용&lt;/p&gt;
-  &lt;button class="card__button card__button--primary"&gt;버튼&lt;/button&gt;
-&lt;/div&gt;
+      <h2>2. 글꼴·간격 토큰은 rem으로</h2>
 
-/* CSS */
-.card {
-  background: #fff;
-  border-radius: 8px;
-  padding: 1.5rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
+      <p>글꼴 크기와 간격을 CSS 변수(커스텀 속성)에 rem으로 정의해 두면 디자인 체계를 한곳에서 관리할 수 있고, 사용자 글꼴 설정에 맞춰 전체가 같은 비율로 커집니다. 반대로 테두리 두께처럼 커지면 안 되는 값은 px로 두는 것이 맞습니다.</p>
 
-.card--featured {
-  border: 2px solid #2196f3;
-  box-shadow: 0 4px 8px rgba(33, 150, 243, 0.2);
-}
+      <pre class="code"><code>:root {
+  /* 글꼴 크기 (루트 16px 기준) */
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-lg: 1.125rem;   /* 18px */
+  --font-size-xl: 1.5rem;     /* 24px */
 
-.card__title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin-bottom: 1rem;
-  color: #333;
-}
-
-.card__content {
-  color: #666;
-  line-height: 1.6;
-  margin-bottom: 1.5rem;
-}
-
-.card__button {
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background 0.3s;
-}
-
-.card__button--primary {
-  background: #2196f3;
-  color: white;
-}
-
-.card__button--primary:hover {
-  background: #1976d2;
-}</code></pre>
-      
-      <h2>3. CSS 선택자 최적화</h2>
-      
-      <h3>3.1 선택자 우선순위</h3>
-      
-      <p>CSS 선택자의 우선순위를 이해하고 적절히 사용하는 것이 중요합니다:</p>
-      
-      <pre class="code"><code>/* 우선순위: 낮음 → 높음 */
-
-/* 1. 요소 선택자 (1점) */
-div { color: red; }
-p { color: blue; }
-
-/* 2. 클래스 선택자 (10점) */
-.container { color: green; }
-.text { color: orange; }
-
-/* 3. ID 선택자 (100점) */
-#header { color: purple; }
-#main { color: brown; }
-
-/* 4. 인라인 스타일 (1000점) */
-&lt;div style="color: black;"&gt;&lt;/div&gt;
-
-/* 5. !important (무한대) */
-.important { color: yellow !important; }</code></pre>
-      
-      <aside class="callout callout-warning"><p class="callout-title">!important 사용 주의사항</p><p>!important는 CSS의 우선순위를 무시하므로 신중하게 사용해야 합니다. 가능하면 선택자의 특이성을 높이거나 구조를 개선하여 해결하는 것이 좋습니다.</p></aside>
-      
-      <h3>3.2 효율적인 선택자</h3>
-      
-      <pre class="code"><code>/* 좋지 않은 예: 과도하게 구체적 */
-.container .row .col .card .card__title {
-  color: #333;
-}
-
-/* 좋은 예: 간단하고 명확 */
-.card__title {
-  color: #333;
-}
-
-/* 좋지 않은 예: 불필요한 중첩 */
-.header .nav .nav__item .nav__link {
-  color: #666;
-}
-
-/* 좋은 예: 직접적인 선택 */
-.nav__link {
-  color: #666;
-}</code></pre>
-      
-      <h2>4. CSS 변수 활용</h2>
-      
-      <h3>4.1 CSS 커스텀 속성</h3>
-      
-      <p>CSS 변수(Custom Properties)를 활용하면 일관된 디자인 시스템을 구축할 수 있습니다:</p>
-      
-      <pre class="code"><code>/* 루트 레벨에서 변수 정의 */
-:root {
-  /* 색상 */
-  --color-primary: #2196f3;
-  --color-secondary: #666;
-  --color-success: #4caf50;
-  --color-warning: #ff9800;
-  --color-error: #f44336;
-  
-  /* 타이포그래피 */
-  --font-family-base: 'Arial', sans-serif;
-  --font-size-base: 16px;
-  --font-size-small: 14px;
-  --font-size-large: 18px;
-  
   /* 간격 */
-  --spacing-xs: 0.25rem;
-  --spacing-sm: 0.5rem;
-  --spacing-md: 1rem;
-  --spacing-lg: 1.5rem;
-  --spacing-xl: 2rem;
-  
-  /* 테두리 */
-  --border-radius: 4px;
-  --border-color: #e0e0e0;
-  
-  /* 그림자 */
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.15);
-  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.2);
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-4: 1rem;     /* 16px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+
+  /* 변하면 안 되는 값은 px */
+  --border-width: 1px;
+  --radius: 8px;
 }
 
-/* 변수 사용 */
-.button {
-  background: var(--color-primary);
-  color: white;
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--border-radius);
-  font-family: var(--font-family-base);
+.card {
+  padding: var(--space-6);
   font-size: var(--font-size-base);
-  box-shadow: var(--shadow-sm);
-}
-
-.card {
-  background: white;
-  padding: var(--spacing-lg);
-  border-radius: var(--border-radius);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-md);
+  border: var(--border-width) solid #d0d0d0;
+  border-radius: var(--radius);
 }</code></pre>
-      
-      <h3>4.2 다크 모드 지원</h3>
-      
-      <pre class="code"><code>/* 라이트 모드 (기본) */
-:root {
-  --bg-color: #ffffff;
-  --text-color: #333333;
-  --border-color: #e0e0e0;
+
+      <p>시안의 px 값을 rem 토큰으로 바꿀 때는 <a href="/px-to-rem.html">PX to REM 변환기</a>를 쓰면 편리합니다.</p>
+
+      <h2>3. 글자에 맞춰 커질 여백은 em</h2>
+
+      <p>버튼 패딩, 아이콘 크기, 모서리 반경처럼 글자 크기에 비례해야 하는 값은 em으로 지정합니다. 크기 변형(작은 버튼, 큰 버튼)을 만들 때 font-size 하나만 바꾸면 나머지가 자동으로 따라옵니다. 단, font-size 자체를 em으로 중첩하면 배율이 누적되므로 font-size는 rem, 내부 여백은 em으로 나눠 쓰는 것이 좋습니다.</p>
+
+      <pre class="code"><code>.btn {
+  font-size: 1rem;           /* 16px */
+  padding: 0.75em 1.5em;     /* 12px 24px */
+  border-radius: 0.5em;      /* 8px */
 }
 
-/* 다크 모드 */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-color: #1a1a1a;
-    --text-color: #ffffff;
-    --border-color: #404040;
-  }
+.btn svg {
+  width: 1em;                /* 아이콘이 글자 크기와 같이 커짐 */
+  height: 1em;
 }
 
-/* 사용 */
-body {
-  background: var(--bg-color);
-  color: var(--text-color);
+.btn--small {
+  font-size: 0.875rem;       /* 14px → 패딩 10.5px 21px로 자동 축소 */
 }
 
-.card {
-  border: 1px solid var(--border-color);
+.btn--large {
+  font-size: 1.25rem;        /* 20px → 패딩 15px 30px로 자동 확대 */
 }</code></pre>
-      
-      <h2>5. 반응형 디자인 모범 사례</h2>
-      
-      <h3>5.1 모바일 퍼스트 접근법</h3>
-      
-      <pre class="code"><code>/* 모바일 스타일 (기본) */
-.container {
-  width: 100%;
-  padding: 1rem;
-  margin: 0 auto;
+
+      <p>부모 글꼴 크기를 기준으로 em 값을 계산하려면 <a href="/px-to-em.html">PX to EM 변환기</a>를 쓰세요.</p>
+
+      <h2>4. line-height는 단위 없이</h2>
+
+      <p>line-height에 em이나 %를 쓰면 부모에서 계산된 px 값이 그대로 상속됩니다. 그래서 본문보다 큰 제목에서 줄이 겹칠 수 있습니다. 단위 없는 숫자는 비율로 상속되어 요소마다 자기 글꼴 크기에 맞춰 다시 계산됩니다. 한국어 본문은 1.6~1.8 정도를 흔히 씁니다.</p>
+
+      <pre class="code"><code>body {
+  font-size: 1rem;
+  line-height: 1.6;          /* 16px × 1.6 = 25.6px */
 }
 
-.grid {
+h2 {
+  font-size: 1.75rem;        /* 28px */
+  line-height: 1.3;          /* 28px × 1.3 = 36.4px */
+}
+
+/* 피해야 할 예: 계산된 값이 그대로 상속됨 */
+.article {
+  font-size: 1rem;
+  line-height: 1.6em;        /* 25.6px로 고정되어 자식 h2(28px)에 따로 지정하지 않으면 줄이 겹침 */
+}</code></pre>
+
+      <p>시안의 행간이 px로 주어졌다면 행간 ÷ 글꼴 크기로 비율을 구합니다. 글꼴 16px, 행간 24px이면 24 ÷ 16 = 1.5입니다. <a href="/line-height.html">행간 계산기</a>로 피그마 값을 바로 바꿀 수 있습니다.</p>
+
+      <h2>5. letter-spacing은 em으로</h2>
+
+      <p>자간을 px로 지정하면 글꼴 크기가 바뀌어도 간격이 그대로라, clamp()로 글꼴이 커지는 제목에서는 자간이 상대적으로 좁아지거나 넓어집니다. em으로 지정하면 글꼴 크기에 비례해 시안의 비율이 유지됩니다. 시안의 자간이 %이면 100으로 나누고, px이면 글꼴 크기로 나눕니다.</p>
+
+      <pre class="code"><code>/* 시안: 글꼴 32px, 자간 -2% */
+.title {
+  font-size: 2rem;
+  letter-spacing: -0.02em;   /* 32px × -0.02 = -0.64px */
+}
+
+/* 시안: 글꼴 14px, 자간 0.7px */
+.label {
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;    /* 0.7 ÷ 14 = 0.05 */
+}</code></pre>
+
+      <p><a href="/letter-spacing.html">자간 변환기</a>에 피그마나 포토샵의 자간 값을 넣으면 em 값을 바로 얻을 수 있습니다.</p>
+
+      <h2>6. 유동 글꼴은 clamp(rem + vw)</h2>
+
+      <p>vw만으로 글꼴 크기를 정하면 아주 작은 화면에서는 너무 작아지고, 브라우저를 확대해도 글자가 커지지 않습니다. <code>clamp()</code>로 최솟값과 최댓값을 정하고, 가운데 값은 반드시 rem과 vw를 섞어 확대했을 때 rem 부분이 함께 커지게 합니다.</p>
+
+      <pre class="code"><code>/* 제목: 375px 화면에서 24px → 1440px 화면에서 40px */
+h1 {
+  font-size: clamp(1.5rem, 1.148rem + 1.502vw, 2.5rem);
+}
+
+/* 섹션 여백: 375px 화면에서 32px → 1440px 화면에서 64px */
+.section {
+  padding-block: clamp(2rem, 1.296rem + 3.005vw, 4rem);
+}
+
+/* 피해야 할 예: 가운데 값이 vw뿐이라 확대해도 커지지 않음 */
+.title-bad {
+  font-size: clamp(1rem, 2.5vw, 2rem);
+}</code></pre>
+
+      <p>가운데 값은 다음 공식으로 구합니다.</p>
+
+      <pre class="code"><code>기울기(vw) = (최대 px − 최소 px) ÷ (최대 화면 − 최소 화면) × 100
+          = (40 − 24) ÷ (1440 − 375) × 100 = 1.502vw
+
+절편(rem) = (최소 px − 기울기 × 최소 화면 ÷ 100) ÷ 16
+          = (24 − 1.502 × 3.75) ÷ 16 = 1.148rem
+
+검산: 1440px 화면에서 1.148 × 16 + 1.502 × 14.4 ≈ 40px</code></pre>
+
+      <p><a href="/clamp-generator.html">clamp 생성기</a>에 최소·최대 화면 크기와 글꼴 크기만 넣으면 이 값을 자동으로 계산합니다. clamp()와 vw의 차이는 <a href="/blog-clamp-vs-vw.html">CSS clamp() vs VW 차이점</a>, 확대 문제는 <a href="/blog-vw-accessibility.html">VW 단위와 웹 접근성</a>에서 자세히 다룹니다.</p>
+
+      <h2>7. 미디어 쿼리는 em으로</h2>
+
+      <p>미디어 쿼리의 em은 html의 font-size가 아니라 브라우저 기본 글꼴 크기(보통 16px)를 기준으로 합니다. 그래서 768px은 48em이 되고, 사용자가 기본 글꼴을 키우면 레이아웃이 바뀌는 지점도 함께 움직여 큰 글자에서 레이아웃이 깨지지 않습니다. 페이지가 아니라 컴포넌트가 놓인 영역의 너비에 반응해야 할 때는 컨테이너 쿼리(2023년부터 모든 주요 브라우저 지원)와 cqi 단위를 씁니다.</p>
+
+      <pre class="code"><code>/* 768px ÷ 16 = 48em, 1024px ÷ 16 = 64em */
+.card-list {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
 }
 
+@media (min-width: 48em) {
+  .card-list { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 64em) {
+  .card-list { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* 컴포넌트는 자기가 놓인 영역의 너비로 판단 */
 .card {
-  padding: 1rem;
-}
-
-/* 태블릿 */
-@media (min-width: 768px) {
-  .container {
-    max-width: 750px;
-    padding: 2rem;
-  }
-  
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-  }
-  
-  .card {
-    padding: 1.5rem;
-  }
-}
-
-/* 데스크탑 */
-@media (min-width: 1024px) {
-  .container {
-    max-width: 1200px;
-    padding: 3rem;
-  }
-  
-  .grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
-  }
-  
-  .card {
-    padding: 2rem;
-  }
-}</code></pre>
-      
-      <h3>5.2 유연한 단위 사용</h3>
-      
-      <pre class="code"><code>/* 고정 단위 (좋지 않음) */
-.fixed-layout {
-  width: 800px;
-  font-size: 16px;
-  margin: 20px;
-}
-
-/* 유연한 단위 (좋음) */
-.flexible-layout {
-  width: 100%;
-  max-width: 1200px;
-  font-size: 1rem;
-  margin: 1.25rem;
-}
-
-/* 반응형 폰트 크기 */
-.responsive-text {
-  font-size: clamp(1rem, 2.5vw, 2rem);
-}
-
-/* 컨테이너 쿼리 (최신) */
-.container-query {
   container-type: inline-size;
 }
 
-@container (min-width: 400px) {
-  .container-query .card {
+@container (min-width: 25rem) {      /* 카드 너비 400px 이상 */
+  .card__body {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 8rem 1fr;
+    gap: 1rem;
+  }
+}
+
+.card__title {
+  /* 카드 너비 300px에서 18px, 600px 이상에서 24px */
+  font-size: clamp(1rem, 0.75rem + 2cqi, 1.5rem);
+}</code></pre>
+
+      <p>브레이크포인트를 em으로 바꿀 때는 <a href="/px-to-em.html">PX to EM 변환기</a>에서 기준을 16px로 두고 변환하면 됩니다.</p>
+
+      <h2>8. 100vh·100vw 피하기</h2>
+
+      <p>모바일 브라우저에서 100vh는 주소창이 접힌 상태의 높이(lvh)와 같아서, 주소창이 보이는 동안에는 화면 아래가 잘립니다. 100svh는 주소창이 펼쳐진 상태에서도 화면 안에 들어오고, 100dvh는 주소창이 접히고 펼쳐질 때마다 실제 높이를 따라갑니다. dvh는 스크롤 중 값이 바뀌어 레이아웃이 다시 계산되므로 일반 섹션에는 svh, 하단 버튼이 항상 보여야 하는 전체 화면 앱 레이아웃에는 dvh가 적합합니다. 또 100vw는 세로 스크롤바 너비까지 포함하므로 스크롤바가 자리를 차지하는 환경에서 가로 스크롤을 만듭니다.</p>
+
+      <pre class="code"><code>.hero {
+  min-height: 100svh;   /* 주소창이 펼쳐진 상태에서도 화면 안에 들어옴 */
+}
+
+.app-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100dvh;       /* 주소창 상태에 따라 실제 높이를 따라가 하단 버튼이 가려지지 않음 */
+}
+
+.full-bleed {
+  width: 100%;          /* 100vw는 스크롤바 너비까지 포함해 가로 스크롤 유발 */
+}</code></pre>
+
+      <p>뷰포트 단위의 종류는 <a href="/blog-viewport-units.html">뷰포트 단위 가이드</a>에서, vw로 바꾸면 안 되는 값은 <a href="/blog-when-not-to-use-vw.html">PX를 VW로 바꾸면 안 되는 6가지 경우</a>에서 확인하세요.</p>
+
+      <h2>9. 논리 속성 쓰기</h2>
+
+      <p>margin-left·margin-right 대신 <code>margin-inline</code>, padding-top·padding-bottom 대신 <code>padding-block</code>, top·right·bottom·left 대신 <code>inset</code>을 쓰면 코드가 짧아지고, 오른쪽에서 왼쪽으로 쓰는 언어나 세로쓰기에도 자동으로 대응합니다. inline(글이 흐르는 방향)과 block(줄이 쌓이는 방향)이라는 개념은 cqi 같은 단위와도 이어집니다. 모든 주요 브라우저가 지원합니다.</p>
+
+      <pre class="code"><code>/* 물리 방향 속성 */
+.content {
+  max-width: 40rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+/* 논리 속성 */
+.content {
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding-block: 1.5rem;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;             /* top·right·bottom·left: 0 */
+}</code></pre>
+
+      <h2>10. @layer로 순서 정리, 배포 전 압축</h2>
+
+      <p>선택자의 명시도는 (ID, 클래스, 요소) 세 자리를 앞자리부터 비교하므로, 클래스를 아무리 많이 이어 붙여도 ID 하나를 이기지 못합니다. 덮어쓰기를 위해 선택자를 길게 만들거나 !important를 붙이기 시작하면 단위 토큰을 바꾸기도 어려워집니다. <code>@layer</code>(2022년부터 모든 주요 브라우저 지원)로 스타일 묶음의 순서를 먼저 선언하면, 뒤에 선언된 레이어가 명시도와 관계없이 우선합니다. 레이어에 넣지 않은 스타일은 모든 레이어보다 우선한다는 점도 기억하세요.</p>
+
+      <pre class="code"><code>@layer reset, base, components, utilities;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+}
+
+@layer base {
+  html { font-size: 100%; }
+  body { line-height: 1.6; }
+}
+
+@layer components {
+  .card .title { font-size: var(--font-size-lg); }   /* 명시도 (0, 2, 0) */
+}
+
+@layer utilities {
+  .text-sm { font-size: var(--font-size-sm); }       /* (0, 1, 0)이지만 뒤 레이어라 우선 */
+}</code></pre>
+
+      <p>배포 전에는 공백과 주석을 제거해 파일 크기를 줄이세요. <a href="/css-tools.html">CSS 압축·정렬 도구</a>로 바로 압축하거나, 압축된 코드를 읽기 좋게 정렬할 수 있습니다.</p>
+
+      <h2>접근성 기본 점검</h2>
+
+      <p>단위를 바르게 써도 색과 포커스, 움직임을 놓치면 접근성이 떨어집니다. 본문 텍스트는 배경과의 대비율이 4.5:1(AA) 이상, 큰 텍스트는 3:1 이상이어야 합니다. 흔히 쓰는 #2196f3 배경에 흰 글자는 3.12:1로 기준에 못 미치므로, 버튼 배경은 #1976d2(4.6:1)처럼 더 어두운 색을 쓰세요. <a href="/contrast-checker.html">컬러 대비 검사기</a>로 바로 확인할 수 있습니다.</p>
+
+      <pre class="code"><code>.btn-primary {
+  background: #1976d2;   /* 흰 글자와 대비 4.6:1 (AA 통과) */
+  color: #fff;
+  transition: background 0.3s;
+}
+
+.btn-primary:hover {
+  background: #1565c0;   /* 5.75:1 */
+}
+
+/* 키보드 등으로 포커스했을 때만 표시 (모든 주요 브라우저 지원) */
+.btn-primary:focus-visible {
+  outline: 2px solid #1976d2;
+  outline-offset: 2px;
+}
+
+/* 움직임 줄이기 설정을 켠 사용자 배려 */
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary {
+    transition: none;
   }
 }</code></pre>
-      
-      <h2>6. 성능 최적화</h2>
-      
-      <h3>6.1 CSS 최적화 기법</h3>
-      
-      <ul>
-        <li><strong>불필요한 선택자 제거</strong>: 사용하지 않는 CSS 규칙 정리</li>
-        <li><strong>CSS 압축</strong>: 프로덕션에서 CSS 파일 압축</li>
-        <li><strong>Critical CSS</strong>: 첫 화면 렌더링에 필요한 CSS만 인라인으로 포함</li>
-        <li><strong>CSS 분할</strong>: 페이지별로 필요한 CSS만 로드</li>
-      </ul>
-      
-      <h3>6.2 효율적인 애니메이션</h3>
-      
-      <pre class="code"><code>/* 좋지 않은 예: 레이아웃 변경 */
-.bad-animation {
-  transition: width 0.3s, height 0.3s, margin 0.3s;
-}
 
-/* 좋은 예: GPU 가속 속성 */
-.good-animation {
-  transition: transform 0.3s, opacity 0.3s;
-}
+      <aside class="callout callout-warning"><p class="callout-title">포커스 표시를 지우지 마세요</p><p><code>outline: none</code>으로 포커스 표시를 없애면 키보드 사용자가 현재 위치를 알 수 없습니다. 마우스 클릭 때 테두리가 거슬린다면 <code>:focus</code> 대신 <code>:focus-visible</code>에 스타일을 지정하면 됩니다.</p></aside>
 
-/* GPU 가속 속성들 */
-.gpu-accelerated {
-  transform: translateX(100px);
-  opacity: 0.5;
-  filter: blur(2px);
-}
+      <h2>네이밍과 프레임워크</h2>
 
-/* will-change 속성으로 최적화 */
-.optimized {
-  will-change: transform;
-  transform: translateZ(0);
-}</code></pre>
-      
-      <h2>7. 접근성 고려사항</h2>
-      
-      <h3>7.1 색상 대비</h3>
-      
-      <pre class="code"><code>/* 충분한 색상 대비 */
-.good-contrast {
-  color: #333;  /* 어두운 텍스트 */
-  background: #fff;  /* 밝은 배경 */
-  /* 대비율: 12:1 (WCAG AAA 기준 충족) */
-}
+      <p>BEM 같은 클래스 네이밍 규칙, Tailwind CSS 같은 유틸리티 프레임워크, Stylelint 같은 검사 도구는 팀 상황에 맞게 고르면 됩니다. 어느 방식이든 위의 단위 규칙은 그대로 적용됩니다. Tailwind의 기본 간격과 글꼴 크기도 rem 기반이고, v4부터는 CSS 파일 안의 <code>@theme</code>에서 이 토큰을 정의합니다. 중요한 것은 한 프로젝트 안에서 규칙을 일관되게 지키는 것입니다.</p>
 
-.accessible-link {
-  color: #0066cc;
-  text-decoration: underline;
-}
+      <h2>정리</h2>
 
-.accessible-link:hover {
-  color: #004499;
-}
-
-.accessible-link:focus {
-  outline: 2px solid #0066cc;
-  outline-offset: 2px;
-}</code></pre>
-      
-      <h3>7.2 포커스 관리</h3>
-      
-      <pre class="code"><code>/* 기본 포커스 스타일 */
-.focusable:focus {
-  outline: 2px solid #2196f3;
-  outline-offset: 2px;
-}
-
-/* 포커스 표시자 숨김 (주의) */
-.focusable:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* 키보드 포커스만 표시 */
-.focusable:focus-visible {
-  outline: 2px solid #2196f3;
-  outline-offset: 2px;
-}</code></pre>
-      
-      <h2>8. CSS 프레임워크 활용</h2>
-      
-      <h3>8.1 유틸리티 퍼스트 접근법</h3>
-      
-      <p>Tailwind CSS와 같은 유틸리티 퍼스트 프레임워크의 장점:</p>
-      
-      <ul>
-        <li><strong>빠른 개발</strong>: 미리 정의된 클래스로 빠른 스타일링</li>
-        <li><strong>일관성</strong>: 디자인 시스템의 일관된 적용</li>
-        <li><strong>유지보수</strong>: HTML에서 직접 스타일 확인 가능</li>
-        <li><strong>번들 크기</strong>: 사용하지 않는 스타일 자동 제거</li>
-      </ul>
-      
-      <pre class="code"><code>/* Tailwind CSS 예시 */
-&lt;div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-2xl"&gt;
-  &lt;div class="md:flex"&gt;
-    &lt;div class="p-8"&gt;
-      &lt;div class="uppercase tracking-wide text-sm text-indigo-500 font-semibold"&gt;
-        제목
-      &lt;/div&gt;
-      &lt;p class="mt-2 text-slate-500"&gt;내용&lt;/p&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-&lt;/div&gt;</code></pre>
-      
-      <h2>9. 테스트 및 검증</h2>
-      
-      <h3>9.1 크로스 브라우저 테스트</h3>
-      
-      <ul>
-        <li><strong>주요 브라우저</strong>: Chrome, Firefox, Safari, Edge</li>
-        <li><strong>모바일 브라우저</strong>: iOS Safari, Chrome Mobile</li>
-        <li><strong>접근성 도구</strong>: Lighthouse, axe-core</li>
-        <li><strong>성능 도구</strong>: PageSpeed Insights, WebPageTest</li>
-      </ul>
-      
-      <h3>9.2 CSS 검증</h3>
-      
-      <pre class="code"><code>/* CSS 검증 도구 */
-
-/* 1. W3C CSS Validator */
-/* https://jigsaw.w3.org/css-validator/ */
-
-/* 2. Stylelint 설정 */
-/* .stylelintrc */
-{
-  "extends": ["stylelint-config-standard"],
-  "rules": {
-    "selector-class-pattern": "^[a-z]([a-z0-9-]+)?(__([a-z0-9]+-?)+)?(--([a-z0-9]+-?)+){0,2}$",
-    "max-nesting-depth": 3,
-    "declaration-no-important": true
-  }
-}</code></pre>
-      
-      <aside class="callout callout-success"><p class="callout-title">CSS 모범 사례 체크리스트</p><ul>
-          <li>논리적 구조로 CSS 파일 구성</li>
-          <li>BEM 등 일관된 네이밍 컨벤션 적용</li>
-          <li>CSS 변수 활용으로 일관성 확보</li>
-          <li>모바일 퍼스트 반응형 디자인</li>
-          <li>효율적인 선택자 사용</li>
-          <li>성능 최적화 적용</li>
-          <li>접근성 고려사항 반영</li>
-          <li>크로스 브라우저 테스트 완료</li>
-        </ul></aside>
-      
-      <h2>10. PX-VW 변환기와 CSS 모범 사례</h2>
-      
-      <p>CSS 모범 사례 중 하나는 적절한 단위 사용입니다. <a href="/">PX-VW 변환기</a>를 활용하면 고정된 픽셀 값을 반응형 단위로 쉽게 변환할 수 있어 CSS 모범 사례를 효과적으로 적용할 수 있습니다.</p>
-      
-      <aside class="callout callout-tip"><p class="callout-title">실전 활용 팁</p><p>디자인 시안의 px 값을 PX-VW 변환기로 변환한 후, CSS 변수에 저장하여 일관된 반응형 디자인을 구축하세요. 이를 통해 유지보수가 쉽고 확장 가능한 CSS를 작성할 수 있습니다.</p></aside>
-      
-      <h2>11. 결론</h2>
-      
-      <p>CSS 모범 사례를 따르면 효율적이고 유지보수 가능한 스타일시트를 작성할 수 있습니다. 구조화, 네이밍 컨벤션, 성능 최적화, 접근성 등을 고려하여 사용자 경험을 향상시키는 CSS를 작성하는 것이 중요합니다. PX-VW 변환기를 활용하면 반응형 디자인을 더욱 쉽게 구현할 수 있습니다.</p>
+      <p>반응형 CSS 단위의 핵심은 사용자 설정과 화면 크기를 모두 존중하는 것입니다. 루트 글꼴은 100%로 두고, 글꼴과 간격은 rem, 글자에 비례하는 여백과 자간은 em, 행간은 단위 없는 숫자로 지정하세요. 화면에 따라 변하는 값은 rem과 vw를 섞은 clamp()로, 미디어 쿼리는 em으로, 높이는 svh·dvh로 처리하면 대부분의 문제를 피할 수 있습니다. 시안의 px 값은 <a href="/">PX-VW 변환기</a>, <a href="/px-to-rem.html">PX to REM 변환기</a>, <a href="/clamp-generator.html">clamp 생성기</a>로 바로 변환할 수 있습니다.</p>

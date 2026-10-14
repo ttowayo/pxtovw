@@ -1,52 +1,54 @@
-<p>CSS에서 단위는 웹 디자인의 핵심 요소입니다. 각 단위마다 고유한 특성과 사용 시기가 있어서, 올바른 단위를 선택하는 것이 반응형 웹 디자인의 성공을 좌우합니다. 이 글에서는 CSS의 주요 단위들을 자세히 살펴보고, 언제 어떤 단위를 사용해야 하는지 알아보겠습니다.</p>
-      
-      <h2>1. 절대 단위 (Absolute Units)</h2>
-      
+<p>CSS 단위는 무엇을 기준으로 크기를 계산하느냐에 따라 화면 너비, 사용자 글꼴 설정, 부모 요소의 영향을 받는 방식이 달라집니다. 이 글에서는 px, rem, em, %, vw·vh의 기준과 차이를 정리하고, svh·dvh·ch·lh·cqi 같은 최신 단위와 line-height·letter-spacing에 맞는 단위까지 언제 어떤 단위를 써야 하는지 예제로 살펴봅니다.</p>
+
+      <h2>1. 절대 단위</h2>
+
       <h3>1.1 픽셀 (px)</h3>
-      <p>픽셀은 CSS에서 가장 기본적인 단위입니다. 화면의 물리적 픽셀을 기준으로 하는 절대 단위로, 모든 기기에서 동일한 크기를 유지합니다.</p>
-      
+      <p>px는 CSS에서 가장 많이 쓰이는 길이 단위입니다. 이름과 달리 화면의 물리적 픽셀(기기 픽셀)과 1:1로 대응하지 않습니다. CSS의 1px은 1인치의 1/96로 정의된 '참조 픽셀'이어서, 고해상도 화면(기기 픽셀 비율 2~3)에서는 1px이 기기 픽셀 2~3개로 그려집니다. 브라우저를 확대하면 px도 함께 커지지만, 브라우저 설정에서 '글꼴 크기'를 키워도 px로 지정한 글자는 그대로라는 점이 rem과의 가장 큰 차이입니다.</p>
+
       <pre class="code"><code>.element {
   width: 100px;
   height: 50px;
-  font-size: 16px;
+  border: 1px solid #d0d0d0;
 }</code></pre>
-      
-      <h4>px 단위의 특징:</h4>
+
+      <p><strong>px 단위의 특징</strong></p>
       <ul>
-        <li><strong>고정 크기</strong>: 모든 기기에서 동일한 크기</li>
-        <li><strong>정확성</strong>: 정확한 픽셀 단위로 제어 가능</li>
-        <li><strong>일관성</strong>: 디자인 시안과 정확히 일치</li>
-        <li><strong>반응형 부족</strong>: 화면 크기에 따라 조정되지 않음</li>
+        <li><strong>고정 크기</strong>: 화면 너비나 사용자 글꼴 설정과 관계없이 지정한 CSS 픽셀 값을 유지</li>
+        <li><strong>예측 가능성</strong>: 디자인 시안의 수치를 그대로 옮기기 쉬움</li>
+        <li><strong>글꼴 설정 무시</strong>: 글자 크기를 px로 지정하면 사용자가 브라우저 글꼴 크기를 키워도 커지지 않음</li>
+        <li><strong>화면 크기에 반응하지 않음</strong>: 좁은 화면에서 가로 스크롤이 생기기 쉬움</li>
       </ul>
-      
-      <aside class="callout callout-tip"><p class="callout-title">px 단위 사용 시기</p><p>보더, 그림자, 최소/최대 크기 등 고정된 크기가 필요한 요소에 사용하세요. 반응형이 필요 없는 UI 요소에 적합합니다.</p></aside>
-      
-      <h2>2. 상대 단위 (Relative Units)</h2>
-      
+
+      <aside class="callout callout-tip"><p class="callout-title">px 단위 사용 시기</p><p>테두리, 그림자, 모서리 반경, 최대 너비처럼 사용자 설정이나 화면 크기에 따라 변하지 않아야 하는 값에 사용하세요. 글자 크기에는 rem을 쓰는 것이 좋습니다.</p></aside>
+
+      <p>px 외에 cm, mm, in, pt(1/72인치), pc도 절대 단위지만, 화면용으로는 거의 쓰지 않고 인쇄용 스타일(<code>@media print</code>)에서 주로 씁니다.</p>
+
+      <h2>2. 상대 단위</h2>
+
       <h3>2.1 뷰포트 단위 (vw, vh)</h3>
-      <p>뷰포트 단위는 화면 크기에 비례하여 조정되는 상대 단위입니다. vw는 뷰포트 너비의 1%, vh는 뷰포트 높이의 1%를 의미합니다.</p>
-      
+      <p>뷰포트 단위는 브라우저 화면(뷰포트) 크기에 비례하는 상대 단위입니다. 1vw는 뷰포트 너비의 1%, 1vh는 뷰포트 높이의 1%입니다.</p>
+
       <pre class="code"><code>.responsive-container {
-  width: 50vw;        /* 화면 너비의 50% */
-  height: 30vh;       /* 화면 높이의 30% */
-  font-size: 2vw;     /* 화면 너비의 2% */
+  width: 50vw;        /* 뷰포트 너비의 50% */
+  height: 30vh;       /* 뷰포트 높이의 30% */
+  font-size: 2vw;     /* 뷰포트 너비의 2% (단독 사용 주의) */
 }</code></pre>
-      
-      <h4>뷰포트 단위의 특징:</h4>
+
+      <p><strong>뷰포트 단위의 특징</strong></p>
       <ul>
-        <li><strong>완전 반응형</strong>: 화면 크기에 비례하여 조정</li>
-        <li><strong>유연성</strong>: 다양한 기기에 자동 대응</li>
-        <li><strong>일관된 비율</strong>: 모든 화면에서 동일한 비율 유지</li>
-        <li><strong>제어 어려움</strong>: 너무 작거나 큰 화면에서 문제 발생 가능</li>
+        <li><strong>화면 너비에 비례</strong>: 화면이 넓어지면 값도 같은 비율로 커짐</li>
+        <li><strong>시안 비율 유지</strong>: 기준 너비의 시안을 다른 화면에서도 같은 비율로 재현</li>
+        <li><strong>극단값 문제</strong>: 아주 작거나 큰 화면에서 지나치게 작거나 커질 수 있음</li>
+        <li><strong>확대 문제</strong>: 브라우저를 확대해도 vw로만 지정한 글자는 커지지 않음</li>
       </ul>
-      
-      <aside class="callout callout-warning"><p class="callout-title">뷰포트 단위 주의사항</p><p>매우 작은 화면(320px 이하)이나 큰 화면(1920px 이상)에서는 폰트 크기가 부적절할 수 있습니다. min(), max() 함수와 함께 사용하는 것을 권장합니다.</p></aside>
-      
+
+      <aside class="callout callout-warning"><p class="callout-title">뷰포트 단위 주의사항</p><p>글자 크기를 vw로만 정하면 320px 화면에서 2vw = 6.4px, 1920px 화면에서 38.4px처럼 극단값이 생기고, 브라우저를 확대해도 글자가 커지지 않아 접근성 문제가 생깁니다. <code>clamp(최솟값, rem + vw, 최댓값)</code> 형태로 rem과 섞어 쓰세요. 예를 들어 <code>clamp(1rem, 0.648rem + 1.502vw, 2rem)</code>은 375px 화면에서 16px, 1440px 화면에서 32px이 됩니다. <a href="/clamp-generator.html">clamp 생성기</a>로 값을 바로 계산할 수 있고, 자세한 내용은 <a href="/blog-vw-accessibility.html">VW 단위와 웹 접근성</a>에서 다룹니다.</p></aside>
+
       <h3>2.2 루트 상대 단위 (rem)</h3>
-      <p>rem은 루트 요소(html)의 폰트 크기를 기준으로 하는 상대 단위입니다. 기본적으로 1rem = 16px입니다.</p>
-      
+      <p>rem은 루트 요소(html)의 글꼴 크기를 기준으로 하는 상대 단위입니다. 브라우저 기본 글꼴 크기가 16px이므로, 루트 글꼴을 바꾸지 않았다면 1rem = 16px입니다. 사용자가 브라우저 설정에서 기본 글꼴을 20px로 키우면 1rem도 20px이 됩니다.</p>
+
       <pre class="code"><code>html {
-  font-size: 16px;    /* 기본값 */
+  font-size: 100%;    /* 브라우저 기본값: 보통 16px */
 }
 
 .element {
@@ -54,39 +56,41 @@
   margin: 1rem;       /* 16px */
   padding: 0.5rem;    /* 8px (16px × 0.5) */
 }</code></pre>
-      
-      <h4>rem 단위의 특징:</h4>
+
+      <p><strong>rem 단위의 특징</strong></p>
       <ul>
-        <li><strong>접근성</strong>: 사용자의 폰트 크기 설정을 존중</li>
-        <li><strong>일관성</strong>: 전체 사이트에서 일관된 크기 비율</li>
-        <li><strong>유지보수</strong>: 루트 폰트 크기 변경으로 전체 조정 가능</li>
-        <li><strong>계산 필요</strong>: px에서 변환 시 계산이 필요</li>
+        <li><strong>접근성</strong>: 사용자의 브라우저 글꼴 크기 설정을 따름 (루트 글꼴을 px로 고정하지 않은 경우)</li>
+        <li><strong>일관성</strong>: 어디에 쓰든 기준이 같아 중첩해도 값이 바뀌지 않음</li>
+        <li><strong>유지보수</strong>: 간격·글꼴 체계를 rem으로 통일하면 비율을 한 번에 관리 가능</li>
+        <li><strong>계산 필요</strong>: 시안의 px 값을 16으로 나눠 변환해야 함</li>
       </ul>
-      
+
       <h3>2.3 요소 상대 단위 (em)</h3>
-      <p>em은 현재 요소의 폰트 크기를 기준으로 하는 상대 단위입니다. 중첩된 요소에서는 복잡한 계산이 필요할 수 있습니다.</p>
-      
+      <p>em은 글꼴 크기를 기준으로 하는 상대 단위입니다. font-size 속성에 em을 쓰면 <strong>부모</strong>의 글꼴 크기가, margin·padding·width 같은 다른 속성에서는 <strong>그 요소 자신</strong>의 글꼴 크기가 기준이 됩니다. 요소가 중첩될 때마다 배율이 곱해지므로 주의해야 합니다. 부모 기준으로 계산하려면 <a href="/px-to-em.html">PX to EM 변환기</a>를 쓰세요.</p>
+
       <pre class="code"><code>.parent {
   font-size: 16px;
   padding: 1em;       /* 16px */
 }
 
 .child {
-  font-size: 1.5em;   /* 24px (16px × 1.5) */
-  margin: 1em;        /* 24px (현재 폰트 크기 기준) */
-}</code></pre>
-      
-      <h4>em 단위의 특징:</h4>
+  font-size: 1.5em;   /* 24px (부모 16px × 1.5) */
+  margin: 1em;        /* 24px (자기 글꼴 크기 기준) */
+}
+
+/* .child 안에 .child가 또 들어가면 배율이 누적됩니다: 16px → 24px → 36px → 54px */</code></pre>
+
+      <p><strong>em 단위의 특징</strong></p>
       <ul>
-        <li><strong>컨텍스트 의존</strong>: 부모 요소의 폰트 크기에 영향받음</li>
-        <li><strong>복잡성</strong>: 중첩 시 계산이 복잡해짐</li>
-        <li><strong>유연성</strong>: 요소별로 다른 크기 비율 적용 가능</li>
-        <li><strong>디버깅 어려움</strong>: 예상치 못한 크기 변화 발생 가능</li>
+        <li><strong>컨텍스트 의존</strong>: font-size는 부모 글꼴 크기, 그 밖의 속성은 자기 글꼴 크기에 따라 달라짐</li>
+        <li><strong>배율 누적</strong>: font-size에 em을 중첩해 쓰면 값이 곱해져 예상보다 커지거나 작아짐</li>
+        <li><strong>비례 여백</strong>: 버튼 패딩처럼 글자 크기에 맞춰 함께 커져야 하는 값에 적합</li>
+        <li><strong>디버깅 어려움</strong>: 최종 값을 알려면 상위 요소의 글꼴 크기를 모두 확인해야 함</li>
       </ul>
-      
+
       <h3>2.4 퍼센트 (%)</h3>
-      <p>퍼센트는 부모 요소를 기준으로 하는 상대 단위입니다. 부모 요소의 크기에 비례하여 조정됩니다.</p>
-      
+      <p>%는 '무엇의 퍼센트인지'가 속성마다 다릅니다. width·left·right는 컨테이닝 블록(일반 흐름에서는 부모의 콘텐츠 영역)의 너비, height·top·bottom은 컨테이닝 블록의 높이를 기준으로 합니다. 부모 높이가 정해져 있지 않으면 height의 %는 auto처럼 동작합니다. padding과 margin은 위아래 값까지 모두 컨테이닝 블록의 <strong>너비</strong>를 기준으로 계산합니다. font-size의 %는 부모의 글꼴 크기, line-height의 %는 요소 자신의 글꼴 크기, <code>transform: translate()</code>의 %는 요소 자신의 크기가 기준입니다.</p>
+
       <pre class="code"><code>.parent {
   width: 500px;
   height: 300px;
@@ -95,10 +99,66 @@
 .child {
   width: 50%;         /* 250px (500px × 0.5) */
   height: 80%;        /* 240px (300px × 0.8) */
+  padding-top: 10%;   /* 50px: 높이(300px)가 아니라 너비(500px)의 10% */
 }</code></pre>
-      
+
+      <h3>2.5 그 밖에 알아둘 단위</h3>
+      <ul>
+        <li><strong>svh / lvh / dvh</strong>: 모바일 주소창을 고려한 뷰포트 높이입니다. 주소창이 펼쳐진 상태(svh), 접힌 상태(lvh), 현재 상태를 실시간으로 따르는 값(dvh)입니다. 너비용 svw·lvw·dvw도 있습니다. 풀스크린 섹션에는 100vh 대신 100svh나 100dvh를 권장합니다.</li>
+        <li><strong>vmin / vmax</strong>: 뷰포트 너비와 높이 중 작은 쪽(vmin) 또는 큰 쪽(vmax)의 1%입니다.</li>
+        <li><strong>ch</strong>: 글꼴에서 숫자 '0'의 너비입니다. 본문 폭을 <code>max-width: 65ch</code>처럼 글자 수 기준으로 제한할 때 씁니다. 한글은 '0'보다 글자 폭이 넓어 같은 ch 값에 들어가는 글자 수가 더 적습니다.</li>
+        <li><strong>lh / rlh</strong>: 요소(lh) 또는 루트(rlh)의 행간 높이입니다. 행간에 맞춘 여백을 줄 때 씁니다.</li>
+        <li><strong>cqi / cqw</strong>: 컨테이너 쿼리 단위입니다. 뷰포트가 아니라 가장 가까운 쿼리 컨테이너의 인라인 크기(cqi) 또는 너비(cqw)의 1%입니다.</li>
+      </ul>
+
+      <pre class="code"><code>.hero {
+  min-height: 100svh;        /* 주소창이 펼쳐진 상태에서도 화면을 넘지 않음 */
+}
+
+.article-body {
+  max-width: 65ch;           /* 숫자 '0' 약 65개 폭 */
+}
+
+.square {
+  width: 50vmin;             /* 가로·세로 중 짧은 쪽의 50% */
+  aspect-ratio: 1;
+}
+
+.stack &gt; * + * {
+  margin-block-start: 1lh;   /* 행간 한 줄만큼 띄우기 */
+}
+
+.card-wrap {
+  container-type: inline-size;
+}
+
+.card-title {
+  /* 컨테이너 너비 300px에서 18px, 600px에서 24px */
+  font-size: clamp(1rem, 0.75rem + 2cqi, 1.5rem);
+}</code></pre>
+
+      <p>뷰포트 단위는 <a href="/blog-viewport-units.html">뷰포트 단위 가이드</a>에서 더 자세히 다룹니다.</p>
+
+      <h3>2.6 line-height와 letter-spacing의 단위</h3>
+      <p>line-height는 <code>1.5</code>처럼 단위 없이 쓰는 것이 좋습니다. <code>1.5em</code>이나 <code>150%</code>는 부모에서 계산된 px 값이 그대로 자식에게 상속되어, 자식의 글꼴이 커지면 줄이 겹칠 수 있습니다. 단위 없는 값은 요소마다 자기 글꼴 크기에 맞춰 다시 계산됩니다. letter-spacing은 글꼴 크기에 비례하도록 em으로 지정하세요. 시안의 자간 -2%는 <code>-0.02em</code>입니다.</p>
+
+      <pre class="code"><code>body {
+  font-size: 1rem;
+  line-height: 1.5;          /* 16px × 1.5 = 24px */
+}
+
+h1 {
+  font-size: 2rem;           /* 32px, 상속된 1.5가 다시 계산되어 행간 48px */
+}
+
+.caption {
+  letter-spacing: -0.02em;   /* 16px 기준 -0.32px, 글꼴이 바뀌어도 비율 유지 */
+}</code></pre>
+
+      <p><a href="/line-height.html">행간 계산기</a>와 <a href="/letter-spacing.html">자간 변환기</a>로 피그마 값을 CSS 값으로 바로 바꿀 수 있습니다.</p>
+
       <h2>3. 단위 비교표</h2>
-      
+
       <div class="table-scroll"><table>
         <thead>
           <tr>
@@ -112,135 +172,150 @@
         <tbody>
           <tr>
             <td><strong>px</strong></td>
-            <td>절대 크기</td>
-            <td>정확성, 일관성</td>
-            <td>반응형 부족</td>
-            <td>보더, 그림자, 고정 크기</td>
+            <td>CSS 참조 픽셀 (1/96인치)</td>
+            <td>예측 가능, 시안과 같은 수치</td>
+            <td>글꼴 설정 무시, 화면 크기에 반응하지 않음</td>
+            <td>테두리, 그림자, 최대 너비</td>
           </tr>
           <tr>
             <td><strong>vw</strong></td>
             <td>뷰포트 너비</td>
-            <td>완전 반응형, 유연성</td>
-            <td>극단적 크기에서 문제</td>
-            <td>컨테이너, 레이아웃</td>
+            <td>화면 너비에 비례</td>
+            <td>극단적 크기에서 문제, 100vw는 스크롤바 너비 포함</td>
+            <td>레이아웃 간격, clamp()의 비례 값</td>
           </tr>
           <tr>
             <td><strong>vh</strong></td>
             <td>뷰포트 높이</td>
-            <td>높이 반응형</td>
+            <td>화면 높이에 비례</td>
             <td>모바일 주소창 영향</td>
-            <td>풀스크린 레이아웃</td>
+            <td>풀스크린 레이아웃 (모바일은 svh·dvh 권장)</td>
           </tr>
           <tr>
             <td><strong>rem</strong></td>
-            <td>루트 폰트 크기</td>
+            <td>루트 글꼴 크기</td>
             <td>접근성, 일관성</td>
-            <td>계산 필요</td>
-            <td>폰트 크기, 여백</td>
+            <td>px에서 변환 필요</td>
+            <td>글꼴 크기, 여백, 간격</td>
           </tr>
           <tr>
             <td><strong>em</strong></td>
-            <td>현재 폰트 크기</td>
-            <td>컨텍스트 반응</td>
-            <td>복잡한 계산</td>
-            <td>상대적 여백, 패딩</td>
+            <td>부모(font-size) 또는 자기 글꼴 크기</td>
+            <td>글꼴 크기에 비례</td>
+            <td>중첩 시 배율 누적</td>
+            <td>버튼·아이콘처럼 글자 크기에 맞춰 커져야 하는 여백, 자간, 미디어 쿼리</td>
           </tr>
           <tr>
             <td><strong>%</strong></td>
-            <td>부모 요소</td>
-            <td>직관적, 유연성</td>
-            <td>부모 의존</td>
-            <td>너비, 높이, 여백</td>
+            <td>컨테이닝 블록 (속성마다 다름)</td>
+            <td>부모 크기에 맞춤</td>
+            <td>속성별 기준이 달라 헷갈림</td>
+            <td>너비, 유동 레이아웃</td>
+          </tr>
+          <tr>
+            <td><strong>svh·dvh</strong></td>
+            <td>주소창을 고려한 뷰포트 높이</td>
+            <td>모바일에서 정확한 화면 높이</td>
+            <td>dvh는 스크롤 중 값이 바뀜</td>
+            <td>풀스크린 섹션, 모달</td>
           </tr>
         </tbody>
       </table></div>
-      
+
       <h2>4. 실전 활용 가이드</h2>
-      
-      <h3>4.1 반응형 웹 디자인에서의 단위 선택</h3>
-      
-      <pre class="code"><code>/* 모바일 퍼스트 접근법 */
+
+      <h3>4.1 반응형 레이아웃에서의 단위 선택</h3>
+
+      <pre class="code"><code>/* 모바일 퍼스트 */
 .container {
-  width: 100%;           /* 모바일에서 전체 너비 */
-  max-width: 1200px;     /* 데스크탑 최대 너비 */
-  margin: 0 auto;
-  padding: 1rem;         /* 반응형 패딩 */
+  width: 100%;              /* 모바일에서 전체 너비 */
+  max-width: 1200px;        /* 데스크톱 최대 너비 */
+  margin-inline: auto;
+  padding: 1rem;            /* 글꼴 설정에 비례하는 패딩 */
+}
+
+.card-list {
+  display: grid;
+  grid-template-columns: 1fr;   /* 모바일: 1열 */
+  gap: 1rem;
 }
 
 .card {
-  width: 100%;           /* 모바일에서 전체 너비 */
-  padding: 1.5rem;       /* 반응형 패딩 */
-  font-size: 1rem;       /* 기본 폰트 크기 */
+  padding: 1.5rem;
+  font-size: 1rem;
 }
 
 /* 태블릿 이상 */
-@media (min-width: 768px) {
-  .card {
-    width: calc(50% - 1rem);  /* 2열 레이아웃 */
-    font-size: 1.125rem;      /* 약간 큰 폰트 */
-  }
+@media (min-width: 48em) {      /* 768px */
+  .card-list { grid-template-columns: repeat(2, 1fr); }
+  .card { font-size: 1.125rem; }
 }
 
-/* 데스크탑 */
-@media (min-width: 1024px) {
-  .card {
-    width: calc(33.333% - 1rem);  /* 3열 레이아웃 */
-    font-size: 1.25rem;           /* 더 큰 폰트 */
-  }
+/* 데스크톱 */
+@media (min-width: 64em) {      /* 1024px */
+  .card-list { grid-template-columns: repeat(3, 1fr); }
+  .card { font-size: 1.25rem; }
 }</code></pre>
-      
-      <h3>4.2 접근성을 고려한 폰트 크기 설정</h3>
-      
-      <pre class="code"><code>/* 루트 폰트 크기 설정 */
+
+      <h3>4.2 접근성을 고려한 글꼴 크기 설정</h3>
+      <p>사용자가 브라우저 설정에서 글꼴을 키우면 rem 값도 함께 커집니다. 글꼴 크기 설정을 감지하는 미디어 쿼리는 따로 없으므로, 루트 글꼴을 px로 덮어쓰지 않는 것이 가장 확실한 방법입니다.</p>
+
+      <pre class="code"><code>/* 사용자 설정 존중: 루트 글꼴을 px로 고정하지 않기 */
 html {
-  font-size: 16px;  /* 기본값 유지 */
+  font-size: 100%;  /* 브라우저 기본값(보통 16px)과 사용자가 바꾼 설정을 그대로 따름 */
 }
 
-/* 사용자 설정 존중 */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    font-size: 18px;  /* 더 큰 폰트 */
-  }
-}
-
-/* 폰트 크기 체계 */
+/* 글꼴 크기 체계 (루트 16px 기준) */
 .text-xs { font-size: 0.75rem; }   /* 12px */
 .text-sm { font-size: 0.875rem; }  /* 14px */
 .text-base { font-size: 1rem; }    /* 16px */
 .text-lg { font-size: 1.125rem; }  /* 18px */
 .text-xl { font-size: 1.25rem; }   /* 20px */
 .text-2xl { font-size: 1.5rem; }   /* 24px */</code></pre>
-      
-      <h2>5. 단위 변환 팁</h2>
-      
-      <h3>5.1 px to vw 변환 공식</h3>
-      <p>px를 vw로 변환할 때는 다음 공식을 사용합니다:</p>
-      
+
+      <h2>5. 단위 변환 공식</h2>
+
+      <h3>5.1 px → vw</h3>
       <pre class="code"><code>vw = (px ÷ 기준 너비) × 100
 
 예시: 1440px 기준에서 100px를 vw로 변환
 vw = (100 ÷ 1440) × 100 = 6.94vw</code></pre>
-      
-      <h3>5.2 px to rem 변환 공식</h3>
-      <p>px를 rem으로 변환할 때는 다음 공식을 사용합니다:</p>
-      
-      <pre class="code"><code>rem = px ÷ 16
+
+      <h3>5.2 px → rem</h3>
+      <pre class="code"><code>rem = px ÷ 루트 글꼴 크기(기본 16px)
 
 예시: 24px를 rem으로 변환
 rem = 24 ÷ 16 = 1.5rem</code></pre>
-      
-      <aside class="callout callout-tip"><p class="callout-title">PX-VW 변환기 활용</p><p>복잡한 계산 없이 <a href="/">PX-VW 변환기</a>를 사용하면 px 값을 vw로 쉽게 변환할 수 있습니다. 다양한 브레이크포인트에 맞춰 정확한 변환을 제공합니다.</p></aside>
-      
-      <h2>6. 모범 사례</h2>
-      
+
+      <h3>5.3 px → em</h3>
+      <pre class="code"><code>em = px ÷ 기준 글꼴 크기 (font-size는 부모, 그 밖의 속성은 자기 글꼴 크기)
+
+예시: 글꼴 16px인 버튼의 패딩 12px
+em = 12 ÷ 16 = 0.75em
+
+미디어 쿼리는 브라우저 기본 글꼴 크기(16px) 기준
+768px ÷ 16 = 48em</code></pre>
+
+      <aside class="callout callout-tip"><p class="callout-title">변환기 활용</p><p>기준 화면 너비만 정하면 <a href="/">PX-VW 변환기</a>로 시안의 px 값을 vw로 바로 바꿀 수 있습니다. rem으로 바꿀 때는 <a href="/px-to-rem.html">PX to REM 변환기</a>, em으로 바꿀 때는 <a href="/px-to-em.html">PX to EM 변환기</a>, 최솟값과 최댓값이 있는 반응형 값은 <a href="/clamp-generator.html">clamp 생성기</a>를 쓰세요.</p></aside>
+
+      <h2>6. 단위 선택 원칙</h2>
+
       <ul>
-        <li><strong>폰트 크기</strong>: rem 사용 (접근성 고려)</li>
-        <li><strong>레이아웃 너비</strong>: %, vw, 또는 max-width 조합</li>
-        <li><strong>여백과 패딩</strong>: rem 사용 (일관성)</li>
-        <li><strong>보더와 그림자</strong>: px 사용 (고정 크기)</li>
-        <li><strong>미디어 쿼리</strong>: em 사용 (폰트 크기 변화 고려)</li>
+        <li><strong>글꼴 크기</strong>: rem 사용, 루트 글꼴은 <code>100%</code>로 유지</li>
+        <li><strong>화면에 따라 변하는 글꼴</strong>: <code>clamp(rem, rem + vw, rem)</code>처럼 rem과 vw를 섞어 사용</li>
+        <li><strong>여백과 간격</strong>: rem 사용 (일관성)</li>
+        <li><strong>글자 크기에 맞춰 커져야 하는 여백</strong>: em 사용 (버튼 패딩, 아이콘 크기)</li>
+        <li><strong>행간과 자간</strong>: line-height는 단위 없는 숫자, letter-spacing은 em</li>
+        <li><strong>레이아웃 너비</strong>: %와 max-width 조합, 전체 너비는 100vw 대신 100% (스크롤바 너비 문제 방지)</li>
+        <li><strong>풀스크린 높이</strong>: 100vh 대신 100svh 또는 100dvh</li>
+        <li><strong>본문 줄 길이</strong>: ch로 최대 너비 제한</li>
+        <li><strong>컴포넌트 내부 크기</strong>: 컨테이너 쿼리와 cqi</li>
+        <li><strong>테두리와 그림자</strong>: px 사용 (고정 크기)</li>
+        <li><strong>미디어 쿼리</strong>: em 사용. 미디어 쿼리의 em은 html의 font-size가 아니라 브라우저 기본 글꼴 크기(보통 16px)를 기준으로 하므로 768px → 48em처럼 바꿉니다. 사용자가 글꼴을 키우면 레이아웃이 바뀌는 지점도 함께 움직입니다.</li>
       </ul>
-      
-      <h2>7. 결론</h2>
-      
-      <p>CSS 단위는 각각의 고유한 특성과 사용 시기가 있습니다. 프로젝트의 요구사항과 접근성 고려사항에 따라 적절한 단위를 선택하는 것이 중요합니다. 반응형 웹 디자인에서는 여러 단위를 조합하여 사용하는 것이 효과적이며, PX-VW 변환기를 활용하면 더욱 효율적으로 작업할 수 있습니다.</p>
+
+      <p>각 원칙을 예제와 함께 실무 규칙으로 정리한 글은 <a href="/blog-css-best-practices.html">반응형 CSS 단위 모범 사례</a>에서 볼 수 있습니다.</p>
+
+      <h2>7. 정리</h2>
+
+      <p>정리하면 글꼴은 rem, 버튼처럼 글자 크기에 맞춰 커져야 하는 여백은 em, 레이아웃 너비는 %와 max-width, 화면에 비례해야 하는 값은 vw(가능하면 clamp()와 함께), 테두리처럼 변하면 안 되는 값은 px로 지정하는 것이 기본 원칙입니다. 시안의 px 값은 <a href="/">PX-VW 변환기</a>, <a href="/px-to-rem.html">PX to REM 변환기</a>, <a href="/clamp-generator.html">clamp 생성기</a>로 바로 바꿀 수 있습니다.</p>

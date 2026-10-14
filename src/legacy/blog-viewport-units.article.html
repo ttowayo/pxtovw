@@ -1,199 +1,262 @@
-<p>뷰포트 단위는 화면 크기에 비례하여 조정되는 CSS 단위로, 반응형 웹 디자인의 핵심 요소입니다. 이 글에서는 뷰포트 단위의 심화 활용법과 실전 예제를 통해 완벽한 반응형 레이아웃을 구축하는 방법을 알아보겠습니다.</p>
-      
-      <h2>1. 뷰포트 단위의 종류</h2>
-      
-      <h3>1.1 기본 뷰포트 단위</h3>
-      
+<p>뷰포트 단위는 브라우저 화면(뷰포트) 크기에 비례해 값이 정해지는 CSS 단위입니다. 이 글에서는 vw·vh·vmin·vmax의 계산 방식과 디자인 시안 px을 vw로 바꾸는 공식부터, 모바일 100vh 문제를 해결하는 svh·dvh·lvh, 데스크톱에서 가로 스크롤을 만드는 100vw, 컨테이너 쿼리 단위와 확대 접근성까지 실무에서 자주 부딪히는 내용을 정리합니다.</p>
+
+      <h2>1. 뷰포트 단위 기본</h2>
+
+      <h3>1.1 네 가지 기본 단위</h3>
+
       <ul>
         <li><strong>vw (viewport width)</strong>: 뷰포트 너비의 1%</li>
         <li><strong>vh (viewport height)</strong>: 뷰포트 높이의 1%</li>
-        <li><strong>vmin (viewport minimum)</strong>: vw와 vh 중 작은 값의 1%</li>
-        <li><strong>vmax (viewport maximum)</strong>: vw와 vh 중 큰 값의 1%</li>
+        <li><strong>vmin</strong>: 뷰포트 너비와 높이 중 작은 쪽의 1% (= 1vw와 1vh 중 작은 값)</li>
+        <li><strong>vmax</strong>: 뷰포트 너비와 높이 중 큰 쪽의 1% (= 1vw와 1vh 중 큰 값)</li>
       </ul>
-      
+
       <pre class="code"><code>/* 기본 뷰포트 단위 예시 */
 .viewport-example {
-  width: 50vw;        /* 화면 너비의 50% */
-  height: 30vh;       /* 화면 높이의 30% */
-  font-size: 2vmin;   /* vw와 vh 중 작은 값의 2% */
-  margin: 1vmax;      /* vw와 vh 중 큰 값의 1% */
+  width: 50vw;        /* 뷰포트 너비의 50% */
+  height: 30vh;       /* 뷰포트 높이의 30% */
+  margin: 1vmax;      /* 너비·높이 중 큰 쪽의 1% */
+  border-radius: 2vmin; /* 너비·높이 중 작은 쪽의 2% */
 }</code></pre>
-      
-      <h3>1.2 뷰포트 단위 계산 예시</h3>
-      
+
+      <h3>1.2 실제 계산 예시</h3>
+
       <pre class="code"><code>/* 화면 크기: 1920x1080 */
 .example-1920x1080 {
   width: 50vw;        /* 960px (1920 × 0.5) */
   height: 30vh;       /* 324px (1080 × 0.3) */
-  font-size: 2vmin;   /* 21.6px (1080 × 0.02) - vh가 작음 */
-  margin: 1vmax;      /* 19.2px (1920 × 0.01) - vw가 큼 */
+  font-size: 2vmin;   /* 21.6px (1080 × 0.02) - 높이가 작은 쪽 */
+  margin: 1vmax;      /* 19.2px (1920 × 0.01) - 너비가 큰 쪽 */
 }
 
-/* 화면 크기: 375x667 (iPhone) */
+/* 화면 크기: 375x667 (iPhone SE 2·3세대 화면 기준, 실제 브라우저 뷰포트 높이는 이보다 작음) */
 .example-375x667 {
   width: 50vw;        /* 187.5px (375 × 0.5) */
   height: 30vh;       /* 200.1px (667 × 0.3) */
-  font-size: 2vmin;   /* 7.5px (375 × 0.02) - vw가 작음 */
-  margin: 1vmax;      /* 6.67px (667 × 0.01) - vh가 큼 */
+  font-size: 2vmin;   /* 7.5px (375 × 0.02) - 너비가 작은 쪽 */
+  margin: 1vmax;      /* 6.67px (667 × 0.01) - 높이가 큰 쪽 */
 }</code></pre>
-      
-      <h2>2. vw (Viewport Width) 심화 활용</h2>
-      
-      <h3>2.1 반응형 컨테이너</h3>
-      
-      <pre class="code"><code>/* 완전 반응형 컨테이너 */
-.responsive-container {
-  width: 90vw;                    /* 화면 너비의 90% */
-  max-width: 1200px;              /* 최대 너비 제한 */
-  margin: 0 auto;
-  padding: 2vw;                   /* 반응형 패딩 */
+
+      <aside class="callout callout-warning"><p class="callout-title">글자 크기에 vmin만 쓰면 안 되는 이유</p><p>같은 <code>font-size: 2vmin</code>이 1920x1080에서는 21.6px이지만 375x667에서는 7.5px로, 본문으로는 읽을 수 없는 크기가 됩니다. 글자 크기에는 뷰포트 단위를 단독으로 쓰지 말고 2.2절처럼 rem 항을 포함한 <code>clamp()</code>를 사용하세요.</p></aside>
+
+      <h3>1.3 px을 vw로 바꾸는 공식</h3>
+
+      <p>디자인 시안의 px 값은 다음 공식으로 vw로 바꿉니다.</p>
+
+      <pre class="code"><code>vw = px ÷ 기준 너비 × 100
+px = vw × 화면 너비 ÷ 100</code></pre>
+
+      <ul>
+        <li>375px 시안의 24px → 24 ÷ 375 × 100 = <strong>6.4vw</strong></li>
+        <li>360px 시안의 16px → 16 ÷ 360 × 100 ≈ <strong>4.4444vw</strong></li>
+        <li>1920px 시안의 40px → 40 ÷ 1920 × 100 ≈ <strong>2.0833vw</strong></li>
+      </ul>
+
+      <p>이렇게 바꾼 6.4vw는 430px 화면에서 6.4 × 430 ÷ 100 = 27.52px가 되어, 시안과 같은 비율을 유지합니다. 값을 하나씩 계산하기 번거롭다면 <a href="/">PX-VW 변환기</a>를 쓰거나 시안 기준 너비에 맞는 변환표를 확인하세요.</p>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>기준 너비별 px→vw 변환표</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>모바일</td>
+            <td><a href="/px-to-vw/320.html">320</a> · <a href="/px-to-vw/360.html">360</a> · <a href="/px-to-vw/375.html">375</a> · <a href="/px-to-vw/390.html">390</a> · <a href="/px-to-vw/393.html">393</a> · <a href="/px-to-vw/412.html">412</a> · <a href="/px-to-vw/430.html">430</a></td>
+          </tr>
+          <tr>
+            <td>태블릿</td>
+            <td><a href="/px-to-vw/768.html">768</a> · <a href="/px-to-vw/1024.html">1024</a></td>
+          </tr>
+          <tr>
+            <td>데스크톱</td>
+            <td><a href="/px-to-vw/1280.html">1280</a> · <a href="/px-to-vw/1366.html">1366</a> · <a href="/px-to-vw/1440.html">1440</a> · <a href="/px-to-vw/1536.html">1536</a> · <a href="/px-to-vw/1600.html">1600</a> · <a href="/px-to-vw/1920.html">1920</a> · <a href="/px-to-vw/2560.html">2560</a></td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <h2>2. vw와 clamp() 활용</h2>
+
+      <h3>2.1 반응형 컨테이너와 그리드</h3>
+
+      <pre class="code"><code>/* 화면의 90%, 최대 1200px 컨테이너 */
+.container {
+  width: min(90%, 1200px);
+  margin-inline: auto;
 }
 
-/* 유연한 그리드 시스템 */
+/* 좁은 화면에서도 넘치지 않는 그리드 */
 .flexible-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2vw;                       /* 반응형 간격 */
-  padding: 3vw;                   /* 반응형 패딩 */
-}
-
-/* 반응형 카드 */
-.responsive-card {
-  width: 100%;
-  padding: 4vw;                   /* 반응형 패딩 */
-  border-radius: 1vw;             /* 반응형 둥근 모서리 */
-  box-shadow: 0 0.5vw 1vw rgba(0, 0, 0, 0.1);
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem); /* 16px → 24px */
 }</code></pre>
-      
+
+      <p><code>width: 90vw</code> 대신 <code>min(90%, 1200px)</code>를 쓰는 이유는 3장에서 설명하는 스크롤바 문제 때문입니다. 그리드의 <code>min(300px, 100%)</code>는 화면이 300px보다 좁을 때 열이 부모 밖으로 넘치지 않게 합니다.</p>
+
       <h3>2.2 반응형 타이포그래피</h3>
-      
-      <pre class="code"><code>/* 기본 반응형 폰트 크기 */
-.responsive-text {
-  font-size: clamp(1rem, 2.5vw, 2rem);
+
+      <p>아래 값은 모두 화면 너비 360px에서 최소값, 1280px에서 최대값에 닿도록 계산했습니다. 선호값에 rem 항을 넣어야 브라우저 확대와 사용자 글꼴 설정이 반영됩니다(8장 참고).</p>
+
+      <pre class="code"><code>/* 본문: 16px → 18px */
+.text-body {
+  font-size: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  line-height: 1.6;
 }
 
-/* 제목용 반응형 폰트 */
-.responsive-heading {
-  font-size: clamp(1.5rem, 4vw, 3rem);
-  line-height: 1.2;
-}
-
-/* 부제목용 반응형 폰트 */
-.responsive-subheading {
-  font-size: clamp(1.125rem, 3vw, 1.5rem);
+/* 부제목: 18px → 24px */
+.text-subheading {
+  font-size: clamp(1.125rem, 0.9783rem + 0.6522vw, 1.5rem);
   line-height: 1.3;
 }
 
-/* 본문용 반응형 폰트 */
-.responsive-body {
-  font-size: clamp(0.875rem, 2vw, 1rem);
-  line-height: 1.6;
+/* 제목: 24px → 48px */
+.text-heading {
+  font-size: clamp(1.5rem, 0.913rem + 2.6087vw, 3rem);
+  line-height: 1.2;
 }</code></pre>
-      
-      <aside class="callout callout-tip"><p class="callout-title">clamp() 함수 활용</p><p>clamp(최소값, 선호값, 최대값) 함수를 사용하면 뷰포트 단위의 극단적 크기 변화를 방지할 수 있습니다. 최소값과 최대값을 설정하여 적절한 범위 내에서만 조정되도록 할 수 있습니다.</p></aside>
-      
-      <h2>3. vh (Viewport Height) 심화 활용</h2>
-      
-      <h3>3.1 풀스크린 레이아웃</h3>
-      
-      <pre class="code"><code>/* 풀스크린 섹션 */
+
+      <p>계산 방법은 다음과 같습니다. 제목을 예로 들면 기울기 = (48 − 24) ÷ (1280 − 360) ≈ 0.026087이므로 vw 계수는 2.6087vw, 절편은 24 − 0.026087 × 360 ≈ 14.6087px = 0.913rem입니다. 360px에서 14.6087 + 9.3913 = 24px, 1280px에서 14.6087 + 33.3913 = 48px가 됩니다.</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">clamp() 값은 생성기로 만드세요</p><p><code>clamp(최소값, 선호값, 최대값)</code>의 선호값을 직접 계산하기 번거롭다면 <a href="/clamp-generator.html">clamp() 생성기</a>에 최소·최대 글자 크기와 화면 너비를 입력하세요. rem 항과 vw 항이 섞인 선호값을 바로 만들어 줍니다.</p></aside>
+
+      <h3>2.3 CSS 변수로 크기 체계 관리</h3>
+
+      <pre class="code"><code>:root {
+  /* 간격 (360px → 1280px) */
+  --space-sm: clamp(0.5rem, 0.4022rem + 0.4348vw, 0.75rem); /* 8px → 12px */
+  --space-md: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);    /* 16px → 24px */
+  --space-lg: clamp(1.5rem, 0.913rem + 2.6087vw, 3rem);     /* 24px → 48px */
+
+  /* 글자 크기 */
+  --font-body: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  --font-heading: clamp(1.5rem, 0.913rem + 2.6087vw, 3rem);
+}
+
+.section {
+  padding-block: var(--space-lg);
+  font-size: var(--font-body);
+}
+
+.section h2 {
+  margin-bottom: var(--space-md);
+  font-size: var(--font-heading);
+}</code></pre>
+
+      <h2>3. 100vw와 스크롤바</h2>
+
+      <p>100vw는 세로 스크롤바 폭까지 포함한 너비입니다. macOS나 모바일처럼 스크롤바가 콘텐츠 위에 겹쳐 표시되는 환경에서는 문제가 없지만, Windows 데스크톱처럼 스크롤바가 공간을 차지하는 환경에서는 스크롤바 폭(대략 15~17px)만큼 요소가 넘쳐 가로 스크롤이 생깁니다. 예를 들어 1920px 창에서 스크롤바가 17px이면 실제 콘텐츠 영역은 1903px인데 100vw 요소는 1920px입니다.</p>
+
+      <pre class="code"><code>/* 문제: Windows 데스크톱에서 가로 스크롤 발생 */
 .fullscreen-section {
   width: 100vw;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
 }
 
-/* 헤로 섹션 */
-.hero-section {
-  width: 100vw;
-  height: 100vh;
-  position: relative;
-  overflow: hidden;
+/* 해결 1: 블록 요소는 너비를 지정하지 않거나 100% */
+.fullscreen-section {
+  width: 100%;
 }
 
-.hero-content {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  color: white;
-}
-
-/* 스티키 푸터 */
-.sticky-footer {
+/* 해결 2: fixed 요소는 left/right로 폭 지정 */
+.fixed-bar {
   position: fixed;
-  bottom: 0;
   left: 0;
-  width: 100vw;
-  height: 10vh;
-  background: #333;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  right: 0;
+  bottom: 0;
 }</code></pre>
-      
-      <h3>3.2 모바일 주소창 문제 해결</h3>
-      
-      <aside class="callout callout-warning"><p class="callout-title">모바일 vh 문제</p><p>모바일 브라우저에서 주소창이 나타나거나 사라질 때 vh 값이 변경되어 레이아웃이 깨질 수 있습니다. 이를 해결하기 위한 방법들을 알아보겠습니다.</p></aside>
-      
-      <pre class="code"><code>/* CSS 변수를 활용한 해결책 */
-:root {
-  --vh: 1vh;
+
+      <aside class="callout callout-warning"><p class="callout-title">100vw와 padding을 함께 쓰면 더 넘칩니다</p><p><code>width: 100vw; padding: 0 4vw;</code>에 box-sizing이 기본값(content-box)이면 전체 폭은 108vw가 됩니다. 전체 폭 요소에는 <code>width: 100%</code>와 <code>box-sizing: border-box</code>를 함께 쓰세요.</p></aside>
+
+      <p><code>html { scrollbar-gutter: stable; }</code>을 지정하면 스크롤바 자리를 항상 확보해, 페이지마다 스크롤 유무가 달라도 레이아웃이 좌우로 흔들리지 않습니다. 최신 명세는 이렇게 스크롤바 자리가 확보된 경우 vw에서 스크롤바 폭을 빼도록 정리되고 있지만, 브라우저마다 반영 시점이 다르므로 이것만 믿고 100vw를 쓰기보다는 100%를 쓰는 편이 안전합니다.</p>
+
+      <h2>4. 모바일 100vh 문제와 svh·lvh·dvh</h2>
+
+      <h3>4.1 100vh가 잘리는 이유</h3>
+
+      <p>현재 모바일 브라우저에서 vh는 주소창이 <strong>접힌</strong> 상태의 높이(큰 뷰포트)를 기준으로 고정됩니다. 주소창이 움직여도 vh 값은 바뀌지 않습니다. 그래서 페이지를 처음 열어 주소창이 보이는 동안에는 100vh 요소의 아래쪽이 화면 밖으로 잘립니다. 예를 들어 주소창이 보일 때 660px, 접혔을 때 740px인 기기라면 100vh는 740px이므로 아래쪽 80px가 가려집니다. 첫 화면 하단에 둔 버튼이 보이지 않는 대표적인 원인입니다.</p>
+
+      <h3>4.2 svh·lvh·dvh 비교</h3>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>단위</th>
+            <th>기준</th>
+            <th>주소창이 움직일 때</th>
+            <th>추천 용도</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>vh</td>
+            <td>큰 뷰포트 (모바일에서 lvh와 같음)</td>
+            <td>고정</td>
+            <td>데스크톱 전용 레이아웃</td>
+          </tr>
+          <tr>
+            <td>svh</td>
+            <td>주소창이 펼쳐진 상태 (가장 작은 화면)</td>
+            <td>고정</td>
+            <td>히어로·첫 화면 섹션</td>
+          </tr>
+          <tr>
+            <td>lvh</td>
+            <td>주소창이 접힌 상태 (가장 큰 화면)</td>
+            <td>고정</td>
+            <td>배경 이미지·장식 요소</td>
+          </tr>
+          <tr>
+            <td>dvh</td>
+            <td>현재 보이는 영역</td>
+            <td>실시간 변경</td>
+            <td>모달·앱 셸 등 화면에 정확히 맞아야 하는 UI</td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <p>너비와 vmin·vmax에도 같은 짝이 있습니다(<code>svw</code>·<code>lvw</code>·<code>dvw</code>, <code>svmin</code>·<code>dvmax</code> 등). 또 <code>vi</code>·<code>vb</code>는 글쓰기 방향 기준 단위로, 가로쓰기 문서에서는 vi가 vw, vb가 vh와 같습니다. 주소창이 접히지 않는 데스크톱 브라우저에서는 vh·svh·lvh·dvh가 모두 같은 값입니다.</p>
+
+      <h3>4.3 상황별 코드</h3>
+
+      <pre class="code"><code>/* 첫 화면(히어로): 주소창이 보여도 잘리지 않는 높이 */
+.hero {
+  min-height: 100vh;  /* svh를 모르는 오래된 브라우저용 */
+  min-height: 100svh;
 }
 
-/* JavaScript로 실제 뷰포트 높이 계산 */
-function setVH() {
-  const vh = window.innerHeight * 0.01;
-  document.documentElement.style.setProperty('--vh', `${vh}px`);
+/* 화면에 정확히 맞아야 하는 전체 화면 UI(모달, 앱 셸) */
+.app-shell {
+  height: 100dvh;
 }
 
-setVH();
-window.addEventListener('resize', setVH);
-
-/* CSS에서 사용 */
-.mobile-friendly-height {
-  height: calc(var(--vh, 1vh) * 100);
-}
-
-/* 또는 CSS만으로 해결 */
-.mobile-height-fix {
-  height: 100vh;
-  height: 100dvh; /* dynamic viewport height */
+/* 주소창이 움직여도 크기가 변하지 않아야 하는 배경 */
+.hero-background {
+  height: 100lvh;
 }</code></pre>
-      
-      <h2>4. vmin과 vmax 심화 활용</h2>
-      
-      <h3>4.1 vmin 활용</h3>
-      
-      <p>vmin은 vw와 vh 중 작은 값을 기준으로 하므로, 화면 방향에 관계없이 일정한 크기를 유지할 수 있습니다.</p>
-      
-      <pre class="code"><code>/* 정사각형 요소 */
+
+      <p>섹션 높이에는 <code>height</code> 대신 <code>min-height</code>를 쓰세요. 콘텐츠가 길어지면 높이가 늘어나 글이 잘리지 않습니다. dvh는 주소창이 접히고 펼쳐질 때마다 값이 바뀌어 레이아웃이 다시 계산되고 아래 콘텐츠가 밀릴 수 있으므로, 일반 섹션에는 svh를 기본으로 쓰는 편이 안정적입니다. 예전에 쓰던 JavaScript로 <code>--vh</code> 변수를 계산하는 방식은 이제 필요하지 않습니다.</p>
+
+      <h3>4.4 가상 키보드와 interactive-widget</h3>
+
+      <p>iOS Safari와 Android Chrome(108 이후)은 기본적으로 가상 키보드가 올라와도 레이아웃 뷰포트를 줄이지 않으므로 vh·dvh 값도 그대로입니다. 키보드가 올라올 때 dvh 기준 레이아웃이 함께 줄어들게 하려면 viewport 메타 태그에 <code>interactive-widget=resizes-content</code>를 추가합니다.</p>
+
+      <pre class="code"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"&gt;</code></pre>
+
+      <p>이 옵션은 Chrome 계열 브라우저에서 지원하며, iOS Safari는 지원하지 않습니다(2026년 10월 기준). 채팅 입력창처럼 키보드 바로 위에 붙어야 하는 UI는 실제 기기에서 꼭 확인하세요.</p>
+
+      <h2>5. vmin과 vmax 활용</h2>
+
+      <h3>5.1 vmin: 화면 방향과 관계없는 크기</h3>
+
+      <p>vmin은 너비와 높이 중 작은 쪽을 기준으로 하므로, 기기를 가로·세로로 돌려도 값이 같습니다. 375x667 화면에서 50vmin은 세로 모드와 가로 모드(667x375) 모두 187.5px입니다. 화면 안에 항상 들어와야 하는 정사각형 요소에 적합합니다.</p>
+
+      <pre class="code"><code>/* 화면 안에 항상 들어오는 정사각형 */
 .square-element {
-  width: 50vmin;
+  width: 50vmin;      /* 375x667: 187.5px / 1920x1080: 540px */
   height: 50vmin;
-  background: #2196f3;
   border-radius: 2vmin;
-}
-
-/* 반응형 아이콘 */
-.responsive-icon {
-  width: 8vmin;
-  height: 8vmin;
-  font-size: 4vmin;
-}
-
-/* 반응형 버튼 */
-.responsive-button {
-  padding: 2vmin 4vmin;
-  font-size: 3vmin;
-  border-radius: 1vmin;
-  min-width: 20vmin;
-  min-height: 8vmin;
 }
 
 /* 반응형 아바타 */
@@ -203,296 +266,261 @@ window.addEventListener('resize', setVH);
   border-radius: 50%;
   border: 0.5vmin solid #fff;
 }</code></pre>
-      
-      <h3>4.2 vmax 활용</h3>
-      
-      <p>vmax는 vw와 vh 중 큰 값을 기준으로 하므로, 화면이 클 때 더 큰 크기를 가질 수 있습니다.</p>
-      
-      <pre class="code"><code>/* 큰 화면에서 더 큰 요소 */
-.large-screen-element {
-  width: 30vmax;
-  height: 30vmax;
-  background: #ff9800;
-  border-radius: 3vmax;
+
+      <h3>5.2 vmax: 화면 전체를 덮는 요소</h3>
+
+      <p>vmax는 너비와 높이 중 큰 쪽을 기준으로 합니다. 화면 대각선 길이는 긴 변의 √2배(약 1.414배)를 넘지 않으므로, 지름이 150vmax인 원을 화면 중앙에 두면 화면 방향과 관계없이 화면 전체를 덮습니다. 원형으로 퍼지는 화면 전환 효과에 자주 쓰입니다.</p>
+
+      <pre class="code"><code>/* 화면 방향과 관계없이 화면 전체를 덮는 원 */
+.reveal-circle {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.6s ease;
 }
 
-/* 반응형 배경 이미지 */
-.responsive-bg {
-  background-size: 100vmax auto;
-  background-position: center;
-  background-repeat: no-repeat;
+.reveal-circle.is-open {
+  transform: translate(-50%, -50%) scale(1);
 }
 
-/* 반응형 로고 */
+/* 큰 화면일수록 커지되 상한이 있는 로고 */
 .responsive-logo {
-  width: 25vmax;
+  width: min(25vmax, 300px); /* 375x667: 166.75px / 1920x1080: 300px */
   height: auto;
-  max-width: 300px;
 }</code></pre>
-      
-      <h2>5. 고급 활용 기법</h2>
-      
-      <h3>5.1 뷰포트 단위 조합</h3>
-      
-      <pre class="code"><code>/* 복합 뷰포트 단위 활용 */
-.complex-layout {
-  width: calc(100vw - 4rem);
-  height: calc(100vh - 2rem);
-  margin: 1rem;
-  padding: 2vw;
-}
 
-/* 반응형 그리드 */
+      <h2>6. 레이아웃 예제</h2>
+
+      <h3>6.1 여백을 둔 화면 높이 레이아웃</h3>
+
+      <pre class="code"><code>.complex-layout {
+  box-sizing: border-box;
+  margin: 1rem;                        /* 너비는 지정하지 않음(블록 요소는 자동으로 꽉 참) */
+  min-height: calc(100svh - 2rem);     /* 위아래 margin 1rem × 2 */
+  padding: clamp(1rem, 0.6087rem + 1.7391vw, 2rem); /* 16px → 32px */
+}</code></pre>
+
+      <p><code>width: calc(100vw - 2rem)</code>처럼 쓰면 스크롤바 문제와 padding 계산 실수가 함께 생기기 쉽습니다. 블록 요소는 margin만 주면 남은 폭을 자동으로 채웁니다.</p>
+
+      <h3>6.2 그리드와 플렉스박스</h3>
+
+      <pre class="code"><code>/* 화면 크기에 따라 열 개수가 바뀌는 그리드 */
 .responsive-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20vw, 1fr));
-  gap: 2vw;
-  padding: 3vw;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);
 }
 
-/* 반응형 플렉스박스 */
+/* 3열 플렉스박스 */
 .responsive-flex {
+  --gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);
   display: flex;
   flex-wrap: wrap;
-  gap: 2vw;
-  padding: 2vw;
+  gap: var(--gap);
 }
 
-.responsive-flex > * {
-  flex: 1 1 calc(33.333% - 2vw);
-  min-width: 250px;
+.responsive-flex &gt; * {
+  flex: 1 1 calc((100% - 2 * var(--gap)) / 3);
+  min-width: min(250px, 100%);
 }</code></pre>
-      
-      <h3>5.2 CSS 변수와 뷰포트 단위</h3>
-      
-      <pre class="code"><code>/* 뷰포트 단위를 CSS 변수로 관리 */
-:root {
-  --spacing-xs: 1vw;
-  --spacing-sm: 2vw;
-  --spacing-md: 3vw;
-  --spacing-lg: 4vw;
-  --spacing-xl: 5vw;
-  
-  --font-size-xs: 2vmin;
-  --font-size-sm: 3vmin;
-  --font-size-md: 4vmin;
-  --font-size-lg: 5vmin;
-  --font-size-xl: 6vmin;
-  
-  --border-radius: 1vmin;
-  --shadow: 0 1vmin 2vmin rgba(0, 0, 0, 0.1);
-}
 
-/* 변수 사용 */
-.consistent-spacing {
-  padding: var(--spacing-md);
-  margin: var(--spacing-sm);
-  border-radius: var(--border-radius);
-  box-shadow: var(--shadow);
-  font-size: var(--font-size-md);
+      <aside class="callout callout-warning"><p class="callout-title">minmax()의 최소값에 vw를 쓰지 마세요</p><p><code>minmax(20vw, 1fr)</code>처럼 쓰면 열의 최소 폭과 컨테이너 폭이 함께 화면에 비례하므로, 화면이 커져도 열 개수가 거의 바뀌지 않습니다(375px과 1920px 모두 4열). 모바일에서는 열 하나가 80px 남짓으로 좁아집니다. 최소 폭은 px나 rem으로 지정해야 auto-fit이 의도대로 동작합니다.</p></aside>
+
+      <h3>6.3 스티키 푸터</h3>
+
+      <p>스티키 푸터는 본문이 짧아도 푸터가 화면 맨 아래에 위치하는 레이아웃입니다. <code>position: fixed</code>로 고정하는 방식과 달리 본문을 가리지 않습니다.</p>
+
+      <pre class="code"><code>body {
+  min-height: 100svh;
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto; /* 헤더, 본문, 푸터 */
 }</code></pre>
-      
-      <h2>6. 실전 예제</h2>
-      
-      <h3>6.1 반응형 카드 컴포넌트</h3>
-      
-      <pre class="code"><code>/* 반응형 카드 */
-.responsive-card {
-  width: 100%;
-  max-width: 400px;
-  padding: 4vw;
-  border-radius: 2vmin;
-  box-shadow: 0 2vmin 4vmin rgba(0, 0, 0, 0.1);
-  background: white;
-  transition: transform 0.3s ease;
-}
 
-.responsive-card:hover {
-  transform: translateY(-1vmin);
-}
+      <h3>6.4 내비게이션</h3>
 
-.card-title {
-  font-size: clamp(1.25rem, 4vmin, 1.5rem);
-  margin-bottom: 2vmin;
-  color: #333;
-}
-
-.card-content {
-  font-size: clamp(0.875rem, 3vmin, 1rem);
-  line-height: 1.6;
-  color: #666;
-  margin-bottom: 3vmin;
-}
-
-.card-button {
-  padding: 2vmin 4vmin;
-  font-size: clamp(0.875rem, 3vmin, 1rem);
-  border: none;
-  border-radius: 1vmin;
-  background: #2196f3;
-  color: white;
-  cursor: pointer;
-  transition: background 0.3s;
-}
-
-.card-button:hover {
-  background: #1976d2;
-}</code></pre>
-      
-      <h3>6.2 반응형 네비게이션</h3>
-      
-      <pre class="code"><code>/* 반응형 네비게이션 */
-.responsive-nav {
-  width: 100vw;
-  height: 10vh;
-  background: #333;
+      <pre class="code"><code>.site-nav {
+  position: sticky;   /* fixed와 달리 본문을 가리지 않음 */
+  top: 0;
+  z-index: 1000;
+  box-sizing: border-box;
+  min-height: 56px;   /* 높이는 vh 대신 고정값 */
+  padding: 0.75rem clamp(1rem, 0.6087rem + 1.7391vw, 2rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4vw;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1000;
+  background: #333;
 }
 
 .nav-logo {
-  font-size: clamp(1.25rem, 4vmin, 1.5rem);
-  color: white;
+  font-size: clamp(1.25rem, 1.1522rem + 0.4348vw, 1.5rem); /* 20px → 24px */
   font-weight: bold;
+  color: white;
 }
 
 .nav-menu {
   display: flex;
-  gap: 4vw;
+  gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
-.nav-item {
-  font-size: clamp(0.875rem, 3vmin, 1rem);
-}
-
 .nav-link {
+  font-size: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
   color: white;
   text-decoration: none;
-  padding: 1vmin 2vmin;
-  border-radius: 1vmin;
-  transition: background 0.3s;
 }
 
-.nav-link:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* 모바일 메뉴 */
 .mobile-menu-toggle {
   display: none;
-  font-size: 4vmin;
+  font-size: 1.5rem;
   color: white;
   background: none;
   border: none;
-  cursor: pointer;
 }
 
 @media (max-width: 768px) {
   .nav-menu {
     display: none;
   }
-  
+
   .mobile-menu-toggle {
     display: block;
   }
 }</code></pre>
-      
-      <h2>7. 성능 최적화</h2>
-      
-      <h3>7.1 뷰포트 단위 최적화</h3>
-      
+
+      <p>내비게이션 높이를 <code>10vh</code>로 지정하면 가로 모드 휴대폰(높이 390px)에서는 39px, 높이 1440px 모니터에서는 144px가 되어 어느 쪽에서도 어색합니다. 높이처럼 화면 크기와 무관해야 하는 값은 px이나 rem으로 지정하세요.</p>
+
+      <h2>7. 컨테이너 쿼리 단위(cqi)</h2>
+
+      <p>카드처럼 사이드바·본문 등 여러 위치에 놓이는 컴포넌트는 화면보다 <strong>부모 요소</strong>의 폭에 맞추는 편이 자연스럽습니다. 부모에 <code>container-type: inline-size</code>를 지정하면 자식에서 <code>cqi</code>(컨테이너 인라인 크기의 1%, 가로쓰기에서는 너비의 1%)를 쓸 수 있습니다. 컨테이너 쿼리 단위는 2023년 초부터 모든 주요 브라우저에서 지원합니다.</p>
+
+      <pre class="code"><code>.card-list {
+  container-type: inline-size;
+}
+
+.card {
+  box-sizing: border-box;
+  max-width: 400px;
+  padding: clamp(1rem, 0.5rem + 4cqi, 2rem);          /* 컨테이너 200px → 16px, 600px → 32px */
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.card-title {
+  font-size: clamp(1.125rem, 0.875rem + 2.5cqi, 1.5rem); /* 컨테이너 160px → 18px, 400px → 24px */
+  margin-bottom: 0.5em;
+}
+
+.card-content {
+  font-size: clamp(0.875rem, 0.8125rem + 1cqi, 1rem);    /* 컨테이너 100px → 14px, 300px → 16px */
+  line-height: 1.6;
+}</code></pre>
+
+      <p>같은 카드를 폭 300px 사이드바에 두면 제목이 14 + 7.5 = 21.5px, 폭 800px 본문에 두면 최대값 24px가 됩니다. 화면 너비만 보는 vw로는 이런 차이를 표현할 수 없습니다. 적합한 컨테이너가 없으면 cqi는 svw처럼 작은 뷰포트 기준으로 계산됩니다.</p>
+
+      <h2>8. 확대와 접근성</h2>
+
+      <p>데스크톱에서 브라우저를 확대(Ctrl/Cmd +)하면 CSS px 한 칸이 커지는 대신 CSS px 기준 뷰포트 폭이 줄어듭니다. 그래서 vw로만 정한 글자는 확대해도 화면상 크기가 거의 그대로입니다.</p>
+
       <ul>
-        <li><strong>과도한 사용 방지</strong>: 모든 요소에 뷰포트 단위를 사용하면 성능이 저하될 수 있습니다</li>
-        <li><strong>적절한 범위 설정</strong>: clamp() 함수로 최소/최대값을 설정하여 극단적 변화 방지</li>
-        <li><strong>CSS 변수 활용</strong>: 자주 사용되는 값은 CSS 변수로 관리</li>
-        <li><strong>브라우저 호환성 고려</strong>: 구형 브라우저에서는 fallback 값 제공</li>
+        <li><code>clamp(1rem, 2.5vw, 2rem)</code>: 1280px 창에서 32px. 200% 확대하면 뷰포트가 640px가 되어 2.5vw = 16px, 이것이 2배로 보여 화면상 32px로 <strong>변화 없음</strong></li>
+        <li><code>clamp(1rem, 0.75rem + 1.25vw, 2rem)</code>: 1280px 창에서 12 + 16 = 28px. 200% 확대하면 12 + 8 = 20px, 2배로 보여 화면상 40px로 <strong>약 1.43배 커짐</strong></li>
       </ul>
-      
-      <h3>7.2 브라우저 호환성</h3>
-      
-      <pre class="code"><code>/* 브라우저 호환성을 위한 fallback */
-.fallback-example {
-  width: 90%;                    /* fallback */
-  width: 90vw;                   /* 모던 브라우저 */
-  font-size: 16px;               /* fallback */
-  font-size: clamp(16px, 2.5vw, 24px); /* 모던 브라우저 */
-}
 
-/* @supports로 기능 감지 */
-@supports (width: 1vw) {
-  .viewport-supported {
-    width: 50vw;
-    height: 50vh;
-  }
-}
+      <p>선호값의 rem 항 비중이 클수록 확대 비율에 가깝게 커지고, 사용자가 브라우저 기본 글꼴 크기를 바꾼 설정도 반영됩니다. 모바일의 핀치 확대는 화면 전체를 그대로 키우므로 이 문제와 관계없습니다. 자세한 내용은 <a href="/blog-vw-accessibility.html">VW 단위와 웹 접근성</a> 글을 참고하세요. 고정 크기가 필요한 값은 <a href="/px-to-rem.html">PX-REM 변환기</a>로 rem으로 바꿔 쓰는 것을 권장합니다.</p>
 
-@supports not (width: 1vw) {
-  .viewport-fallback {
-    width: 50%;
-    height: 300px;
-  }
-}</code></pre>
-      
-      <h2>8. 주의사항 및 문제 해결</h2>
-      
-      <h3>8.1 일반적인 문제들</h3>
-      
-      <aside class="callout callout-warning"><p class="callout-title">뷰포트 단위 주의사항</p><ul>
-          <li><strong>극단적 크기 변화</strong>: 매우 작거나 큰 화면에서 부적절한 크기</li>
-          <li><strong>모바일 주소창 문제</strong>: vh 단위의 모바일 브라우저 문제</li>
-          <li><strong>성능 이슈</strong>: 과도한 사용으로 인한 렌더링 성능 저하</li>
-          <li><strong>접근성 문제</strong>: 사용자 설정을 무시할 수 있음</li>
+      <h2>9. 성능과 브라우저 지원</h2>
+
+      <p>vw·vh는 계산 값 단계에서 px로 바뀌므로 많이 써도 성능에 거의 영향이 없습니다. 창 크기가 바뀌면 어떤 단위를 쓰든 레이아웃은 다시 계산됩니다. 실제로 신경 써야 할 부분은 dvh 하나입니다. dvh는 모바일에서 주소창이 움직일 때마다 값이 바뀌어 레이아웃을 다시 계산하므로, 큰 섹션 높이에는 svh를 우선 사용하세요.</p>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>기능</th>
+            <th>모든 주요 브라우저 지원 시점</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>vw·vh·vmin·vmax</td>
+            <td>2010년대 중반부터 지원</td>
+          </tr>
+          <tr>
+            <td>clamp()·min()·max()</td>
+            <td>2020년</td>
+          </tr>
+          <tr>
+            <td>svh·lvh·dvh 등</td>
+            <td>2022년 말</td>
+          </tr>
+          <tr>
+            <td>컨테이너 쿼리 단위(cqi 등)</td>
+            <td>2023년 초</td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <p>따라서 2026년 기준으로 대체값이 의미 있는 경우는 <code>min-height: 100vh; min-height: 100svh;</code>처럼 새 단위 앞에 vh를 한 줄 두는 정도입니다. <code>@supports (width: 1vw)</code> 같은 기능 감지는 필요하지 않습니다.</p>
+
+      <h2>10. 자주 하는 실수</h2>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>실수</th>
+            <th>결과</th>
+            <th>대안</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>width: 100vw</code></td>
+            <td>Windows 데스크톱에서 가로 스크롤</td>
+            <td><code>width: 100%</code> 또는 <code>left: 0; right: 0</code></td>
+          </tr>
+          <tr>
+            <td>히어로에 <code>height: 100vh</code></td>
+            <td>모바일에서 하단이 주소창에 가려짐</td>
+            <td><code>min-height: 100svh</code></td>
+          </tr>
+          <tr>
+            <td><code>font-size: 2.5vw</code> 단독 사용</td>
+            <td>모바일에서 너무 작고 확대해도 커지지 않음</td>
+            <td><code>clamp(1rem, 0.75rem + 1.25vw, 2rem)</code></td>
+          </tr>
+          <tr>
+            <td>내비게이션·푸터 높이에 vh</td>
+            <td>가로 모드에서 너무 낮고 큰 모니터에서 너무 높음</td>
+            <td><code>min-height</code>를 px·rem으로</td>
+          </tr>
+          <tr>
+            <td><code>minmax(20vw, 1fr)</code></td>
+            <td>화면 크기와 관계없이 열 개수 고정</td>
+            <td><code>minmax(min(240px, 100%), 1fr)</code></td>
+          </tr>
+          <tr>
+            <td>padding을 vw로만 지정</td>
+            <td>큰 화면에서 여백이 과도하게 커짐</td>
+            <td><code>clamp(1rem, 0.6087rem + 1.7391vw, 2rem)</code></td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <aside class="callout callout-success"><p class="callout-title">뷰포트 단위 체크리스트</p><ul>
+          <li>글자 크기와 간격은 rem 항을 포함한 clamp()로 범위를 제한했는가</li>
+          <li>화면 전체 폭에 100vw 대신 100%를 썼는가</li>
+          <li>첫 화면 높이에 100vh 대신 100svh를 썼는가</li>
+          <li>컴포넌트 크기는 vw 대신 cqi로 부모 폭에 맞췄는가</li>
+          <li>200% 확대와 가로 모드를 실제 기기에서 확인했는가</li>
         </ul></aside>
-      
-      <h3>8.2 해결 방법</h3>
-      
-      <pre class="code"><code>/* 1. 극단적 크기 방지 */
-.safe-viewport {
-  font-size: clamp(12px, 2.5vw, 24px);
-  width: clamp(300px, 50vw, 800px);
-}
 
-/* 2. 모바일 주소창 문제 해결 */
-.mobile-safe-height {
-  height: 100vh;
-  height: 100dvh; /* dynamic viewport height */
-}
+      <h2>11. 정리</h2>
 
-/* 3. 성능 최적화 */
-.optimized-viewport {
-  will-change: auto;
-  transform: translateZ(0); /* GPU 가속 */
-}
-
-/* 4. 접근성 고려 */
-@media (prefers-reduced-motion: reduce) {
-  .viewport-animation {
-    transition: none;
-  }
-}</code></pre>
-      
-      <aside class="callout callout-success"><p class="callout-title">뷰포트 단위 모범 사례</p><ul>
-          <li>clamp() 함수로 안전한 범위 설정</li>
-          <li>CSS 변수로 일관성 유지</li>
-          <li>브라우저 호환성 고려</li>
-          <li>성능 최적화 적용</li>
-          <li>접근성 고려사항 반영</li>
-          <li>실제 기기에서 테스트</li>
-        </ul></aside>
-      
-      <h2>9. PX-VW 변환기와 뷰포트 단위</h2>
-      
-      <p>뷰포트 단위를 효과적으로 활용하려면 정확한 변환이 필요합니다. <a href="/">PX-VW 변환기</a>를 사용하면 디자인 시안의 픽셀 값을 정확한 뷰포트 단위로 변환할 수 있습니다.</p>
-      
-      <aside class="callout callout-tip"><p class="callout-title">실전 활용 팁</p><p>디자인 시안의 px 값을 PX-VW 변환기로 변환한 후, clamp() 함수와 함께 사용하여 안전하고 반응형인 레이아웃을 구축하세요. 이를 통해 모든 화면 크기에서 최적의 사용자 경험을 제공할 수 있습니다.</p></aside>
-      
-      <h2>10. 결론</h2>
-      
-      <p>뷰포트 단위는 현대 웹 디자인의 필수 요소입니다. vw, vh, vmin, vmax를 적절히 활용하면 완벽한 반응형 웹사이트를 구축할 수 있습니다. 하지만 주의사항을 고려하고 최적화 기법을 적용하여 사용자 경험을 향상시키는 것이 중요합니다. PX-VW 변환기를 활용하면 더욱 효율적으로 뷰포트 단위를 활용할 수 있습니다.</p>
+      <p>정리하면, 가로 방향으로 비례하는 크기는 vw와 rem 항을 섞은 clamp()로, 첫 화면 높이는 100vh 대신 100svh로, 화면 전체 폭은 100vw 대신 100%로 잡는 것이 2026년 기준 기본값입니다. 컴포넌트 단위로 크기를 맞춰야 한다면 cqi를 쓰세요. 시안 px 값은 <a href="/">PX-VW 변환기</a>로, 유동 글자 크기는 <a href="/clamp-generator.html">clamp() 생성기</a>로 계산할 수 있습니다. vw가 오히려 해가 되는 경우는 <a href="/blog-when-not-to-use-vw.html">PX를 VW로 바꾸면 안 되는 6가지 경우</a>에서 확인하세요.</p>

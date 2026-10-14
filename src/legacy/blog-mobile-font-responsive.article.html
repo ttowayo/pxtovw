@@ -1,40 +1,116 @@
-<p>모바일 웹 디자인에서 가장 어려운 것 중 하나가 폰트 크기입니다. 360px(갤럭시 기본) 화면에서는 적당해 보이던 글자가 430px(아이폰 Pro Max) 화면에서는 너무 작아 보일 수 있기 때문이죠. 이 문제를 해결하기 위해 실무에서 사용하는 <strong>VW 기반 폰트 계산법</strong>을 소개합니다.</p>
-      
-      <h2>1. 기준점 잡기: 360px vs 375px</h2>
-      <p>모바일 시안을 변환할 때 가장 먼저 결정해야 할 것은 "어떤 너비를 100vw로 볼 것인가"입니다.</p>
-      <ul>
-        <li><strong>360px</strong>: 안드로이드 기기의 표준적인 논리 해상도 기준입니다.</li>
-        <li><strong>375px</strong>: 아이폰(X, 11, 12 등)의 표준적인 논리 해상도 기준입니다.</li>
-      </ul>
-      <p>최근에는 두 기기의 중간 지점이자 아이폰 점유율을 고려해 <strong>375px</strong>을 기준으로 작업하는 경우가 많습니다.</p>
-      
+<p>모바일 웹에서 가장 까다로운 것 중 하나가 폰트 크기입니다. 360px 화면에서 적당해 보이던 글자가 430~440px 화면(아이폰 Pro Max)에서는 상대적으로 작아 보이고, 반대로 넓은 화면 기준으로 정한 크기는 작은 화면에서 지나치게 작아집니다. 이 글에서는 실무에서 쓰는 <strong>VW 기반 폰트 계산법</strong>과, REM을 섞은 <code>clamp()</code>로 화면 크기와 사용자 글꼴 설정에 모두 대응하는 방법을 정리합니다.</p>
+
+      <h2>1. 기준 너비 정하기</h2>
+      <p>모바일 시안을 변환할 때 가장 먼저 정할 것은 "어떤 너비를 100vw로 볼 것인가"입니다. 기준 너비는 시안(아트보드)의 너비와 같아야 합니다. 주요 기기의 CSS 너비는 다음과 같습니다.</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>기기</th>
+            <th>CSS 너비</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>갤럭시 S 기본형 등 다수의 안드로이드 기기</td>
+            <td>360px</td>
+          </tr>
+          <tr>
+            <td>아이폰 SE(2·3세대), X·XS·11 Pro, 12·13 mini</td>
+            <td>375px</td>
+          </tr>
+          <tr>
+            <td>갤럭시 S 플러스·울트라</td>
+            <td>384~412px (모델·해상도 설정에 따라 다름)</td>
+          </tr>
+          <tr>
+            <td>아이폰 12·13·14, 16e</td>
+            <td>390px</td>
+          </tr>
+          <tr>
+            <td>아이폰 14 Pro, 15, 15 Pro, 16</td>
+            <td>393px</td>
+          </tr>
+          <tr>
+            <td>아이폰 16 Pro, 17, 17 Pro</td>
+            <td>402px</td>
+          </tr>
+          <tr>
+            <td>아이폰 Air</td>
+            <td>420px</td>
+          </tr>
+          <tr>
+            <td>아이폰 14 Pro Max, 15 Plus·Pro Max, 16 Plus</td>
+            <td>430px</td>
+          </tr>
+          <tr>
+            <td>아이폰 16 Pro Max, 17 Pro Max</td>
+            <td>440px</td>
+          </tr>
+        </tbody>
+      </table></div>
+      <p>국내 프로젝트에서는 360px(안드로이드)이나 375px(아이폰)을 기준으로 많이 작업하며, 최근에는 피그마 기본 아이폰 프레임에 맞춘 390·393·402px 시안도 늘고 있습니다. 어떤 너비를 쓰든 시안 너비를 확인한 뒤 같은 값을 기준 너비로 쓰는 것이 핵심입니다.</p>
+
       <h2>2. VW 폰트 계산 공식</h2>
-      <p>시안상의 폰트 크기를 VW로 바꾸는 공식은 다음과 같습니다.</p>
-      <pre class="code"><code>(디자인 시안 폰트 크기 / 375) * 100 = 결과 VW</code></pre>
-      <p>예를 들어, 375px 시안에서 본문 폰트가 <strong>16px</strong>라면:</p>
-      <pre class="code"><code>(16 / 375) * 100 = 4.266vw</code></pre>
-      
-      <h2>3. 왜 단순 VW만 쓰면 위험한가요?</h2>
-      <p>폰트 크기를 오직 VW로만 설정하면 태블릿이나 PC에서 글자가 감당할 수 없을 정도로 커집니다. 이를 보완하기 위한 두 가지 방법이 있습니다.</p>
-      
-      <h3>방법 A: 미디어 쿼리로 고정하기</h3>
-      <pre class="code"><code>p { font-size: 4.266vw; }
+      <p>시안의 폰트 크기를 VW로 바꾸는 공식은 다음과 같습니다.</p>
+      <pre class="code"><code>(시안 폰트 크기 / 기준 너비) * 100 = 결과 VW</code></pre>
+      <p>예를 들어 본문 폰트가 <strong>16px</strong>이라면 기준 너비에 따라 다음과 같습니다.</p>
+      <pre class="code"><code>/* 360px 시안 */ (16 / 360) * 100 = 4.444vw
+/* 375px 시안 */ (16 / 375) * 100 = 4.267vw
+/* 390px 시안 */ (16 / 390) * 100 = 4.103vw</code></pre>
+      <p>값을 하나씩 계산할 필요는 없습니다. <a href="/">PX↔VW 변환기</a>는 다음 순서로 쓰면 됩니다.</p>
+      <ol>
+        <li><strong>기준 너비</strong> 프리셋에서 시안 너비(360·375·390 등)를 고릅니다.</li>
+        <li>px 값을 입력하면 변환 버튼 없이 바로 vw 값이 나오고, 결과를 클릭하면 복사됩니다.</li>
+        <li>여러 줄의 CSS는 <strong>CSS 일괄 변환</strong>에 붙여넣으면 한 번에 바뀝니다. @media 조건은 그대로 두며, "1px 이하는 px 유지"를 켜면 테두리 값도 px로 남습니다.</li>
+      </ol>
+      <p>자주 쓰는 값은 <a href="/px-to-vw/360.html">360px</a>, <a href="/px-to-vw/375.html">375px</a>, <a href="/px-to-vw/390.html">390px</a> 기준 변환표에서 한눈에 볼 수 있습니다.</p>
 
-@media (min-width: 768px) {
-  p { font-size: 16px; } /* 태블릿 이상에서는 고정 */
+      <h2>3. 기기별 실제 크기</h2>
+      <p>375px 시안의 16px을 4.267vw로 바꾸면, 화면 너비에 따라 실제 크기가 다음처럼 달라집니다.</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>화면 너비</th>
+            <th>4.267vw의 실제 크기</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>360px</td><td>15.36px</td></tr>
+          <tr><td>375px</td><td>16px</td></tr>
+          <tr><td>390px</td><td>16.64px</td></tr>
+          <tr><td>393px</td><td>16.77px</td></tr>
+          <tr><td>402px</td><td>17.15px</td></tr>
+          <tr><td>430px</td><td>18.35px</td></tr>
+          <tr><td>440px</td><td>18.77px</td></tr>
+        </tbody>
+      </table></div>
+      <p>휴대폰 범위에서는 차이가 크지 않지만, 같은 4.267vw가 768px 태블릿에서는 약 32.8px, 1920px 모니터에서는 약 81.9px이 됩니다.</p>
+
+      <h2>4. VW만 쓰면 안 되는 이유</h2>
+      <p>폰트 크기를 VW로만 지정하면 넓은 화면에서 글자가 지나치게 커지고, 브라우저 확대나 글꼴 크기 설정에도 반응하지 않습니다. 이를 보완하는 방법은 두 가지입니다.</p>
+
+      <h3>방법 A: 미디어 쿼리로 상한 두기</h3>
+      <pre class="code"><code>p { font-size: 4.267vw; }
+
+/* 4.267vw가 20px에 도달하는 지점(약 469px)부터 고정 */
+@media (min-width: 469px) {
+  p { font-size: 1.25rem; } /* 20px */
 }</code></pre>
-      
-      <h3>방법 B: clamp() 활용하기 (강력 추천)</h3>
-      <pre class="code"><code>/* 최솟값 14px, 권장값 4.266vw, 최댓값 20px */
-p { font-size: clamp(14px, 4.266vw, 20px); }</code></pre>
-      
-      <aside class="callout callout-tip"><p class="callout-title">모바일 폰트 "스윗 스팟"</p><p>실무에서 모바일 본문용 폰트는 <strong>14px ~ 16px</strong> (약 3.7vw ~ 4.2vw) 사이가 가독성이 가장 좋습니다. 제목은 <strong>20px ~ 24px</strong> 정도로 설정해 보세요.</p></aside>
+      <p>전환 지점은 "고정할 크기 / vw 값 * 100"으로 구합니다(20 / 4.267 * 100 ≈ 469px). 768px처럼 임의의 지점에서 끊으면 767px에서 약 32.7px이던 글자가 768px에서 갑자기 작아지므로 주의하세요.</p>
 
-      <h2>4. 폰트 변환 시 주의사항</h2>
+      <h3>방법 B: clamp()로 범위 정하기 (권장)</h3>
+      <pre class="code"><code>/* 375px에서 16px → 768px에서 20px, rem을 섞어 사용자 글꼴 설정도 반영 */
+p { font-size: clamp(1rem, 0.7615rem + 1.0178vw, 1.25rem); }</code></pre>
+      <p>이 값은 375px 이하에서 16px, 430px에서 약 16.6px, 768px 이상에서 20px이 됩니다. 최솟값·최댓값을 rem으로 두고 권장값에도 rem을 섞었기 때문에, 사용자가 브라우저 글꼴 크기를 키우면 글자도 함께 커집니다. 값은 <a href="/clamp-generator.html">Clamp 생성기</a>에 최소·최대 화면과 크기만 넣으면 바로 계산되고, 슬라이더로 화면 너비별 실제 크기도 확인할 수 있습니다. rem을 섞어야 하는 이유는 <a href="/blog-vw-accessibility.html">VW 단위와 웹 접근성</a>에서 자세히 다룹니다.</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">모바일 폰트 권장 크기</p><p>모바일 본문은 <strong>16px</strong>(1rem, 375px 기준 약 4.267vw)을 기본으로, 보조 텍스트는 14px(약 3.733vw) 이상을 권장합니다. 제목은 <strong>20~24px</strong>(약 5.333~6.4vw) 정도가 무난합니다. 입력창(input)은 글자 크기가 16px 미만이면 iOS에서 입력할 때 화면이 자동으로 확대되므로 16px 이상으로 두세요.</p></aside>
+
+      <h2>5. 폰트 변환 시 주의사항</h2>
       <ul>
-        <li><strong>최소 크기 준수</strong>: 웹 접근성을 위해 폰트가 12px 이하로 내려가지 않도록 <code>min-font-size</code> 개념을 꼭 적용해야 합니다.</li>
-        <li><strong>행간(Line-height)</strong>: 폰트 크기를 VW로 바꿨다면 행간도 비율에 맞춰 조절하거나, 단위 없는 숫자(예: line-height: 1.5)를 사용하여 폰트 크기에 연동되게 하세요.</li>
+        <li><strong>최소 크기 지정</strong>: 화면이 아주 좁아져도 글자가 12px보다 작아지지 않도록 <code>clamp()</code>의 최솟값으로 하한을 두세요. 본문은 16px(1rem) 이상을 권장합니다.</li>
+        <li><strong>행간(Line-height)</strong>: 폰트 크기를 VW로 바꿨다면 행간은 단위 없는 숫자(예: <code>line-height: 1.5</code>)로 지정해 폰트 크기에 연동되게 하세요. 시안의 px 행간은 <a href="/line-height.html">행간 계산기</a>로 비율로 바꿀 수 있습니다.</li>
+        <li><strong>REM 변환</strong>: 고정 크기로 둘 값은 px 대신 rem으로 지정하면 사용자 글꼴 설정을 따릅니다. <a href="/px-to-rem.html">PX to REM 변환기</a>로 바로 바꿀 수 있습니다.</li>
       </ul>
-      
+
       <h2>결론</h2>
-      <p>모바일 폰트는 더 이상 고정된 값이 아닙니다. 375px 기준의 VW 계산법과 <code>clamp()</code>를 적절히 활용하면, 어떤 모바일 기기에서도 사용자에게 편안한 읽기 경험을 제공할 수 있습니다.</p>
+      <p>모바일 폰트는 하나의 고정값이 아니라 화면 너비에 따라 움직이는 값입니다. 시안 너비를 기준 너비로 정해 VW로 변환하고, 실제로 적용할 때는 rem을 섞은 <code>clamp()</code>로 최소·최대 크기를 정해 두면 대부분의 모바일 기기에서 읽기 편한 크기를 유지할 수 있습니다.</p>

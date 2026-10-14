@@ -1,8 +1,8 @@
-<title>모바일 폰트 반응형 계산법 | VW와 REM을 활용한 가독성 최적화</title>
-  <meta name="description" content="모바일 기기마다 제각각인 화면 크기에서 항상 완벽한 폰트 크기를 유지하는 법을 알아봅니다. 360px과 375px 기준의 VW 계산 공식을 공개합니다.">
-  <meta name="keywords" content="모바일 폰트 계산, 반응형 폰트, VW 폰트, 모바일 디자인, CSS 팁, 프론트엔드 개발, 웹 디자인">
+<title>모바일 폰트 반응형 계산법 | 기준 너비별 VW 공식과 clamp()</title>
+  <meta name="description" content="360·375·390px 등 모바일 기준 너비별 VW 폰트 계산 공식과 기기별 CSS 너비를 정리하고, REM을 섞은 clamp()로 화면 크기와 사용자 글꼴 설정에 모두 대응하는 방법을 알아봅니다.">
+  <meta name="keywords" content="모바일 폰트 계산, 반응형 폰트, VW 폰트, 375px vw, 360px vw, 아이폰 CSS 너비, clamp 폰트, rem vw, 모바일 디자인, 프론트엔드 개발">
   <meta property="og:title" content="모바일 폰트 반응형 계산법">
-  <meta property="og:description" content="모바일 기기에서 항상 완벽한 폰트 크기를 유지하는 계산법">
+  <meta property="og:description" content="기준 너비별 VW 폰트 공식과 rem을 섞은 clamp()로 모바일 폰트 크기를 정하는 법">
   <meta property="og:url" content="https://pxtovw.co.kr/blog-mobile-font-responsive.html">
   <meta property="og:image" content="https://pxtovw.co.kr/img/og-v3.png">
   <link rel="canonical" href="https://pxtovw.co.kr/blog-mobile-font-responsive.html">
@@ -11,17 +11,17 @@
   <meta property="og:site_name" content="PX-VW 변환기 - 반응형 웹 개발 도구">
   <meta property="article:published_time" content="2025-07-23T09:00:00+09:00">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="모바일 폰트 반응형 계산법 | VW와 REM을 활용한 가독성 최적화">
-  <meta name="twitter:description" content="모바일 기기마다 제각각인 화면 크기에서 항상 완벽한 폰트 크기를 유지하는 법을 알아봅니다. 360px과 375px 기준의 VW 계산 공식을 공개합니다.">
+  <meta name="twitter:title" content="모바일 폰트 반응형 계산법 | 기준 너비별 VW 공식과 clamp()">
+  <meta name="twitter:description" content="360·375·390px 등 모바일 기준 너비별 VW 폰트 계산 공식과 기기별 CSS 너비를 정리하고, REM을 섞은 clamp()로 화면 크기와 사용자 글꼴 설정에 모두 대응하는 방법을 알아봅니다.">
   <meta name="twitter:image" content="https://pxtovw.co.kr/img/og-v3.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    "headline": "모바일 폰트 반응형 계산법 | VW와 REM을 활용한 가독성 최적화",
-    "description": "모바일 기기마다 제각각인 화면 크기에서 항상 완벽한 폰트 크기를 유지하는 법을 알아봅니다. 360px과 375px 기준의 VW 계산 공식을 공개합니다.",
+    "headline": "모바일 폰트 반응형 계산법 | 기준 너비별 VW 공식과 clamp()",
+    "description": "360·375·390px 등 모바일 기준 너비별 VW 폰트 계산 공식과 기기별 CSS 너비를 정리하고, REM을 섞은 clamp()로 화면 크기와 사용자 글꼴 설정에 모두 대응하는 방법을 알아봅니다.",
     "datePublished": "2025-07-23",
-    "dateModified": "2025-07-23",
+    "dateModified": "2026-10-15",
     "mainEntityOfPage": { "@type": "WebPage", "@id": "https://pxtovw.co.kr/blog-mobile-font-responsive.html" },
     "image": "https://pxtovw.co.kr/img/og-v3.png",
     "inLanguage": "ko",
