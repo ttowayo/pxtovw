@@ -1,0 +1,188 @@
+<title>CSS 애니메이션 생성기 | Keyframes & Cubic-Bezier 빌더</title>
+    <link
+      rel="canonical"
+      href="https://pxtovw.co.kr/animation-generator.html"
+    />
+    <meta name="title" content="CSS 애니메이션 생성기 | 비주얼 키프레임 빌더" />
+    <meta
+      name="description"
+      content="복잡한 CSS @keyframes 애니메이션을 시각적으로 설계하세요. 변형(Transform), 투명도, 타이밍 함수를 실시간으로 조절하고 완벽한 코드를 복사할 수 있습니다."
+    />
+    <meta
+      name="keywords"
+      content="css 애니메이션 생성기, animation generator, keyframes 생성, cubic-bezier 설정, 웹 애니메이션 도구, 프론트엔드 개발, css 시각화"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="CSS 애니메이션 생성기 | 비주얼 키프레임 빌더"
+    />
+    <meta
+      property="og:site_name"
+      content="PX-VW 변환기 - 반응형 웹 개발 도구"
+    />
+    <meta
+      property="og:description"
+      content="클릭 몇 번으로 역동적인 CSS 애니메이션을 만들고 코드를 복사하세요."
+    />
+    <meta
+      property="og:url"
+      content="https://pxtovw.co.kr/animation-generator.html"
+    />
+    <meta property="og:image" content="https://pxtovw.co.kr/img/og.png" />
+    <meta name="robots" content="index, follow" />
+    <style>
+      /* Animation Generator Specific Styles */
+      .anim-main-layout {
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        gap: 30px;
+        margin-top: 20px;
+        align-items: start;
+      }
+      .anim-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .control-card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      }
+      .control-card h3 {
+        font-size: 16px;
+        margin-bottom: 20px;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 10px;
+      }
+      .control-item {
+        margin-bottom: 15px;
+      }
+      .control-item label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 600;
+        color: #666;
+        margin-bottom: 8px;
+      }
+      .control-item label span {
+        color: #2563eb;
+      }
+      .anim-preview-section {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .anim-canvas {
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+        border-radius: 16px;
+        height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+      #preview-box {
+        width: 100px;
+        height: 100px;
+        background: #2563eb;
+        border-radius: 12px;
+        box-shadow: 0 10px 20px rgba(33, 150, 243, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 900;
+        font-size: 24px;
+      }
+      .preset-group {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .preset-btn {
+        padding: 10px;
+        font-size: 12px;
+        background: #f1f3f5;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+        text-align: center;
+        font-weight: 600;
+      }
+      .preset-btn:hover {
+        background: #e7f5ff;
+        border-color: #339af0;
+        color: #1971c2;
+      }
+      .anim-code-card {
+        background: #212529;
+        color: #fff;
+        padding: 24px;
+        border-radius: 16px;
+        position: relative;
+      }
+      .anim-code-card h3 {
+        margin: 0 0 15px 0;
+        font-size: 15px;
+        color: #adb5bd;
+      }
+      .anim-code-card code {
+        display: block;
+        font-family: "Consolas", monospace;
+        line-height: 1.6;
+        font-size: 13px;
+        color: #69db7c;
+        white-space: pre-wrap;
+      }
+      .copy-btn-large {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        padding: 8px 16px;
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      @media (max-width: 1024px) {
+        .anim-main-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CSS 애니메이션 생성기",
+        "url": "https://pxtovw.co.kr/animation-generator.html",
+        "description": "복잡한 CSS @keyframes 애니메이션을 시각적으로 설계하세요. 변형(Transform), 투명도, 타이밍 함수를 실시간으로 조절하고 완벽한 코드를 복사할 수 있습니다.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://pxtovw.co.kr/" },
+          { "@type": "ListItem", "position": 2, "name": "CSS 애니메이션 생성기", "item": "https://pxtovw.co.kr/animation-generator.html" }
+        ]
+      }
+    </script>

@@ -1,0 +1,223 @@
+<div class="container">
+      
+      <div class="main-box">
+        <div class="main">
+          <div class="convert-section">
+            <div class="convert-box-section">
+              <div class="convert-box" id="px-to-em-box">
+                <h2>PX to EM</h2>
+                <h3>Parent Font Size</h3>
+                <div class="vw-preset-group">
+                  <button type="button" class="em-preset-btn" data-value="10">
+                    10px
+                  </button>
+                  <button type="button" class="em-preset-btn" data-value="12">
+                    12px
+                  </button>
+                  <button type="button" class="em-preset-btn" data-value="14">
+                    14px
+                  </button>
+                  <button type="button" class="em-preset-btn" data-value="16">
+                    16px
+                  </button>
+                  <button type="button" class="em-preset-btn" data-value="20">
+                    20px
+                  </button>
+                  <button type="button" class="em-preset-btn" data-value="24">
+                    24px
+                  </button>
+                </div>
+                <input type="number" id="em1-base" value="16" /> PX / Decimals :
+                <input type="number" id="em1-float" value="3" min="0" max="5" />
+                <div class="row">
+                  <input type="number" id="em-px-input" placeholder="PX" />
+                  <input
+                    type="text"
+                    id="em-output"
+                    placeholder="EM"
+                    readonly
+                  />
+                  <label style="margin-left: 6px"
+                    ><input
+                      type="checkbox"
+                      id="em-unit-check"
+                      checked
+                    />Include unit (em)</label
+                  >
+                </div>
+                <div class="btn-box">
+                  <button id="px-to-em-btn">
+                    Convert
+                  </button>
+                  <button type="button" id="em-copy-btn">
+                    Copy
+                  </button>
+                  <button type="button" id="em-clear-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+              <div class="css-box" id="css-em1-box">
+                <div class="css-header">
+                  Parent Font Size
+                  <input type="number" id="css-em1-base" value="16" /> PX /
+                  Decimals :
+                  <input
+                    type="number"
+                    id="css-em1-float"
+                    value="3"
+                    min="0"
+                    max="5"
+                  />
+                </div>
+                <div class="textarea-box">
+                  <textarea
+                    id="css-em1-input"
+                    placeholder="Enter the source"
+                  ></textarea>
+                  <textarea id="css-em1-output" readonly></textarea>
+                </div>
+                <div class="button-box">
+                  <button id="css-em1-btn">
+                    Convert
+                  </button>
+                  <button id="css-em1-copy-btn">
+                    Copy
+                  </button>
+                  <button type="button" id="css-em1-clear-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="convert-box-section">
+              <div class="convert-box" id="em-to-px-box">
+                <h2>EM to PX</h2>
+                <h3>Parent Font Size</h3>
+                <div class="vw-preset-group">
+                  <button type="button" class="em2-preset-btn" data-value="10">
+                    10px
+                  </button>
+                  <button type="button" class="em2-preset-btn" data-value="12">
+                    12px
+                  </button>
+                  <button type="button" class="em2-preset-btn" data-value="14">
+                    14px
+                  </button>
+                  <button type="button" class="em2-preset-btn" data-value="16">
+                    16px
+                  </button>
+                  <button type="button" class="em2-preset-btn" data-value="20">
+                    20px
+                  </button>
+                  <button type="button" class="em2-preset-btn" data-value="24">
+                    24px
+                  </button>
+                </div>
+                <input type="number" id="em2-base" value="16" /> PX /
+                <label
+                  ><input type="checkbox" id="em-px-no-float" checked /> No
+                  decimals (round)</label
+                >
+                <div class="row">
+                  <input type="number" id="em-input" placeholder="EM" />
+                  <input
+                    type="text"
+                    id="em-px-output"
+                    placeholder="PX"
+                    readonly
+                  />
+                  <label style="margin-left: 6px"
+                    ><input
+                      type="checkbox"
+                      id="em-px-unit-check"
+                      checked
+                    />Include unit (px)</label
+                  >
+                </div>
+                <div class="btn-box">
+                  <button id="em-to-px-btn">
+                    Convert
+                  </button>
+                  <button type="button" id="em-px-copy-btn">
+                    Copy
+                  </button>
+                  <button type="button" id="em-px-clear-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+              <div class="css-box" id="css-em2-box">
+                <div class="css-header">
+                  Parent Font Size
+                  <input type="number" id="css-em2-base" value="16" /> PX
+                  <label style="margin-left: 8px"
+                    ><input type="checkbox" id="css-em2-no-float" checked />
+                    No decimals (round)</label
+                  >
+                </div>
+                <div class="textarea-box">
+                  <textarea
+                    id="css-em2-input"
+                    placeholder="Enter the source"
+                  ></textarea>
+                  <textarea id="css-em2-output" readonly></textarea>
+                </div>
+                <div class="button-box">
+                  <button id="css-em2-btn">
+                    Convert
+                  </button>
+                  <button id="css-em2-copy-btn">
+                    Copy
+                  </button>
+                  <button type="button" id="css-em2-clear-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="tool-info-section">
+        <h2>PX to EM Conversion Guide: The Key to Component-Based Design</h2>
+        <p>The <strong>PX to EM converter</strong> turns pixel values into em units based on the parent element's font size. EM is the most powerful unit for building components where padding, icons, and letter-spacing should all scale in proportion to the text.</p>
+
+        <h3>1. What is the EM unit?</h3>
+        <p>EM is a relative unit where 1 equals the font size applied to the current element. In an element with a 16px font size, 1em is 16px and 1.5em is 24px. When you use EM on the <code>font-size</code> property itself, it is calculated against the parent element's font size.</p>
+
+        <h3>2. The conversion formulas</h3>
+        <ul>
+          <li><strong>PX → EM</strong>: px value ÷ parent font size (px) = em value</li>
+          <li><strong>EM → PX</strong>: em value × parent font size (px) = px value</li>
+          <li>Example: with a 16px parent font, 24px = 24 ÷ 16 = <strong>1.5em</strong></li>
+        </ul>
+
+        <h3>3. Where EM shines</h3>
+        <ul>
+          <li><strong>Button and badge padding</strong>: change only the font size and the whole button scales proportionally.</li>
+          <li><strong>Icon sizes</strong>: set an inline icon to 1em and it always matches the text height next to it.</li>
+          <li><strong>letter-spacing and text-indent</strong>: properties that only look right when they track the font size.</li>
+          <li><strong>Media queries</strong>: em-based breakpoints respect the user's font settings for more accessible responsive layouts.</li>
+        </ul>
+
+        <h3>4. Watch out: the EM compounding problem</h3>
+        <p>Because EM is computed from the inherited parent font size, using em on nested elements multiplies the values: 1.2em inside 1.2em becomes 1.44 times the base size, which may be larger or smaller than you intended. To avoid this, use the <a href="px-to-rem.html">REM unit</a> for global sizing and reserve EM for proportional relationships inside a component.</p>
+      </section>
+
+      <section class="tool-info-section">
+        <h2>Frequently Asked Questions</h2>
+        <h3>Q. How many pixels is 1em?</h3>
+        <p>1em equals the font size applied to the current element. Without any custom styles it inherits the browser default of 16px, so 1em = 16px. If the parent element's font size is 20px, then 1em inside a child equals 20px.</p>
+        <h3>Q. What is the difference between EM and REM?</h3>
+        <p>EM is relative to the parent (current element's) font size, while REM always references the html root element's font size. The common practice is rem for global sizing and em for relative sizes inside a component.</p>
+        <h3>Q. What is the formula to convert px to em?</h3>
+        <p>em = px value ÷ parent font size in px. With a 16px parent font, 24px equals 24 ÷ 16 = 1.5em.</p>
+        <h3>Q. When should I use the EM unit?</h3>
+        <p>It is ideal for properties that should grow and shrink with the text, such as button padding, icon sizes, and letter-spacing. Change only the font size and the related elements keep their proportions automatically.</p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/em.js"></script>

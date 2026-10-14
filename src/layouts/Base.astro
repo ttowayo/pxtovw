@@ -1,0 +1,158 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { SITE_URL, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+  /** 이 페이지의 경로 (canonical 기준). 예: "/", "/px-to-vw/1920.html" */
+  path: string;
+  title?: string;
+  description?: string;
+  keywords?: string;
+  /** 언어별 대응 페이지 경로 */
+  alternate?: { ko?: string; en?: string };
+  jsonLd?: object[];
+  ogImage?: string;
+  /** 기존(마이그레이션된) 페이지의 head 원문. 있으면 메타 태그를 이걸로 대신함 */
+  rawHead?: string;
+  /** 기존 도구 페이지 스타일(style.css, reset.css) 로드 */
+  legacyCss?: boolean;
+  /** 기존 블로그·가이드 페이지 스타일 로드 */
+  blogCss?: boolean;
+  /** 상단 메뉴에서 활성 표시할 도구 id */
+  active?: string;
+  /** 페이지 제목 영역 (기존 도구 페이지용) */
+  h1?: string;
+  lead?: string;
+}
+
+const {
+  lang,
+  path,
+  title,
+  description,
+  keywords,
+  alternate,
+  jsonLd = [],
+  ogImage = "/img/og.png",
+  rawHead,
+  legacyCss = false,
+  blogCss = false,
+  active,
+  h1,
+  lead,
+} = Astro.props;
+
+const canonical = SITE_URL + path;
+const siteName = lang === "ko" ? "PX to VW 변환기 - 반응형 웹 개발 도구" : "PX to VW Converter - Responsive Web Tools";
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {
+      rawHead ? (
+        <Fragment set:html={rawHead} />
+      ) : (
+        <>
+          <title>{title}</title>
+          <meta name="description" content={description} />
+          {keywords && <meta name="keywords" content={keywords} />}
+          <link rel="canonical" href={canonical} />
+          {alternate?.ko && <link rel="alternate" hreflang="ko" href={SITE_URL + alternate.ko} />}
+          {alternate?.en && <link rel="alternate" hreflang="en" href={SITE_URL + alternate.en} />}
+          {alternate?.en && <link rel="alternate" hreflang="x-default" href={SITE_URL + alternate.en} />}
+          <meta property="og:type" content="website" />
+          <meta property="og:title" content={title} />
+          <meta property="og:site_name" content={siteName} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:image" content={SITE_URL + ogImage} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={SITE_URL + ogImage} />
+          <meta name="robots" content="index, follow" />
+          {jsonLd.map((data) => (
+            <script type="application/ld+json" set:html={JSON.stringify(data)} />
+          ))}
+        </>
+      )
+    }
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="naver-site-verification" content="20103ff533a39100e375ea8cc675b287b31cadb6" />
+    <meta name="google-site-verification" content="vIfbWBh0H5UPBCqtAVVb7PiNFfPiswQ6N6SRisPMDTs" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <!-- Google tag (gtag.js) -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-9S15LY0JFE"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-9S15LY0JFE");
+    </script>
+    <!-- Google Tag Manager -->
+    <script is:inline>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != "dataLayer" ? "&l=" + l : "";
+        j.async = true;
+        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, "script", "dataLayer", "GTM-W9S8HFM9");
+    </script>
+    {legacyCss && <link rel="stylesheet" href="/css/style.css" />}
+    {legacyCss && <link rel="stylesheet" href="/css/reset.css" />}
+    {blogCss && <link rel="stylesheet" href="/css/blog.css" />}
+    <link rel="stylesheet" href="/css/site.css" />
+    <script
+      is:inline
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4275974341995601"
+      crossorigin="anonymous"></script>
+  </head>
+  <body class:list={[legacyCss && "is-legacy", blogCss && "is-blog"]}>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript
+      ><iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-W9S8HFM9"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"></iframe></noscript
+    >
+    <Header lang={lang} active={active} alternate={alternate} />
+    <main class="site-main">
+      {
+        h1 && (
+          <div class="page-hero">
+            <h1>{h1}</h1>
+            {lead && <p>{lead}</p>}
+          </div>
+        )
+      }
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <!-- Naver Analytics -->
+    <script is:inline type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
+    <script is:inline type="text/javascript">
+      if (!wcs_add) var wcs_add = {};
+      wcs_add["wa"] = "1ce0cf2bf0922c0";
+      if (window.wcs) {
+        wcs_do();
+      }
+    </script>
+  </body>
+</html>

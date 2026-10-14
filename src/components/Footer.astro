@@ -1,0 +1,84 @@
+---
+import { TOOLS, GUIDES, GROUP_LABEL, VERSION, toolHref, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const p = lang === "ko" ? "" : "/en";
+
+const t = {
+  ko: {
+    tagline: "웹 디자이너와 프론트엔드 개발자를 위한 무료 CSS 단위 변환 도구입니다.",
+    disclaimer: "모든 변환 결과는 참고용이며, 실제 적용 시 반드시 확인이 필요합니다.",
+    guides: "가이드",
+    allGuides: "전체 가이드 →",
+    info: "정보",
+    about: "사이트 소개",
+    privacy: "개인정보처리방침",
+    terms: "이용약관",
+    contact: "문의하기",
+    changelog: "업데이트 노트",
+    tools: "레이아웃 · 스타일",
+  },
+  en: {
+    tagline: "Free CSS unit tools for web designers and front-end developers.",
+    disclaimer: "All conversion results are for reference only — always verify before applying them.",
+    guides: "Guides",
+    allGuides: "All guides →",
+    info: "About",
+    about: "About",
+    privacy: "Privacy Policy",
+    terms: "Terms of Service",
+    contact: "Contact",
+    changelog: "Release notes",
+    tools: "Layout · Style",
+  },
+}[lang];
+
+const units = TOOLS.filter((tool) => tool.group === "units");
+const others = TOOLS.filter((tool) => tool.group !== "units");
+---
+
+<footer class="site-footer">
+  <div class="sf-inner">
+    <div class="sf-brand">
+      <a href={lang === "ko" ? "/" : "/en/"} class="sh-logo">
+        <span class="sh-logo-mark" aria-hidden="true">px</span>
+        <span class="sh-logo-text">PX to VW</span>
+      </a>
+      <p>{t.tagline}</p>
+      <p class="sf-muted">{t.disclaimer}</p>
+    </div>
+    <nav class="sf-col">
+      <p class="sf-title">{GROUP_LABEL.units[lang]}</p>
+      <ul>{units.map((tool) => <li><a href={toolHref(tool, lang)}>{tool.label[lang]}</a></li>)}</ul>
+    </nav>
+    <nav class="sf-col">
+      <p class="sf-title">{t.tools}</p>
+      <ul>{others.map((tool) => <li><a href={toolHref(tool, lang)}>{tool.label[lang]}</a></li>)}</ul>
+    </nav>
+    <nav class="sf-col">
+      <p class="sf-title">{t.guides}</p>
+      <ul>
+        {GUIDES[lang].slice(0, 5).map((g) => <li><a href={g.href}>{g.title}</a></li>)}
+        <li><a href={`${p}/guides.html`}>{t.allGuides}</a></li>
+      </ul>
+    </nav>
+    <nav class="sf-col">
+      <p class="sf-title">{t.info}</p>
+      <ul>
+        <li><a href={`${p}/about.html`}>{t.about}</a></li>
+        <li><a href={`${p}/privacy.html`}>{t.privacy}</a></li>
+        <li><a href={`${p}/terms.html`}>{t.terms}</a></li>
+        <li><a href={`${p}/contact.html`}>{t.contact}</a></li>
+        <li><a href={`${p}/changelog.html`}>{t.changelog}</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="sf-bottom">
+    <span>© 2026 PX to VW. All rights reserved.</span>
+    <a href={`${p}/changelog.html`}>{VERSION}</a>
+  </div>
+</footer>

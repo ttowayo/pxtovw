@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import head from "../../legacy/en/contact.head.html?raw";
+import body from "../../legacy/en/contact.body.html?raw";
+---
+
+<Base lang="en" path="/en/contact.html" rawHead={head} legacyCss blogCss alternate={{"ko":"/contact.html","en":"/en/contact.html"}}>
+  <Fragment set:html={body} />
+</Base>

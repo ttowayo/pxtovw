@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import head from "../legacy/color-converter.head.html?raw";
+import body from "../legacy/color-converter.body.html?raw";
+---
+
+<Base lang="ko" path="/color-converter.html" rawHead={head} legacyCss active="color" h1="색상 변환기 (HEX ↔ RGB ↔ HSL)" lead="CSS 색상 값을 형식 간에 바로 변환합니다.">
+  <Fragment set:html={body} />
+</Base>

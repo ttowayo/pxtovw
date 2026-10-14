@@ -1,0 +1,155 @@
+<title>CSS Minifier & Formatter | CSS 압축 및 정렬 도구</title>
+    <link rel="canonical" href="https://pxtovw.co.kr/css-tools.html" />
+    <meta name="title" content="CSS 도구 | CSS 압축기 및 포맷터" />
+    <meta
+      name="description"
+      content="CSS 코드를 한 줄로 압축하거나 가독성 있게 정렬해주는 온라인 도구입니다. 웹사이트 속도 최적화를 위해 CSS를 Minify하거나 코드를 깔끔하게 Format 하세요."
+    />
+    <meta
+      name="keywords"
+      content="CSS Minifier, CSS Formatter, CSS 압축, CSS 정렬, CSS 최적화, 코드 압축기, 프론트엔드 도구"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="CSS Minifier & Formatter | CSS 최적화 툴"
+    />
+    <meta
+      property="og:site_name"
+      content="PX-VW 변환기 - 반응형 웹 개발 도구"
+    />
+    <meta
+      property="og:description"
+      content="CSS 코드를 즉시 압축하거나 정렬하여 프로젝트에 바로 적용하세요."
+    />
+    <meta property="og:url" content="https://pxtovw.co.kr/css-tools.html" />
+    <meta property="og:image" content="https://pxtovw.co.kr/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CSS 도구 | 압축 및 정렬" />
+    <meta
+      name="twitter:description"
+      content="CSS 코드를 최적화하는 가장 빠른 방법."
+    />
+    <meta name="twitter:image" content="https://pxtovw.co.kr/img/og.png" />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="PX TO VW" />
+    <style>
+      .css-tool-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .textarea-container {
+        position: relative;
+      }
+      textarea#css-input {
+        width: 100%;
+        height: 250px;
+        padding: 15px;
+        border: 1.5px solid #ddd;
+        border-radius: 12px;
+        font-family: monospace;
+        font-size: 14px;
+        resize: vertical;
+        background: #fdfdfd;
+      }
+      .tool-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin: 10px 0;
+      }
+      .tool-actions button {
+        padding: 12px 25px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+        transition: all 0.2s;
+        font-size: 15px;
+      }
+      .btn-minify {
+        background: #212529;
+        color: #fff;
+      }
+      .btn-format {
+        background: #2563eb;
+        color: #fff;
+      }
+      .btn-minify:hover {
+        background: #000;
+      }
+      .btn-format:hover {
+        background: #1971c2;
+      }
+      .output-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .output-header h3 {
+        font-size: 16px;
+        margin: 0;
+        color: #333;
+      }
+      textarea#css-output {
+        width: 100%;
+        height: 250px;
+        padding: 15px;
+        border: 1.5px solid #eee;
+        border-radius: 12px;
+        font-family: monospace;
+        font-size: 14px;
+        background: #f8f9fa;
+        resize: vertical;
+      }
+      textarea#css-input:focus,
+      textarea#css-output:focus {
+        background: #fff;
+        box-shadow: inset 0 0 0 2px #2563eb;
+      }
+      textarea::-webkit-scrollbar {
+        width: 8px;
+      }
+      textarea::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      textarea::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 4px;
+      }
+      textarea::-webkit-scrollbar-thumb:hover {
+        background: #bbb;
+      }
+      .card-header button:hover {
+        background: #f1f1f1 !important;
+        border-color: #adb5bd !important;
+      }
+      #copy-output-btn:hover {
+        background: #1971c2 !important;
+        transform: translateY(-2px);
+      }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CSS Minifier & Formatter",
+        "url": "https://pxtovw.co.kr/css-tools.html",
+        "description": "CSS 코드를 한 줄로 압축하거나 가독성 있게 정렬해주는 온라인 도구입니다. 웹사이트 속도 최적화를 위해 CSS를 Minify하거나 코드를 깔끔하게 Format 하세요.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://pxtovw.co.kr/" },
+          { "@type": "ListItem", "position": 2, "name": "CSS Minifier & Formatter", "item": "https://pxtovw.co.kr/css-tools.html" }
+        ]
+      }
+    </script>

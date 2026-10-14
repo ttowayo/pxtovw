@@ -1,0 +1,85 @@
+---
+import { TOOLS, GROUP_LABEL, toolHref, type Lang, type ToolGroup } from "../data/site";
+
+interface Props {
+  lang: Lang;
+  active?: string;
+  alternate?: { ko?: string; en?: string };
+}
+
+const { lang, active, alternate } = Astro.props;
+const home = lang === "ko" ? "/" : "/en/";
+const primary = TOOLS.filter((t) => t.primary);
+const groups = Object.keys(GROUP_LABEL) as ToolGroup[];
+
+// 언어 전환: 대응 페이지가 있으면 그 페이지로, 없으면 해당 언어 홈으로
+const switchTo = lang === "ko" ? { href: alternate?.en ?? "/en/", label: "EN", title: "View in English" } : { href: alternate?.ko ?? "/", label: "KO", title: "한국어로 보기" };
+
+const t = {
+  ko: { all: "전체 도구", guides: "가이드", nav: "주요 도구" },
+  en: { all: "All tools", guides: "Guides", nav: "Main tools" },
+}[lang];
+const guidesHref = lang === "ko" ? "/guides.html" : "/en/guides.html";
+---
+
+<header class="site-header">
+  <div class="sh-inner">
+    <a href={home} class="sh-logo" aria-label="PX to VW home">
+      <span class="sh-logo-mark" aria-hidden="true">px</span>
+      <span class="sh-logo-text">PX to VW</span>
+    </a>
+
+    <nav class="sh-primary" aria-label={t.nav}>
+      {
+        primary.map((tool) => (
+          <a href={toolHref(tool, lang)} class:list={["sh-link", active === tool.id && "is-active"]} aria-current={active === tool.id ? "page" : undefined}>
+            {tool.label[lang]}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="sh-actions">
+      <details class="sh-all">
+        <summary class="sh-btn">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z" /></svg>
+          <span>{t.all}</span>
+        </summary>
+        <div class="sh-panel">
+          {
+            groups.map((g) => (
+              <div class="sh-group">
+                <p class="sh-group-title">{GROUP_LABEL[g][lang]}</p>
+                <ul>
+                  {TOOLS.filter((tool) => tool.group === g).map((tool) => (
+                    <li>
+                      <a href={toolHref(tool, lang)} class:list={[active === tool.id && "is-active"]}>
+                        <strong>{tool.label[lang]}</strong>
+                        <span>{tool.desc[lang]}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </details>
+      <a href={guidesHref} class:list={["sh-btn", "sh-hide-sm", active === "guides" && "is-active"]}>{t.guides}</a>
+      <a href={switchTo.href} class="sh-btn sh-lang" title={switchTo.title} hreflang={lang === "ko" ? "en" : "ko"}>{switchTo.label}</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  // 전체 도구 패널: 바깥 클릭·ESC로 닫기
+  const all = document.querySelector<HTMLDetailsElement>(".sh-all");
+  if (all) {
+    document.addEventListener("click", (e) => {
+      if (all.open && !all.contains(e.target as Node)) all.open = false;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") all.open = false;
+    });
+  }
+</script>

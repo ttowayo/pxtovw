@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import head from "../legacy/blog-1440px-conversion.head.html?raw";
+import body from "../legacy/blog-1440px-conversion.body.html?raw";
+---
+
+<Base lang="ko" path="/blog-1440px-conversion.html" rawHead={head} legacyCss blogCss active="guides">
+  <Fragment set:html={body} />
+</Base>

@@ -1,0 +1,30 @@
+---
+import Base from "../../layouts/Base.astro";
+import { GUIDES } from "../../data/site";
+---
+
+<Base
+  lang="en"
+  path="/en/guides.html"
+  title="CSS Units & Responsive Design Guides | PX to VW"
+  description="Practical guides on px, vw, rem and clamp() for responsive CSS: when to use viewport units, fluid typography and accessibility."
+  alternate={{ ko: "/guides.html", en: "/en/guides.html" }}
+  active="guides"
+>
+  <div class="page-hero">
+    <h1>Guides</h1>
+    <p>Practical notes on CSS units for turning designs into responsive code.</p>
+  </div>
+  <div class="wrap">
+    <div class="link-grid">
+      {
+        GUIDES.en.map((g) => (
+          <a class="link-card" href={g.href}>
+            <strong>{g.title}</strong>
+            <span>{g.desc}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>

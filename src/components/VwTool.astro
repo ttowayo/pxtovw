@@ -1,0 +1,401 @@
+---
+import { PRESET_WIDTHS, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+  /** 초기 기준 너비 */
+  base?: number;
+  /** 기준 너비별 변환표 페이지처럼 기준 너비가 정해진 페이지 */
+  fixedBase?: boolean;
+  /** 자주 쓰는 값 빠른 변환표 표시 */
+  quickTable?: boolean;
+}
+
+const { lang, base = 1920, fixedBase = false, quickTable = true } = Astro.props;
+const presets = PRESET_WIDTHS.includes(base) ? PRESET_WIDTHS : [...PRESET_WIDTHS, base].sort((a, b) => a - b);
+
+const t = {
+  ko: {
+    base: "기준 너비",
+    baseHint: "시안(아트보드) 너비",
+    decimals: "소수점",
+    unit: "단위 포함",
+    pxToVw: "PX → VW",
+    vwToPx: "VW → PX",
+    round: "정수로 반올림",
+    clickCopy: "클릭해서 복사",
+    quick: "자주 쓰는 값",
+    quickSub: "클릭하면 vw 값이 복사됩니다.",
+    bulk: "CSS 일괄 변환",
+    bulkSub: "CSS를 붙여넣으면 모든 값이 바로 변환됩니다. @media 조건은 그대로 둡니다.",
+    keep1: "1px 이하는 px 유지",
+    comment: "원래 값 주석 남기기",
+    only: "변환된 속성만 남기기",
+    input: "입력",
+    output: "결과",
+    copyResult: "결과 복사",
+    clear: "지우기",
+    sample: "예시 넣기",
+    share: "링크 복사",
+    snippet: "SCSS · CSS로 직접 계산하기",
+    snippetSub: "기준 너비가 반영된 함수입니다. 프로젝트에 붙여넣어 쓰세요.",
+    copy: "복사",
+    copied: "복사했습니다",
+    inPlaceholder: ".title {\n  font-size: 48px;\n  margin-bottom: 24px;\n  padding: 16px 32px;\n  border: 1px solid #ddd;\n}",
+  },
+  en: {
+    base: "Base width",
+    baseHint: "Your design's artboard width",
+    decimals: "Decimals",
+    unit: "Include unit",
+    pxToVw: "PX → VW",
+    vwToPx: "VW → PX",
+    round: "Round to integer",
+    clickCopy: "Click to copy",
+    quick: "Common values",
+    quickSub: "Click a value to copy it in vw.",
+    bulk: "Batch CSS converter",
+    bulkSub: "Paste CSS and every value converts instantly. @media conditions are left untouched.",
+    keep1: "Keep ≤1px as px",
+    comment: "Comment original values",
+    only: "Keep converted declarations only",
+    input: "Input",
+    output: "Output",
+    copyResult: "Copy result",
+    clear: "Clear",
+    sample: "Insert sample",
+    share: "Copy link",
+    snippet: "Calculate in SCSS or CSS",
+    snippetSub: "Functions with your base width baked in. Paste them into your project.",
+    copy: "Copy",
+    copied: "Copied",
+    inPlaceholder: ".title {\n  font-size: 48px;\n  margin-bottom: 24px;\n  padding: 16px 32px;\n  border: 1px solid #ddd;\n}",
+  },
+}[lang];
+---
+
+<section class="vt" data-vt data-base={base} data-fixed={fixedBase ? "1" : undefined} data-copied={t.copied} data-usage={lang === "ko" ? "사용" : "Usage"}>
+  <div class="card vt-settings">
+    <div class="vt-base">
+      <label class="vt-label" for="vt-base">{t.base}</label>
+      <input id="vt-base" class="field" type="number" inputmode="numeric" min="1" value={base} title={t.baseHint} aria-describedby="vt-base-hint" />
+      <span class="sr-only" id="vt-base-hint">{t.baseHint}</span>
+      <span class="vt-label" aria-hidden="true">px</span>
+    </div>
+    <div class="vt-presets" role="group" aria-label={t.baseHint}>
+      {presets.map((w) => <button type="button" class="chip" data-preset={w} aria-pressed={w === base ? "true" : "false"}>{w}</button>)}
+    </div>
+    <div class="vt-opts">
+      <label class="check">
+        {t.decimals}
+        <select id="vt-dec" class="field">
+          {[0, 1, 2, 3, 4, 5].map((d) => <option value={d} selected={d === 2}>{d}</option>)}
+        </select>
+      </label>
+      <label class="check"><input id="vt-unit" type="checkbox" checked /> {t.unit}</label>
+      <button type="button" class="btn" id="vt-share">{t.share}</button>
+    </div>
+  </div>
+
+  <div class="vt-pair">
+    <div class="card vt-card">
+      <div class="vt-card-head"><h2><label for="vt-px">{t.pxToVw}</label></h2></div>
+      <div class="vt-input">
+        <input id="vt-px" class="field" type="number" inputmode="decimal" step="any" placeholder="24" autofocus />
+        <span class="unit">px</span>
+      </div>
+      <button type="button" class="vt-result" id="vt-px-out" aria-live="polite">
+        <span class="vt-result-value is-empty">0vw</span>
+        <span class="vt-result-copy">{t.clickCopy}</span>
+      </button>
+      <p class="vt-formula" id="vt-px-formula"></p>
+    </div>
+    <div class="card vt-card">
+      <div class="vt-card-head">
+        <h2><label for="vt-vw">{t.vwToPx}</label></h2>
+        <label class="check"><input id="vt-round" type="checkbox" checked /> {t.round}</label>
+      </div>
+      <div class="vt-input">
+        <input id="vt-vw" class="field" type="number" inputmode="decimal" step="any" placeholder="1.25" />
+        <span class="unit">vw</span>
+      </div>
+      <button type="button" class="vt-result" id="vt-vw-out" aria-live="polite">
+        <span class="vt-result-value is-empty">0px</span>
+        <span class="vt-result-copy">{t.clickCopy}</span>
+      </button>
+      <p class="vt-formula" id="vt-vw-formula"></p>
+    </div>
+  </div>
+
+  <slot name="after-pair" />
+
+  {
+    quickTable && (
+      <div class="card vt-section">
+        <h2 class="section-title">{t.quick}</h2>
+        <p class="section-sub">{t.quickSub}</p>
+        <div class="vt-quick" id="vt-quick" />
+      </div>
+    )
+  }
+
+  <div class="card vt-section">
+    <div class="vt-bulk-head">
+      <div>
+        <h2 class="section-title">{t.bulk}</h2>
+        <p class="section-sub">{t.bulkSub}</p>
+      </div>
+      <div class="seg" role="group" aria-label={t.bulk}>
+        <button type="button" data-dir="px-vw" aria-pressed="true">px → vw</button>
+        <button type="button" data-dir="vw-px" aria-pressed="false">vw → px</button>
+      </div>
+    </div>
+    <div class="vt-bulk-opts">
+      <label class="check"><input id="vt-keep1" type="checkbox" checked /> {t.keep1}</label>
+      <label class="check"><input id="vt-comment" type="checkbox" /> {t.comment}</label>
+      <label class="check"><input id="vt-only" type="checkbox" /> {t.only}</label>
+    </div>
+    <div class="vt-bulk-io">
+      <div>
+        <label class="vt-io-label" for="vt-css-in">{t.input}</label>
+        <textarea id="vt-css-in" spellcheck="false" placeholder={t.inPlaceholder}></textarea>
+      </div>
+      <div>
+        <label class="vt-io-label" for="vt-css-out">{t.output}</label>
+        <textarea id="vt-css-out" spellcheck="false" readonly></textarea>
+      </div>
+    </div>
+    <div class="vt-actions">
+      <button type="button" class="btn btn-primary" id="vt-css-copy">{t.copyResult}</button>
+      <button type="button" class="btn" id="vt-css-sample">{t.sample}</button>
+      <button type="button" class="btn" id="vt-css-clear">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="card vt-section">
+    <h2 class="section-title">{t.snippet}</h2>
+    <p class="section-sub">{t.snippetSub}</p>
+    <div class="vt-snippets">
+      <div>
+        <div class="vt-snippet-head"><h3>SCSS</h3><button type="button" class="btn" data-copy-target="vt-scss">{t.copy}</button></div>
+        <pre class="code" id="vt-scss"></pre>
+      </div>
+      <div>
+        <div class="vt-snippet-head"><h3>CSS</h3><button type="button" class="btn" data-copy-target="vt-cssfn">{t.copy}</button></div>
+        <pre class="code" id="vt-cssfn"></pre>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="vt-toast" role="status"></div>
+</section>
+
+<script>
+  import { convertCss, fmt, pxToVw, vwToPx, TABLE_PX } from "../lib/vw";
+
+  const root = document.querySelector<HTMLElement>("[data-vt]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const baseEl = $<HTMLInputElement>("vt-base");
+    const decEl = $<HTMLSelectElement>("vt-dec");
+    const unitEl = $<HTMLInputElement>("vt-unit");
+    const pxEl = $<HTMLInputElement>("vt-px");
+    const vwEl = $<HTMLInputElement>("vt-vw");
+    const roundEl = $<HTMLInputElement>("vt-round");
+    const pxOut = $<HTMLButtonElement>("vt-px-out");
+    const vwOut = $<HTMLButtonElement>("vt-vw-out");
+    const cssIn = $<HTMLTextAreaElement>("vt-css-in");
+    const cssOut = $<HTMLTextAreaElement>("vt-css-out");
+    const keep1El = $<HTMLInputElement>("vt-keep1");
+    const commentEl = $<HTMLInputElement>("vt-comment");
+    const onlyEl = $<HTMLInputElement>("vt-only");
+    const quick = document.getElementById("vt-quick");
+    const toast = $("vt-toast");
+    const segBtns = root.querySelectorAll<HTMLButtonElement>(".seg [data-dir]");
+    const presetBtns = root.querySelectorAll<HTMLButtonElement>("[data-preset]");
+    const fixed = root.dataset.fixed === "1";
+    let dir: "px-vw" | "vw-px" = "px-vw";
+
+    // ---- 설정 불러오기: URL > 저장값 > 페이지 기본값 ----
+    const KEY = "pxtovw.vw";
+    let saved: Record<string, any> = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+    } catch {}
+    const q = new URLSearchParams(location.search);
+    if (!fixed && saved.base) baseEl.value = saved.base;
+    if (q.get("base")) baseEl.value = q.get("base")!;
+    if (saved.dec != null) decEl.value = String(saved.dec);
+    if (saved.unit != null) unitEl.checked = saved.unit;
+    if (saved.round != null) roundEl.checked = saved.round;
+    if (saved.keep1 != null) keep1El.checked = saved.keep1;
+    if (saved.comment != null) commentEl.checked = saved.comment;
+    if (saved.only != null) onlyEl.checked = saved.only;
+    if (saved.dir) dir = saved.dir;
+    if (saved.css) cssIn.value = saved.css;
+    if (q.get("px")) pxEl.value = q.get("px")!;
+
+    const save = () => {
+      try {
+        localStorage.setItem(
+          KEY,
+          JSON.stringify({
+            base: baseEl.value,
+            dec: +decEl.value,
+            unit: unitEl.checked,
+            round: roundEl.checked,
+            keep1: keep1El.checked,
+            comment: commentEl.checked,
+            only: onlyEl.checked,
+            dir,
+            css: cssIn.value.length < 20000 ? cssIn.value : "",
+          }),
+        );
+      } catch {}
+    };
+
+    const base = () => parseFloat(baseEl.value) || 0;
+    const dec = () => +decEl.value;
+    const u = (unit: string) => (unitEl.checked ? unit : "");
+
+    function setResult(btn: HTMLButtonElement, text: string, empty: boolean) {
+      const v = btn.querySelector(".vt-result-value")!;
+      v.textContent = text;
+      v.classList.toggle("is-empty", empty);
+      btn.dataset.value = empty ? "" : text;
+    }
+
+    function render() {
+      const b = base();
+      presetBtns.forEach((p) => p.setAttribute("aria-pressed", String(+p.dataset.preset! === b)));
+
+      const px = parseFloat(pxEl.value);
+      if (b && Number.isFinite(px)) {
+        setResult(pxOut, fmt(pxToVw(px, b), dec()) + u("vw"), false);
+        $("vt-px-formula").textContent = `${px} ÷ ${b} × 100 = ${fmt(pxToVw(px, b), 5)}vw`;
+      } else {
+        setResult(pxOut, "0" + u("vw"), true);
+        $("vt-px-formula").textContent = "";
+      }
+
+      const vw = parseFloat(vwEl.value);
+      if (b && Number.isFinite(vw)) {
+        const v = vwToPx(vw, b);
+        setResult(vwOut, (roundEl.checked ? String(Math.round(v)) : fmt(v, dec())) + u("px"), false);
+        $("vt-vw-formula").textContent = `${vw} × ${b} ÷ 100 = ${fmt(v, 5)}px`;
+      } else {
+        setResult(vwOut, "0" + u("px"), true);
+        $("vt-vw-formula").textContent = "";
+      }
+
+      if (quick) {
+        quick.innerHTML = b
+          ? TABLE_PX.slice(0, 40)
+              .map((p) => {
+                const v = fmt(pxToVw(p, b), dec()) + "vw";
+                return `<button type="button" data-value="${v}"><span>${p}px</span><b>${v}</b></button>`;
+              })
+              .join("")
+          : "";
+      }
+
+      renderCss();
+      renderSnippets(b);
+      save();
+    }
+
+    function renderCss() {
+      segBtns.forEach((s) => s.setAttribute("aria-pressed", String(s.dataset.dir === dir)));
+      keep1El.disabled = dir !== "px-vw";
+      cssOut.value = cssIn.value
+        ? convertCss(cssIn.value, {
+            direction: dir,
+            base: base(),
+            decimals: dir === "vw-px" && roundEl.checked ? 0 : dec(),
+            keepBelow: keep1El.checked ? 1 : 0,
+            comment: commentEl.checked,
+            onlyChanged: onlyEl.checked,
+          })
+        : "";
+    }
+
+    function renderSnippets(b: number) {
+      $("vt-scss").textContent = `@use "sass:math";
+
+$design-width: ${b || 1920};
+
+@function vw($px, $base: $design-width) {
+  @return math.div($px, $base) * 100vw;
+}
+
+// ${root.dataset.usage}: font-size: vw(24);`;
+      $("vt-cssfn").textContent = `:root {
+  --design-width: ${b || 1920};
+}
+
+/* ${root.dataset.usage}: calc(24 / var(--design-width) * 100vw) */
+.title {
+  font-size: calc(24 / var(--design-width) * 100vw);
+}`;
+    }
+
+    let toastTimer = 0;
+    function copy(text: string) {
+      if (!text) return;
+      navigator.clipboard?.writeText(text).then(() => {
+        toast.textContent = `${root.dataset.copied}: ${text.length > 40 ? text.slice(0, 40) + "…" : text}`;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("show"), 1400);
+      });
+    }
+
+    // ---- 이벤트 ----
+    [baseEl, pxEl, vwEl].forEach((el) => el.addEventListener("input", render));
+    [decEl, unitEl, roundEl].forEach((el) => el.addEventListener("change", render));
+    [keep1El, commentEl, onlyEl].forEach((el) => el.addEventListener("change", () => (renderCss(), save())));
+    cssIn.addEventListener("input", () => (renderCss(), save()));
+    presetBtns.forEach((p) =>
+      p.addEventListener("click", () => {
+        baseEl.value = p.dataset.preset!;
+        render();
+      }),
+    );
+    segBtns.forEach((s) =>
+      s.addEventListener("click", () => {
+        dir = s.dataset.dir as typeof dir;
+        renderCss();
+        save();
+      }),
+    );
+    [pxOut, vwOut].forEach((btn) => btn.addEventListener("click", () => copy(btn.dataset.value || "")));
+    quick?.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-value]");
+      if (btn) copy(btn.dataset.value!);
+    });
+    $("vt-css-copy").addEventListener("click", () => copy(cssOut.value));
+    $("vt-css-clear").addEventListener("click", () => {
+      cssIn.value = "";
+      renderCss();
+      save();
+      cssIn.focus();
+    });
+    $("vt-css-sample").addEventListener("click", () => {
+      cssIn.value = cssIn.placeholder;
+      renderCss();
+      save();
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((btn) =>
+      btn.addEventListener("click", () => copy($(btn.dataset.copyTarget!).textContent || "")),
+    );
+    $("vt-share").addEventListener("click", () => {
+      const url = new URL(location.origin + location.pathname);
+      url.searchParams.set("base", String(base()));
+      if (pxEl.value) url.searchParams.set("px", pxEl.value);
+      copy(url.toString());
+    });
+
+    render();
+  }
+</script>

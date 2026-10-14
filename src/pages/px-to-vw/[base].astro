@@ -1,0 +1,189 @@
+---
+import Base from "../../layouts/Base.astro";
+import VwTool from "../../components/VwTool.astro";
+import { BASES, SITE_URL, basePath, type Base as BaseInfo } from "../../data/site";
+import { fmt, pxToVw, vwToPx, TABLE_PX } from "../../lib/vw";
+
+export function getStaticPaths() {
+  return BASES.map((b) => ({ params: { base: String(b.width) }, props: { info: b } }));
+}
+
+interface Props {
+  info: BaseInfo;
+}
+
+const { info } = Astro.props;
+const w = info.width;
+const kindLabel = { mobile: "모바일", tablet: "태블릿", desktop: "데스크톱" }[info.kind];
+const v = (px: number) => fmt(pxToVw(px, w), 3);
+
+// 표를 3열로 나눠 보여주기
+const cols = 3;
+const perCol = Math.ceil(TABLE_PX.length / cols);
+const pxCols = Array.from({ length: cols }, (_, i) => TABLE_PX.slice(i * perCol, (i + 1) * perCol));
+
+const VW_VALUES = [0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10, 12.5, 15, 20, 25, 30, 40, 50, 75, 100];
+
+// 같은 vw 값이 다른 화면 너비에서 몇 px로 보이는지 비교
+const compareWidths = {
+  mobile: [320, 360, 390, 430],
+  tablet: [768, 820, 1024],
+  desktop: [1280, 1440, 1920, 2560],
+}[info.kind]
+  .filter((x) => x !== w)
+  .slice(0, 3);
+const sample = info.kind === "desktop" ? 24 : 16;
+const sampleVw = pxToVw(sample, w);
+
+const faq = [
+  {
+    q: `${w}px 기준으로 16px는 몇 vw인가요?`,
+    a: `(16 ÷ ${w}) × 100 = ${fmt(pxToVw(16, w), 4)}vw입니다. 소수점 둘째 자리까지 쓰면 ${fmt(pxToVw(16, w), 2)}vw입니다.`,
+  },
+  {
+    q: `${w}px 기준 1vw는 몇 px인가요?`,
+    a: `${w}px 화면에서 1vw는 화면 너비의 1%인 ${fmt(w / 100, 2)}px입니다. 반대로 1px은 ${fmt(100 / w, 4)}vw입니다.`,
+  },
+  {
+    q: `${w}px 시안을 vw로 바꾸면 다른 화면에서는 어떻게 보이나요?`,
+    a: `vw는 화면 너비에 비례하므로, ${w}px 시안의 ${sample}px(${fmt(sampleVw, 3)}vw)는 ${compareWidths
+      .map((x) => `${x}px 화면에서 ${fmt(vwToPx(sampleVw, x), 1)}px`)
+      .join(", ")}로 보입니다. 너무 작아지거나 커지지 않도록 clamp()로 최소·최대 크기를 함께 지정하는 것이 좋습니다.`,
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "PX to VW 변환기", item: SITE_URL + "/" },
+      { "@type": "ListItem", position: 2, name: `${w}px 기준 변환표`, item: SITE_URL + basePath(w) },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+];
+---
+
+<Base
+  lang="ko"
+  path={basePath(w)}
+  title={`${w}px 기준 PX to VW 변환표 · ${w} vw 계산기`}
+  description={`${w}px 시안 기준 px → vw 변환표. 16px = ${fmt(pxToVw(16, w), 2)}vw, 24px = ${fmt(pxToVw(24, w), 2)}vw 등 자주 쓰는 값과 vw → px 역변환, 실시간 계산기, SCSS 함수까지 한 번에.`}
+  keywords={`${w} vw, ${w}px vw, ${w} 기준 vw, ${w} vw 계산, px to vw ${w}, vw 계산기`}
+  jsonLd={jsonLd}
+  active="vw"
+>
+  <div class="page-hero">
+    <nav class="breadcrumb" aria-label="breadcrumb"><a href="/">PX to VW 변환기</a> › {w}px 기준 변환표</nav>
+    <h1>{w}px 기준 PX → VW 변환표</h1>
+    <p>{kindLabel} 시안 · {info.note} 아래 계산기로 바로 변환하거나 표에서 값을 찾아보세요.</p>
+  </div>
+
+  <VwTool lang="ko" base={w} fixedBase quickTable={false}>
+    <section class="card doc-block" slot="after-pair">
+      <h2>{w}px 기준 px → vw 변환표</h2>
+      <p>공식: <code>vw = px ÷ {w} × 100</code> · 1px = {fmt(100 / w, 4)}vw · 1vw = {fmt(w / 100, 2)}px</p>
+      <div class="cv-tables">
+        {
+          pxCols.map((col) => (
+            <table class="cv-table">
+              <thead>
+                <tr>
+                  <th scope="col">px</th>
+                  <th scope="col">vw</th>
+                </tr>
+              </thead>
+              <tbody>
+                {col.map((px) => (
+                  <tr>
+                    <td>{px}px</td>
+                    <td>{v(px)}vw</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))
+        }
+      </div>
+    </section>
+  </VwTool>
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>{w}px 기준 vw → px 역변환표</h2>
+      <div class="cv-tables">
+        {
+          [VW_VALUES.slice(0, 9), VW_VALUES.slice(9, 17), VW_VALUES.slice(17)].map((col) => (
+            <table class="cv-table">
+              <thead>
+                <tr>
+                  <th scope="col">vw</th>
+                  <th scope="col">px</th>
+                </tr>
+              </thead>
+              <tbody>
+                {col.map((x) => (
+                  <tr>
+                    <td>{x}vw</td>
+                    <td>{fmt(vwToPx(x, w), 2)}px</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>다른 화면에서는 어떻게 보일까?</h2>
+      <p>{w}px 시안에서 변환한 vw 값이 실제 화면 너비에 따라 몇 px로 보이는지 비교한 표입니다.</p>
+      <table class="cv-table">
+        <thead>
+          <tr>
+            <th scope="col">시안 값</th>
+            <th scope="col">vw</th>
+            {compareWidths.map((x) => <th scope="col">{x}px 화면</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            [12, 14, 16, 20, 24, 32, 48, 64].map((px) => (
+              <tr>
+                <td>{px}px</td>
+                <td>{v(px)}vw</td>
+                {compareWidths.map((x) => (
+                  <td>{fmt(vwToPx(pxToVw(px, w), x), 1)}px</td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>자주 묻는 질문</h2>
+      {
+        faq.map((f) => (
+          <details open>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>다른 기준 너비 변환표</h2>
+      <div class="chip-row">
+        {BASES.map((b) => <a class:list={["chip", b.width === w && "is-on"]} href={basePath(b.width)} aria-current={b.width === w ? "page" : undefined}>{b.width}px</a>)}
+      </div>
+    </section>
+  </div>
+</Base>

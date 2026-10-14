@@ -1,0 +1,235 @@
+<div class="container">
+      
+      <div class="main-box">
+        <div class="main">
+          <div class="convert-section">
+            <div class="convert-box-section">
+              <div class="convert-box" id="px-to-rem-box">
+                <h2>PX to REM</h2>
+                <h3>Root Font Size</h3>
+                <div class="vw-preset-group">
+                  <button type="button" class="rem-preset-btn" data-value="10">
+                    10px
+                  </button>
+                  <button type="button" class="rem-preset-btn" data-value="12">
+                    12px
+                  </button>
+                  <button type="button" class="rem-preset-btn" data-value="14">
+                    14px
+                  </button>
+                  <button type="button" class="rem-preset-btn" data-value="16">
+                    16px
+                  </button>
+                  <button type="button" class="rem-preset-btn" data-value="20">
+                    20px
+                  </button>
+                  <button type="button" class="rem-preset-btn" data-value="24">
+                    24px
+                  </button>
+                </div>
+                <input type="number" id="rem1-root" value="16" /> PX / Decimals :
+                <input
+                  type="number"
+                  id="rem1-float"
+                  value="2"
+                  min="0"
+                  max="5"
+                />
+                <div class="row">
+                  <input type="number" id="rem-px-input" placeholder="PX" />
+                  <input
+                    type="text"
+                    id="rem-output"
+                    placeholder="REM"
+                    readonly
+                  />
+                  <label style="margin-left: 6px"
+                    ><input
+                      type="checkbox"
+                      id="rem-unit-check"
+                      checked
+                    />Include unit (rem)</label
+                  >
+                </div>
+                <div class="btn-box">
+                  <button id="px-to-rem-btn">
+                    Convert
+                  </button>
+                  <button type="button" id="rem-copy-btn">
+                    Copy
+                  </button>
+                  <button type="button" id="rem-clear-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+              <div class="css-box" id="css-rem1-box">
+                <div class="css-header">
+                  Root Font Size
+                  <input type="number" id="css-rem1-root" value="16" /> PX /
+                  Decimals :
+                  <input
+                    type="number"
+                    id="css-rem1-float"
+                    value="2"
+                    min="0"
+                    max="5"
+                  />
+                  <label>
+                    <input
+                      type="checkbox"
+                      id="css-rem1-remove"
+                    />Remove property
+                  </label>
+                </div>
+                <div class="textarea-box">
+                  <textarea
+                    id="css-rem1-input"
+                    placeholder="Enter the source"
+                  ></textarea>
+                  <textarea id="css-rem1-output" readonly></textarea>
+                </div>
+                <div class="button-box">
+                  <button id="css-rem1-btn">
+                    Convert
+                  </button>
+                  <button id="css-rem1-copy-btn">
+                    Copy
+                  </button>
+                  <button type="button" id="css-rem1-clear-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="convert-box-section">
+              <div class="convert-box" id="rem-to-px-box">
+                <h2>REM to PX</h2>
+                <h3>Root Font Size</h3>
+                <div class="vw-preset-group">
+                  <button type="button" class="rem2-preset-btn" data-value="10">
+                    10px
+                  </button>
+                  <button type="button" class="rem2-preset-btn" data-value="12">
+                    12px
+                  </button>
+                  <button type="button" class="rem2-preset-btn" data-value="14">
+                    14px
+                  </button>
+                  <button type="button" class="rem2-preset-btn" data-value="16">
+                    16px
+                  </button>
+                  <button type="button" class="rem2-preset-btn" data-value="20">
+                    20px
+                  </button>
+                  <button type="button" class="rem2-preset-btn" data-value="24">
+                    24px
+                  </button>
+                </div>
+                <input type="number" id="rem2-root" value="16" /> PX /
+                <label
+                  ><input type="checkbox" id="rem-px-no-float" checked /> No
+                  decimals (round)</label
+                >
+                <div class="row">
+                  <input type="number" id="rem-input" placeholder="REM" />
+                  <input
+                    type="text"
+                    id="rem-px-output"
+                    placeholder="PX"
+                    readonly
+                  />
+                  <label style="margin-left: 6px"
+                    ><input
+                      type="checkbox"
+                      id="rem-px-unit-check"
+                      checked
+                    />Include unit (px)</label
+                  >
+                </div>
+                <div class="btn-box">
+                  <button id="rem-to-px-btn">
+                    Convert
+                  </button>
+                  <button type="button" id="rem-px-copy-btn">
+                    Copy
+                  </button>
+                  <button type="button" id="rem-px-clear-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+              <div class="css-box" id="css-rem2-box">
+                <div class="css-header">
+                  Root Font Size
+                  <input type="number" id="css-rem2-root" value="16" /> PX
+                  <label
+                    ><input
+                      type="checkbox"
+                      id="css-rem2-remove"
+                    />Remove property</label
+                  >
+                  <label style="margin-left: 8px"
+                    ><input type="checkbox" id="css-rem2-no-float" checked />
+                    No decimals (round)</label
+                  >
+                </div>
+                <div class="textarea-box">
+                  <textarea
+                    id="css-rem2-input"
+                    placeholder="Enter the source"
+                  ></textarea>
+                  <textarea id="css-rem2-output" readonly></textarea>
+                </div>
+                <div class="button-box">
+                  <button id="css-rem2-btn">
+                    Convert
+                  </button>
+                  <button id="css-rem2-copy-btn">
+                    Copy
+                  </button>
+                  <button type="button" id="css-rem2-clear-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="tool-info-section">
+        <h2>PX to REM Conversion Guide: Where Accessibility Starts</h2>
+        <p>The <strong>PX to REM converter</strong> is the tool most often recommended to developers who want to build accessible websites. While pixels describe a fixed physical size on screen, REM is a "smart" unit that responds to the user's environment and browser settings.</p>
+
+        <h3>1. What is the REM (Root EM) unit?</h3>
+        <p>REM is a relative unit based on the font size set on the document's root <code>&lt;html&gt;</code> element. The browser default is usually <strong>16px</strong>, which makes 1rem = 16px. If a user with low vision raises their browser's default font size, everything sized in rem scales proportionally — and that is the single biggest reason to prefer REM over PX.</p>
+
+        <h3>2. REM vs EM: the decisive difference</h3>
+        <ul>
+          <li><strong>REM (Root EM)</strong>: always references the html element's font size. It stays consistent wherever you use it, which keeps the math simple.</li>
+          <li><strong>EM</strong>: references the parent element's font size. In nested structures, sizes can compound unexpectedly, so it needs more care.</li>
+        </ul>
+
+        <h3>3. Why should you use REM?</h3>
+        <p>The main reason is <strong>accessibility</strong>. With fixed px sizes, users who adjust their preferred font size see no change, which can make your site hard to read. REM respects the user's browser preference while preserving your design's proportions. It is also the foundation of modern fluid typography techniques.</p>
+
+        <h3>4. How to use this tool</h3>
+        <p>Enter your base font size in the <strong>Root Font Size</strong> field (default 16px), then type any px value from your design to get the rem equivalent instantly. Many teams use the <code>html { font-size: 62.5%; }</code> trick to make 1rem equal 10px — set the root to 10 in this tool and the conversions will match that setup exactly. The batch converter converts every px value in a pasted CSS file at once.</p>
+      </section>
+
+      <section class="tool-info-section">
+        <h2>Frequently Asked Questions</h2>
+        <h3>Q. How many pixels is 1rem?</h3>
+        <p>1rem equals the font size of the html root element. The browser default is 16px, so unless you change it, 1rem = 16px.</p>
+        <h3>Q. What is the formula to convert px to rem?</h3>
+        <p>rem = px value ÷ root font size. With a 16px root, 24px equals 24 ÷ 16 = 1.5rem.</p>
+        <h3>Q. What is the html font-size: 62.5% trick?</h3>
+        <p>Setting font-size: 62.5% on the html element makes 1rem equal 10px, so 1.6rem = 16px and the math becomes base-10. Set the root font size to 10 in this tool to match that setup.</p>
+        <h3>Q. Why use rem instead of px?</h3>
+        <p>When users increase their browser's default font size, everything sized in rem scales with it. Sizes fixed in px ignore the user's font settings, which hurts accessibility.</p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/rem.js"></script>

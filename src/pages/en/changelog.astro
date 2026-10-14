@@ -1,0 +1,18 @@
+---
+import Base from "../../layouts/Base.astro";
+import Changelog from "../../components/Changelog.astro";
+---
+
+<Base
+  lang="en"
+  path="/en/changelog.html"
+  title="Release Notes | PX to VW Converter"
+  description="Version history of the PX to VW Converter."
+  alternate={{ ko: "/changelog.html", en: "/en/changelog.html" }}
+>
+  <div class="page-hero">
+    <h1>Release notes</h1>
+    <p>What changed in each version of PX to VW.</p>
+  </div>
+  <Changelog lang="en" />
+</Base>

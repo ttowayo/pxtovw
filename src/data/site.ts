@@ -1,0 +1,328 @@
+export type Lang = "ko" | "en";
+
+export const SITE_URL = "https://pxtovw.co.kr";
+export const VERSION = "v3.0.0";
+
+export type ToolGroup = "units" | "layout" | "style";
+
+export interface Tool {
+  id: string;
+  /** 한국어 페이지 경로 */
+  href: string;
+  /** 영문 페이지가 있으면 그 경로 */
+  enHref?: string;
+  group: ToolGroup;
+  /** 상단 주요 메뉴에 노출 */
+  primary?: boolean;
+  label: { ko: string; en: string };
+  desc: { ko: string; en: string };
+}
+
+export const TOOLS: Tool[] = [
+  {
+    id: "vw",
+    href: "/",
+    enHref: "/en/",
+    group: "units",
+    primary: true,
+    label: { ko: "PX ↔ VW", en: "PX ↔ VW" },
+    desc: { ko: "시안 px를 vw로 실시간 변환", en: "Pixels to viewport width, live" },
+  },
+  {
+    id: "rem",
+    href: "/px-to-rem.html",
+    enHref: "/en/px-to-rem.html",
+    group: "units",
+    primary: true,
+    label: { ko: "PX ↔ REM", en: "PX ↔ REM" },
+    desc: { ko: "루트 폰트 기준 rem 변환", en: "Root font-size based rem" },
+  },
+  {
+    id: "em",
+    href: "/px-to-em.html",
+    enHref: "/en/px-to-em.html",
+    group: "units",
+    primary: true,
+    label: { ko: "PX ↔ EM", en: "PX ↔ EM" },
+    desc: { ko: "부모 폰트 기준 em 변환", en: "Parent font-size based em" },
+  },
+  {
+    id: "letter-spacing",
+    href: "/letter-spacing.html",
+    enHref: "/en/letter-spacing.html",
+    group: "units",
+    primary: true,
+    label: { ko: "자간", en: "Letter Spacing" },
+    desc: { ko: "피그마 %·포토샵 자간 → CSS", en: "Figma % / Photoshop tracking → CSS" },
+  },
+  {
+    id: "line-height",
+    href: "/line-height.html",
+    enHref: "/en/line-height.html",
+    group: "units",
+    primary: true,
+    label: { ko: "행간", en: "Line Height" },
+    desc: { ko: "피그마 px 행간 → 비율·%·em", en: "px line height → unitless" },
+  },
+  {
+    id: "clamp",
+    href: "/clamp-generator.html",
+    enHref: "/en/clamp-generator.html",
+    group: "units",
+    primary: true,
+    label: { ko: "Clamp", en: "Clamp" },
+    desc: { ko: "반응형 폰트 clamp() 생성", en: "Fluid clamp() generator" },
+  },
+  {
+    id: "flexbox",
+    href: "/flexbox-visualizer.html",
+    group: "layout",
+    label: { ko: "Flex 레이아웃", en: "Flexbox" },
+    desc: { ko: "Flexbox 속성 시각화", en: "Visual flexbox builder" },
+  },
+  {
+    id: "grid",
+    href: "/grid-generator.html",
+    group: "layout",
+    label: { ko: "Grid 레이아웃", en: "CSS Grid" },
+    desc: { ko: "그리드 설계·코드 생성", en: "Visual grid generator" },
+  },
+  {
+    id: "aspect-ratio",
+    href: "/aspect-ratio.html",
+    enHref: "/en/aspect-ratio.html",
+    group: "layout",
+    label: { ko: "화면 비율", en: "Aspect Ratio" },
+    desc: { ko: "16:9 등 비율·크기 계산", en: "16:9, 4:3 size calculator" },
+  },
+  {
+    id: "divider",
+    href: "/divider-generator.html",
+    group: "layout",
+    label: { ko: "섹션 구분선", en: "Section Divider" },
+    desc: { ko: "SVG 물결·곡선 구분선", en: "SVG wave dividers" },
+  },
+  {
+    id: "effects",
+    href: "/css-generator.html",
+    group: "style",
+    label: { ko: "그림자·효과", en: "Visual Effects" },
+    desc: { ko: "Box Shadow·글래스모피즘", en: "Shadows, glassmorphism" },
+  },
+  {
+    id: "gradient",
+    href: "/gradient-generator.html",
+    group: "style",
+    label: { ko: "그라데이션", en: "Gradient" },
+    desc: { ko: "CSS 그라데이션 생성", en: "CSS gradient builder" },
+  },
+  {
+    id: "animation",
+    href: "/animation-generator.html",
+    group: "style",
+    label: { ko: "애니메이션", en: "Animation" },
+    desc: { ko: "Keyframes·Cubic-Bezier", en: "Keyframes & cubic-bezier" },
+  },
+  {
+    id: "color",
+    href: "/color-converter.html",
+    group: "style",
+    label: { ko: "색상 변환", en: "Color Converter" },
+    desc: { ko: "HEX ↔ RGB ↔ HSL", en: "HEX ↔ RGB ↔ HSL" },
+  },
+  {
+    id: "contrast",
+    href: "/contrast-checker.html",
+    group: "style",
+    label: { ko: "명도 대비", en: "Contrast Checker" },
+    desc: { ko: "WCAG 컬러 대비 검사", en: "WCAG contrast check" },
+  },
+  {
+    id: "css-tools",
+    href: "/css-tools.html",
+    group: "style",
+    label: { ko: "CSS 압축·정렬", en: "CSS Minifier" },
+    desc: { ko: "Minify·Format", en: "Minify & format" },
+  },
+];
+
+export const GROUP_LABEL: Record<ToolGroup, { ko: string; en: string }> = {
+  units: { ko: "단위 변환", en: "Units" },
+  layout: { ko: "레이아웃", en: "Layout" },
+  style: { ko: "스타일", en: "Style" },
+};
+
+/** 언어에 맞는 도구 링크 (영문 페이지가 없으면 한국어 페이지로) */
+export function toolHref(tool: Tool, lang: Lang) {
+  return lang === "en" ? (tool.enHref ?? tool.href) : tool.href;
+}
+
+/** 기준 너비별 PX→VW 변환표 페이지 */
+export interface Base {
+  width: number;
+  /** 변환표 페이지 소개 문구 */
+  note: string;
+  kind: "mobile" | "tablet" | "desktop";
+}
+
+export const BASES: Base[] = [
+  { width: 320, kind: "mobile", note: "가장 작은 모바일 화면(구형 iPhone SE 등)까지 대응할 때 쓰는 최소 기준입니다." },
+  { width: 360, kind: "mobile", note: "갤럭시 등 안드로이드 기기의 대표 CSS 너비로, 국내 모바일 시안에서 가장 많이 쓰는 기준입니다." },
+  { width: 375, kind: "mobile", note: "iPhone SE·mini 계열 너비로, 모바일 시안의 오랜 표준 아트보드 크기입니다." },
+  { width: 390, kind: "mobile", note: "iPhone 12~14 계열 너비로, 최근 iOS 기준 모바일 시안에서 자주 쓰입니다." },
+  { width: 393, kind: "mobile", note: "iPhone 15·16 계열 너비로, 피그마 최신 iPhone 프레임 기준입니다." },
+  { width: 412, kind: "mobile", note: "Pixel 등 큰 화면 안드로이드 기기의 CSS 너비입니다." },
+  { width: 430, kind: "mobile", note: "iPhone Pro Max·Plus 계열 너비로, 대화면 모바일 대응 시 쓰입니다." },
+  { width: 768, kind: "tablet", note: "iPad 세로 화면 너비로, 태블릿 분기점의 대표 기준입니다." },
+  { width: 1024, kind: "tablet", note: "iPad 가로·소형 노트북 너비로, 태블릿과 데스크톱의 경계 기준입니다." },
+  { width: 1280, kind: "desktop", note: "노트북 화면과 콘텐츠 최대 너비로 많이 쓰는 데스크톱 기준입니다." },
+  { width: 1366, kind: "desktop", note: "보급형 노트북의 대표 해상도 너비입니다." },
+  { width: 1440, kind: "desktop", note: "맥북·피그마 Desktop 프레임 기본값으로, 데스크톱 시안에서 가장 흔한 기준 중 하나입니다." },
+  { width: 1536, kind: "desktop", note: "1920 모니터를 윈도우 125% 배율로 볼 때의 실제 CSS 너비입니다." },
+  { width: 1600, kind: "desktop", note: "와이드 노트북·모니터 대응 시 쓰는 중간 데스크톱 기준입니다." },
+  { width: 1920, kind: "desktop", note: "FHD 모니터 너비로, 국내 데스크톱 시안의 표준 기준입니다." },
+  { width: 2560, kind: "desktop", note: "QHD 모니터 너비로, 대형 화면 대응 시안에서 쓰입니다." },
+];
+
+export const PRESET_WIDTHS = [360, 375, 390, 768, 1024, 1280, 1440, 1920];
+
+export const basePath = (w: number) => `/px-to-vw/${w}.html`;
+
+export interface Guide {
+  href: string;
+  title: string;
+  desc: string;
+}
+
+export const GUIDES: Record<Lang, Guide[]> = {
+  ko: [
+    { href: "/how-to-use.html", title: "PX-VW 변환기 사용법", desc: "기준 너비 설정부터 CSS 일괄 변환까지" },
+    { href: "/blog-1440px-conversion.html", title: "1440px 시안 변환 실무 가이드", desc: "디자이너 시안을 vw로 옮기는 실전 방법" },
+    { href: "/blog-mobile-font-responsive.html", title: "모바일 폰트 반응형 계산법", desc: "VW와 REM으로 가독성 지키기" },
+    { href: "/blog-clamp-vs-vw.html", title: "clamp() vs VW 차이점", desc: "폰트 반응형에 무엇을 써야 할까" },
+    { href: "/blog-when-not-to-use-vw.html", title: "VW를 쓰면 안 되는 5가지 경우", desc: "보더·폰트·접근성 주의사항" },
+    { href: "/blog-vw-accessibility.html", title: "VW 단위와 웹 접근성", desc: "브라우저 줌 문제 해결 방법" },
+    { href: "/blog-viewport-units.html", title: "뷰포트 단위 심화", desc: "vw, vh, vmin, vmax, dvh 활용" },
+    { href: "/blog-css-units.html", title: "CSS 단위 완벽 가이드", desc: "px, vw, rem, em, % 비교" },
+    { href: "/blog-responsive-design.html", title: "반응형 웹 디자인 기초", desc: "미디어 쿼리와 유동 레이아웃" },
+    { href: "/blog-mobile-first.html", title: "모바일 퍼스트 전략", desc: "모바일 우선 웹 개발 가이드" },
+    { href: "/blog-css-best-practices.html", title: "CSS 모범 사례", desc: "유지보수하기 쉬운 CSS 작성법" },
+  ],
+  en: [
+    { href: "/en/blog-when-not-to-use-vw.html", title: "When NOT to use vw", desc: "5 cases where viewport units backfire" },
+    { href: "/en/blog-clamp-vs-vw.html", title: "clamp() vs vw", desc: "Which to use for fluid typography" },
+    { href: "/en/blog-viewport-units.html", title: "Viewport units explained", desc: "vw, vh, vmin, vmax, dvh, svh, lvh" },
+  ],
+};
+
+export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+  {
+    version: "v3.0.0",
+    date: "2026.10.14",
+    items: [
+      { ko: "사이트 전체 디자인 개편 및 Astro 기반으로 전환", en: "Full site redesign, rebuilt on Astro" },
+      { ko: "PX ↔ VW 실시간 변환, 기준 너비·소수점 설정 저장", en: "Live PX ↔ VW conversion with saved settings" },
+      { ko: "CSS 일괄 변환 개선: @media 유지, 1px 유지, 원래 값 주석", en: "Better batch CSS: keeps @media, 1px hairlines, optional original-value comments" },
+      { ko: "기준 너비별 PX → VW 변환표 페이지 추가 (360·375·1440·1920 등)", en: "Per-base-width PX → VW tables (360, 375, 1440, 1920…)" },
+      { ko: "소수점 0자리·4~5자리 설정이 적용되지 않던 오류 수정", en: "Fixed decimal places 0, 4 and 5 being ignored" },
+    ],
+  },
+  {
+    version: "v2.2.0",
+    date: "2026.08.10",
+    items: [
+      { ko: "PX ↔ EM 변환기 신규 추가", en: "New PX ↔ EM converter" },
+      { ko: "자간(Letter Spacing) 변환기 신규 추가 (피그마 %·포토샵 VA 지원)", en: "New Letter Spacing converter (Figma % and Photoshop VA support)" },
+      { ko: "행간(Line Height) 계산기 신규 추가", en: "New Line Height calculator" },
+      { ko: "영어 버전 공개 (PX↔VW, PX↔REM, CSS Clamp)", en: "English version released (PX↔VW, PX↔REM, CSS Clamp)" },
+      { ko: "주요 도구 페이지 FAQ 섹션 추가", en: "FAQ sections added to major tool pages" },
+      { ko: "모바일 화면 확대(핀치 줌) 허용 등 접근성 개선", en: "Accessibility improvements, including pinch-zoom on mobile" },
+    ],
+  },
+  {
+    version: "v2.1.0",
+    date: "2026.04.24",
+    items: [
+      { ko: "Section Divider Generator 신규 추가", en: "New Section Divider Generator" },
+      { ko: "Aspect Ratio Calculator 신규 추가", en: "New Aspect Ratio Calculator" },
+      { ko: "CSS Animation Generator 신규 추가", en: "New CSS Animation Generator" },
+    ],
+  },
+  {
+    version: "v2.0.0",
+    date: "2026.04.24",
+    items: [
+      { ko: "CSS Grid Generator 신규 추가", en: "New CSS Grid Generator" },
+      { ko: "시각적 그리드 설계 및 자동 코드 생성 기능", en: "Visual grid design with automatic code generation" },
+    ],
+  },
+  {
+    version: "v1.6.0",
+    date: "2026.04.24",
+    items: [
+      { ko: "WCAG Contrast Checker 신규 추가", en: "New WCAG Contrast Checker" },
+      { ko: "웹 접근성을 위한 컬러 대비 자동 검사", en: "Automatic color-contrast checks for web accessibility" },
+    ],
+  },
+  {
+    version: "v1.5.0",
+    date: "2026.04.24",
+    items: [
+      { ko: "CSS Flexbox Visualizer 신규 추가", en: "New CSS Flexbox Visualizer" },
+      { ko: "레이아웃 속성 시각화 및 자동 코드 생성", en: "Layout property visualization with automatic code generation" },
+    ],
+  },
+  {
+    version: "v1.4.0",
+    date: "2026.04.24",
+    items: [
+      { ko: "CSS Gradient Generator 신규 추가", en: "New CSS Gradient Generator" },
+      { ko: "컬러 변환기 시각적 컬러피커 기능 강화", en: "Enhanced visual color picker in the color converter" },
+      { ko: "CSS 도구(Minifier) 성능 및 UI 개선", en: "CSS Minifier performance and UI improvements" },
+    ],
+  },
+  {
+    version: "v1.3.0",
+    date: "2026.04.24",
+    items: [
+      { ko: "색상 변환기 (HEX ↔ RGB ↔ HSL) 추가", en: "Color converter (HEX ↔ RGB ↔ HSL) added" },
+      { ko: "CSS Minifier / Formatter 도구 추가", en: "CSS Minifier / Formatter added" },
+      { ko: "CSS Clamp 생성기 UI 디자인 전면 개편", en: "CSS Clamp generator UI redesign" },
+    ],
+  },
+  {
+    version: "v1.2.0",
+    date: "2026.04.23",
+    items: [
+      { ko: "CSS 스타일 및 시각화 생성기 추가", en: "CSS style and visualization generators added" },
+      { ko: "Box Shadow & Text Shadow 생성기", en: "Box Shadow & Text Shadow generator" },
+      { ko: "Border-Radius 생성기 (Liquid Shape)", en: "Border-Radius generator (Liquid Shape)" },
+      { ko: "글래스모피즘 & 뉴모피즘 생성기", en: "Glassmorphism & Neumorphism generators" },
+    ],
+  },
+  {
+    version: "v1.1.0",
+    date: "2026.03.23",
+    items: [
+      { ko: "PX ↔ REM 변환기 및 CSS Clamp 생성기 기능 추가", en: "PX ↔ REM converter and CSS Clamp generator added" },
+      { ko: "상단 네비게이션(GNB) 추가 및 보조 도구 사용성 개선", en: "Top navigation (GNB) added, utility usability improved" },
+      { ko: "모바일 환경 UI 최적화(가독성 개편 및 vw 적용 확대)", en: "Mobile UI optimization (readability, wider vw usage)" },
+    ],
+  },
+  {
+    version: "v1.0.1",
+    date: "2026.03.23",
+    items: [
+      { ko: 'CSS "속성삭제" 체크 시 주석이 포함된 경우 발생하는 변환 오류 수정', en: 'Fixed a conversion error when "Remove property" was checked on CSS containing comments' },
+      { ko: "광고 배너 높이 조정", en: "Adjusted ad banner height" },
+    ],
+  },
+  {
+    version: "v1.0.0",
+    date: "2024.10.01",
+    items: [
+      { ko: "PX ↔ VW 양방향 변환 기본 기능 출시", en: "Initial release with two-way PX ↔ VW conversion" },
+      { ko: "Breakpoints 프리셋 제공 및 CSS 텍스트 일괄 변환 지원", en: "Breakpoint presets and batch CSS conversion" },
+    ],
+  },
+];
