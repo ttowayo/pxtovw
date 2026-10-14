@@ -1,0 +1,199 @@
+<div class="container">
+      
+      <div class="main-box">
+        <div class="main">
+          <div class="convert-section">
+            <div class="convert-box-section">
+              <div class="convert-box" id="px-to-em-box">
+                <h2>PX to EM</h2>
+                <h3>Parent Font Size</h3>
+                <div class="vw-preset-group">
+                  <button type="button" class="em-preset-btn" data-value="10">
+                    10px
+                  </button>
+                  <button type="button" class="em-preset-btn" data-value="12">
+                    12px
+                  </button>
+                  <button type="button" class="em-preset-btn" data-value="14">
+                    14px
+                  </button>
+                  <button type="button" class="em-preset-btn" data-value="16">
+                    16px
+                  </button>
+                  <button type="button" class="em-preset-btn" data-value="20">
+                    20px
+                  </button>
+                  <button type="button" class="em-preset-btn" data-value="24">
+                    24px
+                  </button>
+                </div>
+                <input type="number" id="em1-base" value="16" /> PX / 소수점 :
+                <input type="number" id="em1-float" value="3" min="0" max="5" />
+                <div class="row">
+                  <input type="number" id="em-px-input" placeholder="PX" />
+                  <input
+                    type="text"
+                    id="em-output"
+                    placeholder="EM"
+                    readonly
+                  />
+                  <label style="margin-left: 6px"
+                    ><input
+                      type="checkbox"
+                      id="em-unit-check"
+                      checked
+                    />단위포함(em)</label
+                  >
+                </div>
+                <div class="btn-box">
+                  <button id="px-to-em-btn">변환</button>
+                  <button type="button" id="em-copy-btn">복사</button>
+                  <button type="button" id="em-clear-btn">지우기</button>
+                </div>
+              </div>
+              <div class="css-box" id="css-em1-box">
+                <div class="css-header">
+                  Parent Font Size
+                  <input type="number" id="css-em1-base" value="16" /> PX /
+                  소수점 :
+                  <input
+                    type="number"
+                    id="css-em1-float"
+                    value="3"
+                    min="0"
+                    max="5"
+                  />
+                </div>
+                <div class="textarea-box">
+                  <textarea
+                    id="css-em1-input"
+                    placeholder="CSS 코드를 붙여넣으세요"
+                  ></textarea>
+                  <textarea id="css-em1-output" readonly></textarea>
+                </div>
+                <div class="button-box">
+                  <button id="css-em1-btn">변환</button>
+                  <button id="css-em1-copy-btn">복사</button>
+                  <button type="button" id="css-em1-clear-btn">지우기</button>
+                </div>
+              </div>
+            </div>
+            <div class="convert-box-section">
+              <div class="convert-box" id="em-to-px-box">
+                <h2>EM to PX</h2>
+                <h3>Parent Font Size</h3>
+                <div class="vw-preset-group">
+                  <button type="button" class="em2-preset-btn" data-value="10">
+                    10px
+                  </button>
+                  <button type="button" class="em2-preset-btn" data-value="12">
+                    12px
+                  </button>
+                  <button type="button" class="em2-preset-btn" data-value="14">
+                    14px
+                  </button>
+                  <button type="button" class="em2-preset-btn" data-value="16">
+                    16px
+                  </button>
+                  <button type="button" class="em2-preset-btn" data-value="20">
+                    20px
+                  </button>
+                  <button type="button" class="em2-preset-btn" data-value="24">
+                    24px
+                  </button>
+                </div>
+                <input type="number" id="em2-base" value="16" /> PX /
+                <label
+                  ><input type="checkbox" id="em-px-no-float" checked /> 소수점
+                  없음(반올림)</label
+                >
+                <div class="row">
+                  <input type="number" id="em-input" placeholder="EM" />
+                  <input
+                    type="text"
+                    id="em-px-output"
+                    placeholder="PX"
+                    readonly
+                  />
+                  <label style="margin-left: 6px"
+                    ><input
+                      type="checkbox"
+                      id="em-px-unit-check"
+                      checked
+                    />단위포함(px)</label
+                  >
+                </div>
+                <div class="btn-box">
+                  <button id="em-to-px-btn">변환</button>
+                  <button type="button" id="em-px-copy-btn">복사</button>
+                  <button type="button" id="em-px-clear-btn">지우기</button>
+                </div>
+              </div>
+              <div class="css-box" id="css-em2-box">
+                <div class="css-header">
+                  Parent Font Size
+                  <input type="number" id="css-em2-base" value="16" /> PX
+                  <label style="margin-left: 8px"
+                    ><input type="checkbox" id="css-em2-no-float" checked />
+                    소수점 없음(반올림)</label
+                  >
+                </div>
+                <div class="textarea-box">
+                  <textarea
+                    id="css-em2-input"
+                    placeholder="CSS 코드를 붙여넣으세요"
+                  ></textarea>
+                  <textarea id="css-em2-output" readonly></textarea>
+                </div>
+                <div class="button-box">
+                  <button id="css-em2-btn">변환</button>
+                  <button id="css-em2-copy-btn">복사</button>
+                  <button type="button" id="css-em2-clear-btn">지우기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="tool-info-section">
+        <h2>PX to EM 변환 가이드: 컴포넌트 중심 디자인의 핵심</h2>
+        <p><strong>PX to EM 변환기</strong>는 부모 요소의 폰트 크기를 기준으로 픽셀 값을 EM 단위로 변환해주는 도구입니다. EM은 컴포넌트 내부에서 글자 크기와 비례하는 여백, 아이콘, 자간 등을 만들 때 가장 강력한 단위입니다.</p>
+
+        <h3>1. EM 단위란 무엇인가요?</h3>
+        <p>EM은 현재 요소에 적용된 폰트 크기를 1로 보는 상대 단위입니다. 폰트 크기가 16px인 요소에서 1em은 16px, 1.5em은 24px입니다. <code>font-size</code> 속성 자체에 EM을 사용하면 부모 요소의 폰트 크기를 기준으로 계산됩니다.</p>
+
+        <h3>2. 변환 공식</h3>
+        <ul>
+          <li><strong>PX → EM</strong>: 변환할 px 값 ÷ 부모 폰트 크기(px) = em 값</li>
+          <li><strong>EM → PX</strong>: em 값 × 부모 폰트 크기(px) = px 값</li>
+          <li>예: 부모 폰트가 16px일 때 24px = 24 ÷ 16 = <strong>1.5em</strong></li>
+        </ul>
+
+        <h3>3. EM을 사용하기 좋은 곳</h3>
+        <ul>
+          <li><strong>버튼/뱃지의 패딩</strong>: 폰트 크기만 바꾸면 버튼 전체가 비례해서 커집니다.</li>
+          <li><strong>아이콘 크기</strong>: 텍스트 옆 아이콘을 1em으로 설정하면 글자와 항상 같은 크기를 유지합니다.</li>
+          <li><strong>letter-spacing, text-indent</strong>: 글자 크기에 비례해야 자연스러운 속성들입니다.</li>
+          <li><strong>미디어 쿼리</strong>: 사용자의 폰트 설정을 존중하는 반응형 분기점을 만들 수 있습니다.</li>
+        </ul>
+
+        <h3>4. 주의사항: EM의 중첩 문제</h3>
+        <p>EM은 부모의 폰트 크기를 상속받아 계산되므로, 중첩된 요소에 연속으로 EM을 사용하면 크기가 곱해져서 의도보다 커지거나 작아질 수 있습니다. 예를 들어 1.2em 안의 1.2em은 1.44배가 됩니다. 이런 문제를 피하려면 전역 크기는 <a href="px-to-rem.html">REM 단위</a>를 사용하고, 컴포넌트 내부의 비례 관계에만 EM을 사용하는 것이 좋습니다.</p>
+      </section>
+
+      <section class="tool-info-section">
+        <h2>자주 묻는 질문 (FAQ)</h2>
+        <h3>Q. 1em은 몇 px인가요?</h3>
+        <p>1em은 현재 요소에 적용된 폰트 크기와 같습니다. 별도 설정이 없다면 브라우저 기본값인 16px이므로 1em = 16px입니다. 부모 요소의 폰트 크기가 20px이면 자식 요소의 1em은 20px이 됩니다.</p>
+        <h3>Q. EM과 REM의 차이는 무엇인가요?</h3>
+        <p>EM은 부모(현재 요소)의 폰트 크기를 기준으로 하고, REM은 항상 html 루트 요소의 폰트 크기를 기준으로 합니다. 전역적인 크기는 REM, 컴포넌트 내부의 상대적인 크기는 EM을 쓰는 것이 일반적입니다.</p>
+        <h3>Q. px를 em으로 변환하는 공식은 무엇인가요?</h3>
+        <p>em 값 = 변환할 px 값 ÷ 부모 요소의 폰트 크기(px)입니다. 부모 폰트가 16px일 때 24px는 24 ÷ 16 = 1.5em이 됩니다.</p>
+        <h3>Q. 언제 EM 단위를 사용하는 것이 좋나요?</h3>
+        <p>버튼의 패딩, 아이콘 크기, letter-spacing처럼 글자 크기에 비례해서 함께 커지거나 작아져야 하는 속성에 적합합니다. 폰트 크기만 바꾸면 관련 요소들이 자동으로 비율을 유지합니다.</p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/em.js"></script>

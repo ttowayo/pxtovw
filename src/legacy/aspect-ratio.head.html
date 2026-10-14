@@ -1,0 +1,162 @@
+<title>Aspect Ratio 비율 계산기 | 시각적 화면 비율 도구</title>
+    <link rel="canonical" href="https://pxtovw.co.kr/aspect-ratio.html" />
+    <link rel="alternate" hreflang="ko" href="https://pxtovw.co.kr/aspect-ratio.html" />
+    <link rel="alternate" hreflang="en" href="https://pxtovw.co.kr/en/aspect-ratio.html" />
+    <link rel="alternate" hreflang="x-default" href="https://pxtovw.co.kr/en/aspect-ratio.html" />
+    <meta
+      name="title"
+      content="Aspect Ratio 비율 계산기 | 시각적 화면 비율 도구"
+    />
+    <meta
+      name="description"
+      content="이미지, 비디오, UI 요소의 정확한 화면 비율(Aspect Ratio)을 계산하고 최신 CSS 코드를 즉시 생성하세요. 16:9, 4:3 등 다양한 프리셋을 지원합니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Aspect Ratio 비율 계산기 | 시각적 화면 비율 도구"
+    />
+    <meta property="og:url" content="https://pxtovw.co.kr/aspect-ratio.html" />
+    <meta property="og:image" content="https://pxtovw.co.kr/img/og.png" />
+    <meta name="robots" content="index, follow" />
+    <style>
+      /* Aspect Ratio Specific Styles */
+      .ratio-main-layout {
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        gap: 30px;
+        margin-top: 20px;
+        align-items: start;
+      }
+      .ratio-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .ratio-card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      }
+      .ratio-card h3 {
+        font-size: 16px;
+        margin-bottom: 20px;
+        color: #333;
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 10px;
+      }
+      .ratio-input-group {
+        display: grid;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+      .ratio-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ratio-field label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #666;
+      }
+      .ratio-field input {
+        padding: 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 700;
+        text-align: center;
+        transition: border-color 0.2s;
+      }
+      .ratio-field input:focus {
+        border-color: #2563eb;
+        outline: none;
+      }
+      .preset-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .preset-btn {
+        padding: 10px;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .preset-btn:hover {
+        background: #e7f5ff;
+        border-color: #339af0;
+        color: #1971c2;
+      }
+      .preview-container {
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+        border-radius: 20px;
+        padding: 40px;
+        min-height: 500px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      #ratio-preview-box {
+        background: #fff;
+        border: 3px solid #2563eb;
+        box-shadow: 0 20px 40px rgba(33, 150, 243, 0.15);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        max-width: 100%;
+        max-height: 100%;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+      }
+      #ratio-preview-box::after {
+        content: attr(data-dimensions);
+        font-size: 14px;
+        font-weight: 700;
+        color: #2563eb;
+      }
+      .code-section {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+      @media (max-width: 1024px) {
+        .ratio-main-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Aspect Ratio 비율 계산기",
+        "url": "https://pxtovw.co.kr/aspect-ratio.html",
+        "description": "이미지, 비디오, UI 요소의 정확한 화면 비율(Aspect Ratio)을 계산하고 최신 CSS 코드를 즉시 생성하세요. 16:9, 4:3 등 다양한 프리셋을 지원합니다.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://pxtovw.co.kr/" },
+          { "@type": "ListItem", "position": 2, "name": "Aspect Ratio 비율 계산기", "item": "https://pxtovw.co.kr/aspect-ratio.html" }
+        ]
+      }
+    </script>

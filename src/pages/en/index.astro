@@ -1,0 +1,134 @@
+---
+import Base from "../../layouts/Base.astro";
+import VwTool from "../../components/VwTool.astro";
+import { GUIDES, TOOLS, SITE_URL, toolHref } from "../../data/site";
+
+const faq = [
+  {
+    q: "How do I convert px to vw?",
+    a: "vw = (px value ÷ reference viewport width) × 100. On a 1920px design, 96px equals (96 ÷ 1920) × 100 = 5vw.",
+  },
+  {
+    q: "What viewport width should I use as the base?",
+    a: "Use the artboard width of your design file. Desktop mockups are usually 1920px or 1440px; mobile mockups are usually 360px, 375px or 390px.",
+  },
+  {
+    q: "Is it safe to use vw for font sizes?",
+    a: "It works, but text can become too small on narrow screens. Use CSS clamp() to set minimum and maximum sizes, and keep accessibility in mind — vw-only fonts ignore browser zoom.",
+  },
+  {
+    q: "Can I convert a whole CSS file to vw at once?",
+    a: "Yes. Paste your CSS into the batch converter and every px value converts instantly. Pixel values inside @media conditions are left alone, and you can keep hairline values like 1px borders in px. The reverse (vw → px) is also supported.",
+  },
+  {
+    q: "Are my settings remembered?",
+    a: "Yes. Your base width, decimal places and batch options are saved in your browser and restored on your next visit. Nothing is sent to a server.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "PX to VW Converter",
+    url: SITE_URL + "/en/",
+    description: "Convert pixels to viewport width (vw) and back, live. Batch-convert entire CSS files and copy ready-made SCSS functions.",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "All",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+];
+
+const unitTools = TOOLS.filter((t) => t.group === "units" && t.id !== "vw");
+---
+
+<Base
+  lang="en"
+  path="/en/"
+  title="PX to VW Converter (Pixels ↔ Viewport Width) | Free VW Calculator"
+  description="Free PX to VW converter for designers and front-end developers. Convert pixels to vw instantly, batch-convert entire CSS files, and copy SCSS functions for any base width."
+  keywords="px to vw, px to vw converter, vw to px, vw calculator, viewport width calculator, css unit converter, convert px to vw css"
+  alternate={{ ko: "/", en: "/en/" }}
+  jsonLd={jsonLd}
+  active="vw"
+>
+  <div class="page-hero">
+    <p class="eyebrow">VW calculator</p>
+    <h1>PX to VW Converter</h1>
+    <p>Type a px value from your design and get vw instantly. Your base width and settings are saved automatically.</p>
+  </div>
+
+  <VwTool lang="en" />
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>More unit converters</h2>
+      <div class="link-grid">
+        {
+          unitTools.map((t) => (
+            <a class="link-card" href={toolHref(t, "en")}>
+              <strong>{t.label.en}</strong>
+              <span>{t.desc.en}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>The complete guide to PX to VW conversion</h2>
+      <p>
+        With devices ranging from small phones to ultra-wide monitors, viewport-relative units like <strong>vw</strong> have become the backbone of fluid,
+        responsive layouts. This converter turns the px values in your design into vw based on your design's width.
+      </p>
+      <h3>1. What is the vw unit?</h3>
+      <p>
+        1vw equals 1% of the browser viewport width. On a 1000px-wide screen 1vw is 10px; shrink the window to 500px and 1vw becomes 5px. Elements scale in
+        proportion to the screen without a stack of media queries.
+      </p>
+      <h3>2. How to use this tool</h3>
+      <ol>
+        <li>Enter your artboard width (e.g. 1920, 1440, 375) in <strong>Base width</strong>, or pick a preset.</li>
+        <li>Type a value into <strong>PX → VW</strong> and the result appears instantly. Click the result to copy it.</li>
+        <li>To convert many values at once, paste your code into the <strong>Batch CSS converter</strong>.</li>
+      </ol>
+      <h3>3. Tips</h3>
+      <ul>
+        <li>Keep hairlines like 1px borders and shadows in px — they render crisper. Leave "Keep ≤1px as px" on.</li>
+        <li>For font sizes, pair vw with min and max sizes using the <a href="/en/clamp-generator.html">clamp() generator</a>.</li>
+        <li>Pixel values in @media conditions refer to the screen width and must not become vw. The batch converter skips them automatically.</li>
+      </ul>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>Frequently asked questions</h2>
+      {
+        faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>Further reading</h2>
+      <div class="link-grid">
+        {
+          GUIDES.en.map((g) => (
+            <a class="link-card" href={g.href}>
+              <strong>{g.title}</strong>
+              <span>{g.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>

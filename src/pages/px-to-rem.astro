@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import head from "../legacy/px-to-rem.head.html?raw";
+import body from "../legacy/px-to-rem.body.html?raw";
+---
+
+<Base lang="ko" path="/px-to-rem.html" rawHead={head} legacyCss active="rem" alternate={{"ko":"/px-to-rem.html","en":"/en/px-to-rem.html"}} h1="PX to REM 변환기" lead="루트 폰트 크기를 기준으로 px와 rem을 양방향으로 변환합니다.">
+  <Fragment set:html={body} />
+</Base>

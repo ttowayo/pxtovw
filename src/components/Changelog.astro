@@ -1,0 +1,26 @@
+---
+import { CHANGELOG, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<div class="doc" style="margin-top: 0">
+  {
+    CHANGELOG.map((note) => (
+      <section class="card doc-block">
+        <h2>
+          {note.version} <small style="font-size: 14px; color: var(--muted); font-weight: 500">{note.date}</small>
+        </h2>
+        <ul>
+          {note.items.map((item) => (
+            <li>{item[lang]}</li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

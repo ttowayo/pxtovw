@@ -1,0 +1,162 @@
+<div class="container">
+      
+      <div class="main-box">
+        <div class="main">
+          <div class="convert-section">
+            <div class="convert-box-section">
+              <div class="convert-box" id="ls-px-box">
+                <h2>PX → EM Letter Spacing</h2>
+                <h3>Base Font Size</h3>
+                <div class="vw-preset-group">
+                  <button type="button" class="ls-preset-btn" data-value="12">
+                    12px
+                  </button>
+                  <button type="button" class="ls-preset-btn" data-value="14">
+                    14px
+                  </button>
+                  <button type="button" class="ls-preset-btn" data-value="16">
+                    16px
+                  </button>
+                  <button type="button" class="ls-preset-btn" data-value="18">
+                    18px
+                  </button>
+                  <button type="button" class="ls-preset-btn" data-value="24">
+                    24px
+                  </button>
+                  <button type="button" class="ls-preset-btn" data-value="32">
+                    32px
+                  </button>
+                </div>
+                Font size <input type="number" id="ls-font-size" value="16" /> PX
+                / Decimals :
+                <input type="number" id="ls-float" value="3" min="0" max="5" />
+                <div class="row">
+                  <input
+                    type="number"
+                    id="ls-px-input"
+                    step="0.1"
+                    placeholder="Spacing PX (e.g. -0.5)"
+                  />
+                  <input
+                    type="text"
+                    id="ls-em-output"
+                    placeholder="EM"
+                    readonly
+                  />
+                  <label style="margin-left: 6px"
+                    ><input
+                      type="checkbox"
+                      id="ls-unit-check"
+                      checked
+                    />Include unit (em)</label
+                  >
+                </div>
+                <div class="btn-box">
+                  <button id="ls-px-btn">
+                    Convert
+                  </button>
+                  <button type="button" id="ls-px-copy-btn">
+                    Copy
+                  </button>
+                  <button type="button" id="ls-px-clear-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="convert-box-section">
+              <div class="convert-box" id="ls-figma-box">
+                <h2>Figma % → EM Letter Spacing</h2>
+                <h3>Figma Letter Spacing (%)</h3>
+                <div class="row">
+                  <input
+                    type="number"
+                    id="ls-figma-input"
+                    step="0.1"
+                    placeholder="% (e.g. -2)"
+                  />
+                  <input
+                    type="text"
+                    id="ls-figma-output"
+                    placeholder="EM"
+                    readonly
+                  />
+                </div>
+                <div class="btn-box">
+                  <button id="ls-figma-btn">
+                    Convert
+                  </button>
+                  <button type="button" id="ls-figma-copy-btn">
+                    Copy
+                  </button>
+                  <button type="button" id="ls-figma-clear-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+              <div class="convert-box" id="ls-ps-box">
+                <h2>Photoshop VA → EM Letter Spacing</h2>
+                <h3>Photoshop / Illustrator Tracking (VA)</h3>
+                <div class="row">
+                  <input
+                    type="number"
+                    id="ls-ps-input"
+                    placeholder="VA (e.g. -25)"
+                  />
+                  <input
+                    type="text"
+                    id="ls-ps-output"
+                    placeholder="EM"
+                    readonly
+                  />
+                </div>
+                <div class="btn-box">
+                  <button id="ls-ps-btn">
+                    Convert
+                  </button>
+                  <button type="button" id="ls-ps-copy-btn">
+                    Copy
+                  </button>
+                  <button type="button" id="ls-ps-clear-btn">
+                    Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="tool-info-section">
+        <h2>Letter Spacing Conversion Guide: Match Your Design Exactly</h2>
+        <p>This <strong>letter spacing converter</strong> translates the tracking values used in Figma, Photoshop, and Illustrator into CSS <code>letter-spacing</code> values. Every design tool measures letter spacing differently, which makes handoff confusing — this tool resolves all of them into clean CSS in one step.</p>
+
+        <h3>1. Conversion formulas per design tool</h3>
+        <ul>
+          <li><strong>Photoshop/Illustrator (VA tracking)</strong>: VA value ÷ 1000 = em. Example: tracking -25 → <code>letter-spacing: -0.025em</code></li>
+          <li><strong>Figma (%)</strong>: % value ÷ 100 = em. Example: -2% → <code>letter-spacing: -0.02em</code></li>
+          <li><strong>Figma/Sketch (px)</strong>: px value ÷ font size (px) = em. Example: -0.5px on a 16px font → <code>letter-spacing: -0.031em</code></li>
+        </ul>
+
+        <h3>2. Why should letter-spacing be in em?</h3>
+        <p>Letter spacing looks natural when it stays proportional to the font size. Setting it in em preserves that ratio automatically, so the typographic density stays consistent even when font sizes change across responsive breakpoints. A fixed px value tends to look too tight on large headings and too loose on small captions.</p>
+
+        <h3>3. Practical letter spacing tips</h3>
+        <p>Many modern sans-serif fonts (such as Noto Sans or Pretendard) ship with fairly loose default spacing, so body text often reads better with a slightly negative value around <code>-0.02em to -0.05em</code>. Large display text usually needs even tighter spacing to look visually balanced. In contrast, all-caps labels and buttons are easier to read with wider spacing, typically <code>0.05em to 0.1em</code>.</p>
+      </section>
+
+      <section class="tool-info-section">
+        <h2>Frequently Asked Questions</h2>
+        <h3>Q. How do I convert Photoshop tracking (VA) to CSS?</h3>
+        <p>Divide the Photoshop or Illustrator tracking value by 1000 to get em. A tracking of -25 is letter-spacing: -0.025em.</p>
+        <h3>Q. How do I convert Figma letter spacing % to CSS?</h3>
+        <p>Divide the Figma percentage by 100 to get em. -2% is letter-spacing: -0.02em.</p>
+        <h3>Q. Should letter-spacing use px or em?</h3>
+        <p>Use em. The spacing ratio is preserved automatically whenever the font size changes.</p>
+        <h3>Q. What is a good default letter-spacing value for body text?</h3>
+        <p>For most sans-serif body text, a slightly negative value between -0.02em and -0.05em works well. Headings are often set tighter than body text.</p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/letter-spacing.js"></script>

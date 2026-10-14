@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import { GUIDES } from "../data/site";
+---
+
+<Base
+  lang="ko"
+  path="/guides.html"
+  title="CSS 단위·반응형 가이드 | PX to VW"
+  description="px, vw, rem, clamp() 등 CSS 단위와 반응형 웹 실무 가이드 모음. 시안 변환, 폰트 반응형, 접근성까지 정리했습니다."
+  alternate={{ ko: "/guides.html", en: "/en/guides.html" }}
+  active="guides"
+>
+  <div class="page-hero">
+    <h1>가이드</h1>
+    <p>시안을 반응형 CSS로 옮길 때 필요한 단위와 실무 팁을 정리했습니다.</p>
+  </div>
+  <div class="wrap">
+    <div class="link-grid">
+      {
+        GUIDES.ko.map((g) => (
+          <a class="link-card" href={g.href}>
+            <strong>{g.title}</strong>
+            <span>{g.desc}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import head from "../../legacy/en/aspect-ratio.head.html?raw";
+import body from "../../legacy/en/aspect-ratio.body.html?raw";
+---
+
+<Base lang="en" path="/en/aspect-ratio.html" rawHead={head} legacyCss active="aspect-ratio" alternate={{"ko":"/aspect-ratio.html","en":"/en/aspect-ratio.html"}} h1="Aspect Ratio Calculator" lead="Calculate sizes for 16:9, 4:3 and any CSS aspect-ratio.">
+  <Fragment set:html={body} />
+</Base>

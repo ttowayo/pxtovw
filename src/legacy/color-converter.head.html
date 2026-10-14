@@ -1,0 +1,138 @@
+<title>HEX ↔ RGB ↔ HSL 색상 변환기 | CSS 컬러 유틸리티</title>
+    <link rel="canonical" href="https://pxtovw.co.kr/color-converter.html" />
+    <meta name="title" content="색상 변환기 | HEX RGB HSL 상호 변환 도구" />
+    <meta
+      name="description"
+      content="디자이너와 개발자를 위한 색상 변환 도구입니다. HEX, RGB, HSL 코드를 입력하여 실시간으로 변환하고 CSS용 색상 코드를 간편하게 복사하세요."
+    />
+    <meta
+      name="keywords"
+      content="색상 변환기, HEX to RGB, RGB to HEX, HEX to HSL, HSL to HEX, 컬러 코드 변환, CSS 색상, 디자인 툴"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="색상 변환기 (HEX ↔ RGB ↔ HSL) | 컬러 유틸리티"
+    />
+    <meta
+      property="og:site_name"
+      content="PX-VW 변환기 - 반응형 웹 개발 도구"
+    />
+    <meta
+      property="og:description"
+      content="HEX, RGB, HSL 색상 코드를 자유롭게 변환하고 실시간으로 색상을 확인하세요."
+    />
+    <meta
+      property="og:url"
+      content="https://pxtovw.co.kr/color-converter.html"
+    />
+    <meta property="og:image" content="https://pxtovw.co.kr/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="색상 변환기 | HEX RGB HSL 변환 툴" />
+    <meta
+      name="twitter:description"
+      content="실시간 컬러 프리뷰와 함께 정확한 색상 코드를 생성하세요."
+    />
+    <meta name="twitter:image" content="https://pxtovw.co.kr/img/og.png" />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="PX TO VW" />
+    <style>
+      .color-preview-box {
+        width: 100%;
+        height: 150px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 900;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        font-size: 24px;
+        transition: background-color 0.2s;
+      }
+      .color-input-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+      }
+      .color-card {
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #eee;
+      }
+      .color-card h3 {
+        margin-top: 0;
+        font-size: 16px;
+        color: #2563eb;
+        margin-bottom: 15px;
+      }
+      .color-field {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .color-field input {
+        flex: 1;
+        padding: 10px;
+        border: 1.5px solid #ddd;
+        border-radius: 8px;
+        font-family: monospace;
+        font-size: 16px;
+      }
+      .color-field button {
+        padding: 10px 15px;
+        background: #f8f9fa;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .color-chip {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 3px solid #fff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .color-chip:hover {
+        transform: scale(1.2);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        z-index: 10;
+      }
+      .variant-item:hover div {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+      .variant-item div {
+        transition: all 0.2s;
+      }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "HEX ↔ RGB ↔ HSL 색상 변환기",
+        "url": "https://pxtovw.co.kr/color-converter.html",
+        "description": "디자이너와 개발자를 위한 색상 변환 도구입니다. HEX, RGB, HSL 코드를 입력하여 실시간으로 변환하고 CSS용 색상 코드를 간편하게 복사하세요.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://pxtovw.co.kr/" },
+          { "@type": "ListItem", "position": 2, "name": "HEX ↔ RGB ↔ HSL 색상 변환기", "item": "https://pxtovw.co.kr/color-converter.html" }
+        ]
+      }
+    </script>

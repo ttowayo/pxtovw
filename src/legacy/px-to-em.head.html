@@ -1,0 +1,100 @@
+<title>PX to EM 변환기 (픽셀 ↔ 엠) | 부모 폰트 기준 CSS 단위 계산기</title>
+    <link rel="canonical" href="https://pxtovw.co.kr/px-to-em.html" />
+    <link rel="alternate" hreflang="ko" href="https://pxtovw.co.kr/px-to-em.html" />
+    <link rel="alternate" hreflang="en" href="https://pxtovw.co.kr/en/px-to-em.html" />
+    <link rel="alternate" hreflang="x-default" href="https://pxtovw.co.kr/en/px-to-em.html" />
+    <meta name="title" content="PX to EM 변환기 | 부모 폰트 기준 계산기" />
+    <meta
+      name="description"
+      content="픽셀(px)을 EM 단위로, EM을 픽셀로 변환하는 무료 계산기입니다. 부모 요소의 폰트 크기를 기준으로 정확하게 변환하고, CSS 코드 전체를 한 번에 일괄 변환할 수 있습니다."
+    />
+    <meta
+      name="keywords"
+      content="px to em, em to px, em 계산기, px em 변환기, em 변환, CSS em, 부모 폰트 사이즈, CSS 단위 변환, 폰트 크기 변환, 웹 퍼블리셔 툴, 프론트엔드 도구"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="PX to EM 변환기 (픽셀 ↔ 엠) | CSS 단위 계산기"
+    />
+    <meta
+      property="og:site_name"
+      content="PX-VW 변환기 - 반응형 웹 개발 도구"
+    />
+    <meta
+      property="og:description"
+      content="부모 폰트 크기를 기준으로 픽셀(px)을 EM 단위로 정확하게 변환하세요. CSS 코드 일괄 변환도 지원합니다."
+    />
+    <meta property="og:url" content="https://pxtovw.co.kr/px-to-em.html" />
+    <meta property="og:image" content="https://pxtovw.co.kr/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PX to EM 변환기 | CSS 단위 계산기" />
+    <meta
+      name="twitter:description"
+      content="픽셀(px)을 엠(em) 단위로 쉽고 정확하게 변환해주는 CSS 필수 도구."
+    />
+    <meta name="twitter:image" content="https://pxtovw.co.kr/img/og.png" />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="PX TO VW" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "PX to EM 변환기",
+        "url": "https://pxtovw.co.kr/px-to-em.html",
+        "description": "부모 요소의 폰트 크기를 기준으로 픽셀(px)과 EM 단위를 양방향으로 변환하는 개발자용 계산기입니다.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://pxtovw.co.kr/" },
+          { "@type": "ListItem", "position": 2, "name": "PX to EM 변환기", "item": "https://pxtovw.co.kr/px-to-em.html" }
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "1em은 몇 px인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "1em은 현재 요소에 적용된 폰트 크기와 같습니다. 별도 설정이 없다면 브라우저 기본값인 16px이므로 1em = 16px입니다. 부모 요소의 폰트 크기가 20px이면 자식 요소의 1em은 20px이 됩니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "EM과 REM의 차이는 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "EM은 부모(정확히는 현재 요소)의 폰트 크기를 기준으로 하고, REM은 항상 html 루트 요소의 폰트 크기를 기준으로 합니다. EM은 중첩될수록 크기가 누적되어 계산이 복잡해질 수 있으므로, 전역적인 크기는 REM, 컴포넌트 내부의 상대적인 크기(패딩, 아이콘 등)는 EM을 쓰는 것이 일반적입니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "px를 em으로 변환하는 공식은 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "em 값 = 변환할 px 값 ÷ 부모 요소의 폰트 크기(px)입니다. 예를 들어 부모 폰트가 16px일 때 24px는 24 ÷ 16 = 1.5em이 됩니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "언제 EM 단위를 사용하는 것이 좋나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "버튼의 패딩, 아이콘 크기, letter-spacing처럼 글자 크기에 비례해서 함께 커지거나 작아져야 하는 속성에 EM이 적합합니다. 폰트 크기만 바꾸면 관련 요소들이 자동으로 비율을 유지하기 때문에 컴포넌트 단위 디자인에 유리합니다."
+            }
+          }
+        ]
+      }
+    </script>
