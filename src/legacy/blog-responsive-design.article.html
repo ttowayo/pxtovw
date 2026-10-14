@@ -1,376 +1,323 @@
-<p>현대 웹 디자인의 핵심은 반응형 웹 디자인입니다. 다양한 기기와 화면 크기에서 일관된 사용자 경험을 제공하는 것이 필수가 되었습니다. 이 글에서는 반응형 웹 디자인의 기초부터 실전 적용까지 단계별로 알아보겠습니다.</p>
-      
-      <h2>1. 반응형 웹 디자인이란?</h2>
-      
-      <p>반응형 웹 디자인(Responsive Web Design, RWD)은 하나의 웹사이트가 다양한 기기와 화면 크기에 자동으로 적응하여 최적의 사용자 경험을 제공하는 디자인 방법론입니다.</p>
-      
-      <h3>1.1 반응형 웹 디자인의 핵심 원칙</h3>
-      
+<p>반응형 웹 디자인은 2010년 Ethan Marcotte가 A List Apart에 발표한 글에서 유동 그리드, 유연한 이미지, 미디어 쿼리 세 가지 요소로 정의되었습니다. 이 글에서는 그 세 요소와 뷰포트 설정, 그리고 2026년 기준으로 주요 브라우저가 모두 지원하는 범위 문법 미디어 쿼리, 컨테이너 쿼리, <code>srcset</code>·<code>sizes</code>, <code>clamp()</code>까지 반응형 웹을 만드는 도구를 예제 코드와 함께 정리합니다. 작은 화면부터 스타일을 쌓아 가는 작성 순서와 모바일 UI 패턴은 <a href="/blog-mobile-first.html">모바일 퍼스트 CSS 실전 가이드</a>에서 따로 다룹니다.</p>
+
+      <h2>1. 반응형 웹의 세 요소</h2>
+
+      <p>반응형 웹 디자인(Responsive Web Design, RWD)은 하나의 HTML과 CSS가 화면 너비에 맞춰 배치를 바꾸는 방식입니다. Marcotte가 제시한 세 요소는 지금도 그대로 유효하며, 이후 등장한 CSS 기능은 대부분 이 세 요소를 더 쉽게 구현하는 도구입니다.</p>
+
       <ul>
-        <li><strong>유연한 그리드 시스템</strong>: 고정된 픽셀 대신 상대 단위 사용</li>
-        <li><strong>유연한 이미지</strong>: 화면 크기에 따라 자동 조정되는 이미지</li>
-        <li><strong>미디어 쿼리</strong>: 화면 크기에 따른 조건부 스타일 적용</li>
-        <li><strong>모바일 퍼스트</strong>: 모바일을 우선으로 한 디자인 접근법</li>
+        <li><strong>유동 그리드</strong>: 열 너비를 고정 px 대신 비율(%, <code>fr</code>)로 정해 화면 너비에 따라 늘고 줄게 합니다. 지금은 CSS Grid와 Flexbox가 이 역할을 합니다.</li>
+        <li><strong>유연한 이미지</strong>: 이미지가 부모보다 커지지 않게 하고, 화면 크기에 맞는 파일을 골라 받게 합니다(<code>srcset</code>, <code>sizes</code>, <code>&lt;picture&gt;</code>).</li>
+        <li><strong>미디어 쿼리</strong>: 화면 너비, 입력 방식, 사용자 설정 같은 조건에 따라 스타일을 바꿉니다.</li>
       </ul>
-      
-      <aside class="callout callout-tip"><p class="callout-title">반응형 vs 적응형</p><p><strong>반응형(Responsive)</strong>: 하나의 코드로 모든 기기에 대응<br>
-        <strong>적응형(Adaptive)</strong>: 기기별로 다른 코드를 제공</p></aside>
-      
-      <h2>2. 모바일 퍼스트 접근법</h2>
-      
-      <p>모바일 퍼스트는 모바일 기기를 우선적으로 고려하여 디자인하는 접근법입니다. 작은 화면부터 시작하여 점진적으로 큰 화면에 대응하는 방식입니다.</p>
-      
-      <h3>2.1 모바일 퍼스트의 장점</h3>
-      
-      <ul>
-        <li><strong>성능 최적화</strong>: 불필요한 리소스 제거로 빠른 로딩</li>
-        <li><strong>사용자 중심</strong>: 모바일 사용자 경험 우선 고려</li>
-        <li><strong>유지보수</strong>: 단순한 구조로 유지보수 용이</li>
-        <li><strong>SEO 최적화</strong>: 모바일 친화적 사이트로 검색 순위 향상</li>
-      </ul>
-      
-      <h3>2.2 모바일 퍼스트 CSS 작성법</h3>
-      
-      <pre class="code"><code>/* 모바일 스타일 (기본) */
-.container {
-  width: 100%;
-  padding: 1rem;
-  margin: 0 auto;
-}
 
-.card {
-  width: 100%;
-  margin-bottom: 1rem;
-  padding: 1rem;
-}
+      <p>여기에 컴포넌트가 놓인 영역의 너비에 반응하는 <strong>컨테이너 쿼리</strong>와, 미디어 쿼리 없이 글자 크기를 부드럽게 바꾸는 <strong>clamp()</strong>가 더해진 것이 2026년의 반응형 도구 상자입니다.</p>
 
-/* 태블릿 스타일 */
-@media (min-width: 768px) {
-  .container {
-    max-width: 750px;
-    padding: 2rem;
-  }
-  
-  .card {
-    width: calc(50% - 1rem);
-    float: left;
-    margin-right: 1rem;
-  }
-}
+      <aside class="callout callout-tip"><p class="callout-title">반응형 vs 적응형</p><p><strong>반응형(Responsive)</strong>: 하나의 코드가 화면 너비에 따라 연속적으로 배치를 바꿈<br>
+        <strong>적응형(Adaptive)</strong>: 몇 가지 고정 폭 레이아웃을 미리 만들어 두고, 화면(또는 기기)에 맞는 것을 골라 보여 줌</p></aside>
 
-/* 데스크탑 스타일 */
-@media (min-width: 1024px) {
-  .container {
-    max-width: 1200px;
-    padding: 3rem;
-  }
-  
-  .card {
-    width: calc(33.333% - 1rem);
-  }
-}</code></pre>
-      
-      <h2>3. 미디어 쿼리 완벽 가이드</h2>
-      
-      <p>미디어 쿼리는 특정 조건에서만 CSS를 적용할 수 있게 해주는 CSS 기능입니다.</p>
-      
-      <h3>3.1 기본 미디어 쿼리 문법</h3>
-      
+      <h2>2. 뷰포트 메타 태그</h2>
+
+      <p>모바일 브라우저는 뷰포트 메타 태그가 없으면 페이지를 약 980px 폭으로 그린 뒤 화면에 맞게 축소해 보여 줍니다. 이 상태에서는 360px 휴대폰에서도 화면 너비가 980px로 인식되어 미디어 쿼리가 의도대로 동작하지 않으므로, 모든 반응형 페이지의 <code>&lt;head&gt;</code>에 아래 한 줄이 먼저 있어야 합니다.</p>
+
+      <pre class="code"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></pre>
+
+      <aside class="callout callout-warning"><p class="callout-title">확대를 막는 설정은 넣지 마세요</p><p><code>user-scalable=no</code>나 <code>maximum-scale=1</code>을 추가하면 저시력 사용자가 손가락으로 화면을 확대할 수 없어 접근성 위반(WCAG 1.4.4 텍스트 크기 조정)이 됩니다. 입력창을 누를 때 화면이 확대되는 문제는 입력창 글자 크기를 16px 이상으로 두는 방법으로 해결하세요. 아이폰 하단 홈 표시줄 영역까지 화면을 쓰는 <code>viewport-fit=cover</code> 설정은 <a href="/blog-mobile-first.html">모바일 퍼스트 가이드</a>의 하단 탭 바 절에서 다룹니다.</p></aside>
+
+      <h2>3. 미디어 쿼리 문법</h2>
+
+      <p>미디어 쿼리는 조건이 맞을 때만 안쪽 CSS를 적용합니다. 미디어 쿼리는 선택자의 명시도를 높이지 않으므로, 같은 명시도라면 나중에 작성한 규칙이 이깁니다.</p>
+
+      <h3>3.1 기본 형태</h3>
+
+      <p>미디어 타입과 조건을 <code>and</code>로 잇는 형태이며, 미디어 타입은 생략하면 <code>all</code>로 처리됩니다. 아래 예시는 화면 너비가 768px 이상일 때만 글자를 키웁니다.</p>
+
       <pre class="code"><code>@media [미디어 타입] and (조건) {
   /* CSS 규칙 */
 }
 
-/* 예시 */
-@media screen and (max-width: 768px) {
+/* 예시: 768px 이상에서만 적용 */
+@media (width &gt;= 768px) {
   .element {
-    font-size: 14px;
+    font-size: 1.125rem;
   }
 }</code></pre>
-      
-      <h3>3.2 주요 미디어 타입</h3>
-      
-      <ul>
-        <li><strong>all</strong>: 모든 미디어 타입 (기본값)</li>
-        <li><strong>screen</strong>: 컴퓨터, 태블릿, 스마트폰 화면</li>
-        <li><strong>print</strong>: 인쇄 시</li>
-        <li><strong>speech</strong>: 스크린 리더</li>
-      </ul>
-      
-      <h3>3.3 주요 미디어 특성</h3>
-      
-      <pre class="code"><code>/* 화면 너비 */
-@media (max-width: 768px) { }    /* 768px 이하 */
-@media (min-width: 768px) { }    /* 768px 이상 */
-@media (width: 768px) { }        /* 정확히 768px */
 
-/* 화면 높이 */
-@media (max-height: 600px) { }   /* 600px 이하 */
-@media (min-height: 600px) { }   /* 600px 이상 */
+      <h3>3.2 미디어 타입</h3>
+
+      <ul>
+        <li><strong>all</strong>: 모든 장치(생략 시 기본값)</li>
+        <li><strong>screen</strong>: 컴퓨터, 태블릿, 스마트폰 화면</li>
+        <li><strong>print</strong>: 인쇄와 인쇄 미리보기</li>
+        <li><strong>speech</strong>: 명세에는 있지만 주요 브라우저·스크린 리더가 지원하지 않습니다. 스크린 리더는 screen 스타일을 그대로 읽으므로 실무에서는 all, screen, print만 쓰면 충분합니다.</li>
+      </ul>
+
+      <h3>3.3 범위 문법</h3>
+
+      <p>예전 방식인 <code>max-width: 768px</code>와 <code>min-width: 768px</code>는 둘 다 768px을 포함해 정확히 768px에서 두 규칙이 겹칩니다. 이를 피하려고 767px을 쓰면 확대 배율이나 고배율 화면에서 767.5px 같은 소수점 너비가 어느 쪽에도 속하지 않는 틈이 생깁니다. 비교 연산자를 쓰는 범위 문법은 경계를 정확히 표현하며, 2023년부터 주요 브라우저가 모두 지원합니다.</p>
+
+      <pre class="code"><code>/* 예전 방식: 768px에서 두 규칙이 겹침 */
+@media (max-width: 768px) { }
+@media (min-width: 768px) { }
+
+/* 범위 문법: 경계가 명확함 */
+@media (width &lt; 768px) { }            /* 768px 미만 */
+@media (width &gt;= 768px) { }           /* 768px 이상 */
+@media (768px &lt;= width &lt; 1024px) { }  /* 768px 이상 1024px 미만 */
+@media (height &lt; 600px) { }           /* 높이가 낮은 화면(가로 모드 휴대폰 등) */</code></pre>
+
+      <h3>3.4 입력 방식: hover와 pointer</h3>
+
+      <p>화면 너비만으로는 마우스를 쓰는지 손가락을 쓰는지 알 수 없습니다. 넓은 태블릿도 터치 기기이고, 터치 기기에서 <code>:hover</code> 스타일은 한 번 누른 뒤 그대로 남는 경우가 많습니다. <code>hover</code>와 <code>pointer</code> 특성으로 입력 방식에 맞춰 스타일을 나눌 수 있습니다.</p>
+
+      <pre class="code"><code>/* 마우스처럼 정밀한 포인터가 있고 hover가 가능한 환경에서만 */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    background: #1565c0;
+  }
+}
+
+/* 손가락처럼 부정확한 포인터: 터치 영역을 넓힘 */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+  }
+}</code></pre>
+
+      <h3>3.5 사용자 설정과 화면 특성</h3>
+
+      <p>운영체제에서 사용자가 고른 설정에도 반응할 수 있습니다. 특히 <code>prefers-reduced-motion</code>은 움직임에 어지러움을 느끼는 사용자를 위해 애니메이션을 줄이는 데 쓰므로, 화면 전환 효과가 있는 사이트라면 꼭 넣는 것이 좋습니다.</p>
+
+      <pre class="code"><code>/* 다크 모드 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --text: #e8e8e8;
+  }
+}
+
+/* 움직임 줄이기 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 /* 화면 방향 */
-@media (orientation: portrait) { }   /* 세로 모드 */
-@media (orientation: landscape) { }  /* 가로 모드 */
+@media (orientation: landscape) { }
 
-/* 해상도 */
-@media (min-resolution: 2dppx) { }   /* 고해상도 디스플레이 */
+/* 고해상도 디스플레이 */
+@media (resolution &gt;= 2dppx) { }</code></pre>
 
-/* 사용자 선호도 */
-@media (prefers-color-scheme: dark) { }    /* 다크 모드 */
-@media (prefers-reduced-motion: reduce) { } /* 모션 감소 */</code></pre>
-      
-      <h3>3.4 일반적인 브레이크포인트</h3>
-      
-      <pre class="code"><code>/* 모바일 */
-@media (max-width: 767px) { }
+      <h2>4. 브레이크포인트 정하기</h2>
 
-/* 태블릿 */
-@media (min-width: 768px) and (max-width: 1023px) { }
+      <p>브레이크포인트는 특정 기기 목록이 아니라 콘텐츠가 어색해지는 지점을 기준으로 정합니다. 브라우저 창을 천천히 넓히면서 한 줄 글자 수가 너무 길어지거나 카드 사이 여백이 지나치게 커지는 너비를 찾고, 그 근처를 브레이크포인트로 삼으면 됩니다. 출발점이 필요하다면 아래처럼 미디어 쿼리 없는 기본 스타일을 가장 좁은 화면용으로 두고 너비가 넓어질 때만 규칙을 더하는 구성이 관리하기 쉽습니다.</p>
 
-/* 데스크탑 */
-@media (min-width: 1024px) { }
+      <pre class="code"><code>/* 기본: 가장 좁은 화면 (미디어 쿼리 없음) */
+.page { padding: 1rem; }
 
-/* 큰 데스크탑 */
-@media (min-width: 1440px) { }</code></pre>
-      
-      <aside class="callout callout-warning"><p class="callout-title">브레이크포인트 선택 주의사항</p><p>고정된 브레이크포인트보다는 콘텐츠가 자연스럽게 깨지는 지점을 기준으로 브레이크포인트를 설정하는 것이 좋습니다. 디자인에 따라 브레이크포인트가 달라질 수 있습니다.</p></aside>
-      
-      <h2>4. 유연한 그리드 시스템</h2>
-      
-      <h3>4.1 Flexbox를 활용한 반응형 레이아웃</h3>
-      
-      <pre class="code"><code>.flex-container {
+@media (width &gt;= 768px)  { /* 태블릿 이상 */ }
+@media (width &gt;= 1024px) { /* 데스크톱 이상 */ }
+@media (width &gt;= 1440px) { /* 큰 데스크톱 */ }</code></pre>
+
+      <p>미디어 쿼리의 <code>em</code>은 사용자의 브라우저 기본 글꼴 크기를 기준으로 계산되므로, <code>(width &gt;= 48em)</code>처럼 쓰면 사용자가 기본 글꼴을 키웠을 때 레이아웃도 한 단계 좁은 화면용으로 바뀝니다. 기본 설정(16px)에서 48em은 768px과 같습니다. 이렇게 작은 화면부터 쌓아 가는 작성 순서와 이유는 <a href="/blog-mobile-first.html">모바일 퍼스트 CSS 실전 가이드</a>에서 자세히 설명합니다.</p>
+
+      <h2>5. 미디어 쿼리 없는 레이아웃</h2>
+
+      <p>카드 목록처럼 "공간이 되면 여러 개, 아니면 하나씩" 배치하는 레이아웃은 미디어 쿼리 없이도 만들 수 있습니다. 브레이크포인트를 일일이 정하지 않아도 되고, 사이드바 안처럼 좁은 영역에 넣어도 알아서 맞춰집니다.</p>
+
+      <h3>5.1 Grid의 auto-fit과 minmax()</h3>
+
+      <p>각 칸이 최소 300px을 확보할 수 있는 만큼 열을 만들고 남는 공간은 고르게 나눕니다. <code>min(300px, 100%)</code>로 감싸야 컨테이너가 300px보다 좁을 때(320px 화면에 좌우 여백 1rem이면 288px) 가로 스크롤이 생기지 않습니다.</p>
+
+      <pre class="code"><code>.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 1rem;
+}</code></pre>
+
+      <h3>5.2 Flexbox의 flex-basis</h3>
+
+      <p>Flexbox에서는 <code>flex-basis</code>가 같은 역할을 합니다. 두 개가 나란히 들어갈 공간(300px × 2 + 간격 16px = 약 616px)이 없으면 자동으로 한 줄에 하나씩 배치되므로 미디어 쿼리가 필요 없습니다. 동작은 <a href="/flexbox-visualizer.html">Flex 레이아웃 시각화 도구</a>에서 직접 확인해 보세요.</p>
+
+      <pre class="code"><code>.flex-list {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
 }
 
 .flex-item {
-  flex: 1 1 300px;  /* 기본 300px, 늘어나고 줄어들 수 있음 */
-  min-width: 0;     /* 오버플로우 방지 */
-}
-
-/* 모바일에서는 한 줄에 하나씩 */
-@media (max-width: 767px) {
-  .flex-item {
-    flex: 1 1 100%;
-  }
+  flex: 1 1 300px;  /* 기본 300px, 공간에 따라 늘고 줄어듦 */
+  min-width: 0;     /* 긴 단어·코드가 항목을 밀어내지 않게 */
 }</code></pre>
-      
-      <h3>4.2 CSS Grid를 활용한 반응형 레이아웃</h3>
-      
-      <pre class="code"><code>.grid-container {
+
+      <h3>5.3 열 수를 직접 정할 때</h3>
+
+      <p>디자인 시안에서 "태블릿 2열, 데스크톱 3열"처럼 열 수가 정해져 있다면 미디어 쿼리로 명시합니다. 기본값은 1열이므로 넓은 화면용 규칙만 추가하면 됩니다. 칸 구성은 <a href="/grid-generator.html">Grid 레이아웃 생성기</a>로 미리 확인할 수 있습니다.</p>
+
+      <pre class="code"><code>.card-grid-fixed {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1rem;
 }
 
-/* 또는 명시적 그리드 */
-.grid-container {
+@media (width &gt;= 768px) {
+  .card-grid-fixed { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (width &gt;= 1024px) {
+  .card-grid-fixed { grid-template-columns: repeat(3, 1fr); }
+}</code></pre>
+
+      <h2>6. 컨테이너 쿼리</h2>
+
+      <p>미디어 쿼리는 화면 전체 너비를 기준으로 합니다. 그래서 같은 카드를 넓은 본문과 좁은 사이드바에 함께 쓰면, 화면은 넓은데 카드가 놓인 칸은 좁은 경우를 처리할 수 없습니다. 컨테이너 쿼리는 부모 요소의 너비를 기준으로 스타일을 바꾸며, 2023년부터 주요 브라우저가 모두 지원합니다.</p>
+
+      <p>아래 예시에서 <code>.card-list</code>를 컨테이너로 지정하면, 그 안의 <code>.card</code>는 목록 영역이 480px 이상일 때만 이미지와 글을 가로로 배치합니다. 컨테이너로 지정한 요소는 자기 자신이 아니라 자식 요소만 컨테이너 쿼리로 바꿀 수 있습니다.</p>
+
+      <pre class="code"><code>.card-list {
+  container-type: inline-size;
+}
+
+.card {
   display: grid;
-  grid-template-columns: 1fr;  /* 모바일: 1열 */
+  gap: 0.75rem;
 }
 
-@media (min-width: 768px) {
-  .grid-container {
-    grid-template-columns: repeat(2, 1fr);  /* 태블릿: 2열 */
-  }
-}
-
-@media (min-width: 1024px) {
-  .grid-container {
-    grid-template-columns: repeat(3, 1fr);  /* 데스크탑: 3열 */
+@container (width &gt;= 480px) {
+  .card {
+    grid-template-columns: 160px 1fr;
+    align-items: start;
   }
 }</code></pre>
-      
-      <h2>5. 반응형 이미지와 미디어</h2>
-      
-      <h3>5.1 반응형 이미지</h3>
-      
-      <pre class="code"><code>/* 기본 반응형 이미지 */
-.responsive-img {
+
+      <aside class="callout callout-tip"><p class="callout-title">미디어 쿼리와 컨테이너 쿼리 나눠 쓰기</p><p>페이지 전체 뼈대(헤더, 사이드바 유무, 본문 열 수)는 미디어 쿼리로, 여러 곳에 재사용되는 컴포넌트(카드, 상품 목록, 위젯) 내부 배치는 컨테이너 쿼리로 처리하면 각 컴포넌트가 어디에 놓이든 알맞게 표시됩니다.</p></aside>
+
+      <h2>7. 반응형 이미지</h2>
+
+      <h3>7.1 기본 CSS와 크기 속성</h3>
+
+      <p>이미지가 부모 너비를 넘지 않도록 하는 기본 규칙입니다. HTML의 <code>&lt;img&gt;</code>에 원본 비율을 알려 주는 <code>width</code>·<code>height</code> 속성을 함께 적으면, 브라우저가 이미지를 받기 전에 자리를 확보해 로딩 중 레이아웃이 밀리는 현상(CLS)을 막을 수 있습니다.</p>
+
+      <pre class="code"><code>img {
   max-width: 100%;
   height: auto;
-}
+}</code></pre>
 
-/* 배경 이미지 */
-.bg-image {
-  background-image: url('small.jpg');
+      <h3>7.2 srcset과 sizes</h3>
+
+      <p>같은 이미지를 크기만 달리해 보낼 때는 <code>srcset</code>에 파일별 실제 너비(<code>w</code>)를, <code>sizes</code>에 화면 너비별로 이미지가 차지할 폭을 적습니다. 브라우저는 이 정보와 기기의 화소 밀도를 함께 계산해 가장 알맞은 파일 하나만 내려받습니다. 아래 <code>sizes</code>는 5.3의 3열/2열/1열 그리드에 맞춘 값이며, HTML 속성 안에서는 호환성이 가장 넓은 <code>min-width</code> 표기를 썼습니다.</p>
+
+      <pre class="code"><code>&lt;img
+  src="photo-800.jpg"
+  srcset="photo-480.jpg 480w, photo-800.jpg 800w, photo-1200.jpg 1200w, photo-1600.jpg 1600w"
+  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+  width="1600" height="900"
+  alt="노을 지는 한강 다리 풍경"
+  loading="lazy" decoding="async"&gt;</code></pre>
+
+      <h3>7.3 picture 요소</h3>
+
+      <p><code>&lt;picture&gt;</code>는 화면에 따라 구도 자체가 다른 이미지(아트 디렉션)를 보여 주거나, AVIF처럼 새 포맷을 지원하는 브라우저에만 다른 파일을 줄 때 씁니다. 크기만 다른 같은 이미지라면 7.2의 <code>srcset</code>이 더 알맞습니다. <code>alt</code>에는 "반응형 이미지" 같은 설명 대신 이미지의 실제 내용을 적습니다.</p>
+
+      <pre class="code"><code>&lt;picture&gt;
+  &lt;source media="(min-width: 768px)" srcset="hero-wide.avif" type="image/avif"&gt;
+  &lt;source media="(min-width: 768px)" srcset="hero-wide.jpg"&gt;
+  &lt;source srcset="hero-square.avif" type="image/avif"&gt;
+  &lt;img src="hero-square.jpg" width="800" height="800" alt="카페 창가에 놓인 라테와 노트북"&gt;
+&lt;/picture&gt;</code></pre>
+
+      <h3>7.4 배경 이미지</h3>
+
+      <p>장식용 배경 이미지는 CSS에서 미디어 쿼리로 바꿉니다. 일치하는 규칙의 이미지만 내려받으므로, 기본값에 가장 작은 파일을 두고 넓은 화면에서 큰 파일로 바꾸는 순서가 데이터 낭비가 적습니다. 내용을 전달하는 이미지라면 배경 대신 <code>&lt;img&gt;</code>와 <code>alt</code>를 쓰세요.</p>
+
+      <pre class="code"><code>.banner {
+  background-image: url("banner-small.jpg");
   background-size: cover;
   background-position: center;
 }
 
-@media (min-width: 768px) {
-  .bg-image {
-    background-image: url('medium.jpg');
-  }
+@media (width &gt;= 768px) {
+  .banner { background-image: url("banner-medium.jpg"); }
 }
 
-@media (min-width: 1024px) {
-  .bg-image {
-    background-image: url('large.jpg');
-  }
+@media (width &gt;= 1024px) {
+  .banner { background-image: url("banner-large.jpg"); }
 }</code></pre>
-      
-      <h3>5.2 picture 요소 활용</h3>
-      
-      <pre class="code"><code>&lt;picture&gt;
-  &lt;source media="(min-width: 1024px)" srcset="large.jpg"&gt;
-  &lt;source media="(min-width: 768px)" srcset="medium.jpg"&gt;
-  &lt;img src="small.jpg" alt="반응형 이미지"&gt;
-&lt;/picture&gt;</code></pre>
-      
-      <h2>6. 반응형 타이포그래피</h2>
-      
-      <h3>6.1 유연한 폰트 크기</h3>
-      
-      <pre class="code"><code>/* 기본 폰트 크기 */
-html {
-  font-size: 16px;
-}
 
-/* 반응형 폰트 크기 */
-.responsive-text {
-  font-size: clamp(1rem, 2.5vw, 2rem);
-}
+      <h2>8. 유동 타이포그래피</h2>
 
-/* 또는 미디어 쿼리 활용 */
-.responsive-text {
-  font-size: 1rem;  /* 모바일 */
-}
+      <h3>8.1 clamp()로 글자 크기 정하기</h3>
 
-@media (min-width: 768px) {
-  .responsive-text {
-    font-size: 1.125rem;  /* 태블릿 */
-  }
-}
+      <p><code>clamp(최솟값, 선호값, 최댓값)</code>은 화면 너비에 따라 글자 크기를 부드럽게 바꾸면서 최솟값과 최댓값을 넘지 않게 합니다. 선호값에 <code>rem</code>을 함께 넣어야 브라우저 확대나 글꼴 크기 설정을 바꿨을 때 글자도 커집니다. <code>vw</code>만 쓰면 확대해도 크기가 그대로입니다. 아래 값은 360px 화면에서 최솟값, 1440px 화면에서 최댓값이 되도록 계산했습니다.</p>
 
-@media (min-width: 1024px) {
-  .responsive-text {
-    font-size: 1.25rem;  /* 데스크탑 */
-  }
+      <pre class="code"><code>/* html { font-size: 16px; }처럼 루트를 px로 고정하지 마세요.
+   사용자의 브라우저 글꼴 크기 설정을 덮어씁니다. */
+
+h1 { font-size: clamp(1.5rem, 1.167rem + 1.481vw, 2.5rem); }   /* 24px@360 → 40px@1440 */
+h2 { font-size: clamp(1.25rem, 1.083rem + 0.741vw, 1.75rem); } /* 20px@360 → 28px@1440 */
+p  { font-size: clamp(1rem, 0.917rem + 0.37vw, 1.25rem); }     /* 16px@360 → 20px@1440 */</code></pre>
+
+      <p>최소·최대 화면 너비와 글자 크기만 넣으면 <a href="/clamp-generator.html">clamp() 생성기</a>가 이 계산을 대신해 주고, px와 rem 환산은 <a href="/px-to-rem.html">PX↔REM 변환기</a>로 확인할 수 있습니다. vw만으로 글자 크기를 정했을 때의 접근성 문제는 <a href="/blog-vw-accessibility.html">VW 단위와 웹 접근성</a>에서 자세히 다룹니다.</p>
+
+      <h3>8.2 줄 길이와 행간</h3>
+
+      <p>넓은 화면에서 본문이 화면 끝까지 늘어나면 줄을 바꿀 때 다음 줄 시작을 찾기 어려워집니다. 본문 영역에 최대 너비를 두고, 행간은 단위 없는 숫자로 지정해 글자 크기가 바뀌어도 비율이 유지되게 합니다. 한글 본문의 행간과 자간은 <a href="/line-height.html">행간 변환기</a>와 <a href="/letter-spacing.html">자간 변환기</a>로 시안 값을 옮길 수 있습니다.</p>
+
+      <pre class="code"><code>.content {
+  max-inline-size: 40em;  /* 한 줄이 지나치게 길어지지 않게 */
+  margin-inline: auto;
+  padding-inline: 1rem;
+  line-height: 1.7;       /* 단위 없이: 글자 크기에 비례 */
 }</code></pre>
-      
-      <h3>6.2 줄 간격과 여백 조정</h3>
-      
-      <pre class="code"><code>.text-content {
-  line-height: 1.6;
-  margin-bottom: 1rem;
-}
 
-@media (min-width: 768px) {
-  .text-content {
-    line-height: 1.7;
-    margin-bottom: 1.5rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .text-content {
-    line-height: 1.8;
-    margin-bottom: 2rem;
-  }
-}</code></pre>
-      
-      <h2>7. 반응형 네비게이션</h2>
-      
-      <h3>7.1 햄버거 메뉴</h3>
-      
-      <pre class="code"><code>/* 모바일 메뉴 */
-.mobile-menu {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.9);
-}
-
-.mobile-menu.active {
-  display: block;
-}
-
-/* 데스크탑 메뉴 */
-.desktop-menu {
-  display: flex;
-  list-style: none;
-  gap: 2rem;
-}
-
-@media (max-width: 767px) {
-  .desktop-menu {
-    display: none;
-  }
-  
-  .hamburger {
-    display: block;
-  }
-}
-
-@media (min-width: 768px) {
-  .mobile-menu {
-    display: none;
-  }
-  
-  .hamburger {
-    display: none;
-  }
-}</code></pre>
-      
-      <h2>8. 성능 최적화</h2>
-      
-      <h3>8.1 CSS 최적화</h3>
-      
-      <ul>
-        <li><strong>불필요한 미디어 쿼리 제거</strong>: 사용하지 않는 스타일 정리</li>
-        <li><strong>CSS 압축</strong>: 프로덕션에서 CSS 압축 적용</li>
-        <li><strong>Critical CSS</strong>: 첫 화면 렌더링에 필요한 CSS 우선 로드</li>
-        <li><strong>CSS 분할</strong>: 기기별 CSS 파일 분할</li>
-      </ul>
-      
-      <h3>8.2 이미지 최적화</h3>
-      
-      <ul>
-        <li><strong>WebP 포맷 사용</strong>: 더 작은 파일 크기</li>
-        <li><strong>적절한 이미지 크기</strong>: 사용할 크기에 맞는 이미지 제공</li>
-        <li><strong>지연 로딩</strong>: 화면에 보이는 이미지만 로드</li>
-        <li><strong>CDN 활용</strong>: 빠른 이미지 전송</li>
-      </ul>
-      
       <h2>9. 테스트 방법</h2>
-      
-      <h3>9.1 개발자 도구 활용</h3>
-      
+
+      <h3>9.1 개발자 도구</h3>
+
       <ul>
-        <li><strong>Chrome DevTools</strong>: 다양한 기기 시뮬레이션</li>
-        <li><strong>Firefox Responsive Design Mode</strong>: 반응형 디자인 테스트</li>
-        <li><strong>Safari Web Inspector</strong>: iOS 기기 시뮬레이션</li>
+        <li><strong>Chrome DevTools 기기 모드</strong>: 화면 너비를 바꿔 보고, 자주 쓰는 너비(360, 390, 412px 등)를 사용자 기기로 등록해 둡니다.</li>
+        <li><strong>Firefox 반응형 디자인 모드</strong>: 너비 조절과 함께 터치 이벤트 시뮬레이션을 지원합니다.</li>
+        <li><strong>Safari 반응형 디자인 모드 · Web Inspector</strong>: macOS Safari의 개발자용 메뉴에서 화면 크기를 바꿔 보고, USB로 연결한 실제 iPhone을 Web Inspector로 원격 디버깅합니다(Xcode Simulator도 가능).</li>
+        <li><strong>실제 기기</strong>: 주소창이 접히고 펼쳐지는 동작, 가로·세로 전환, 터치 정확도는 실제 기기에서만 확인할 수 있습니다.</li>
       </ul>
-      
-      <h3>9.2 실제 기기 테스트</h3>
-      
-      <ul>
-        <li><strong>다양한 기기</strong>: 실제 모바일, 태블릿, 데스크탑에서 테스트</li>
-        <li><strong>다양한 브라우저</strong>: Chrome, Safari, Firefox, Edge 등</li>
-        <li><strong>다양한 화면 크기</strong>: 세로/가로 모드 모두 테스트</li>
-      </ul>
-      
+
+      <h3>9.2 확대·글꼴 크기 테스트</h3>
+
+      <p>반응형 레이아웃은 화면 너비뿐 아니라 사용자가 글자를 키운 상태에서도 깨지지 않아야 합니다. 아래 두 가지를 확인하세요.</p>
+
+      <ol>
+        <li><strong>브라우저 확대 200%</strong>(Ctrl 또는 Cmd + <code>+</code>): 글자가 실제로 두 배 가까이 커지는지, 가로 스크롤 없이 한 열로 다시 배치되는지 확인합니다.</li>
+        <li><strong>브라우저 기본 글꼴 크기 '매우 크게'</strong>(Chrome 설정 › 모양 › 글꼴 크기): rem으로 지정한 글자가 커지는지, 버튼 안 글자가 잘리지 않는지 확인합니다.</li>
+      </ol>
+
+      <p>아래처럼 vw만 쓴 제목은 두 테스트에서 모두 크기가 변하지 않습니다. 데스크톱에서 200%로 확대하면 CSS 기준 화면 너비가 절반이 되어 <code>5vw</code> 값도 절반이 되고, 확대 배율 2배와 상쇄되어 화면에 보이는 크기가 그대로이기 때문입니다. rem을 섞은 clamp()는 rem 부분만큼 함께 커집니다.</p>
+
+      <pre class="code"><code>/* 확대·글꼴 설정에 반응하지 않음 */
+.title-bad  { font-size: 5vw; }
+
+/* rem 부분이 확대·글꼴 설정을 따라감 (24px@360 → 40px@1440) */
+.title-good { font-size: clamp(1.5rem, 1.167rem + 1.481vw, 2.5rem); }</code></pre>
+
+      <p>vw를 쓰지 않는 편이 나은 경우는 <a href="/blog-when-not-to-use-vw.html">VW를 쓰면 안 되는 6가지 경우</a>에 정리되어 있습니다.</p>
+
+      <h2>10. PX-VW 변환기 활용</h2>
+
+      <p>단위 선택은 "이 값이 화면 너비에 비례해야 하는가"를 먼저 정하는 일입니다. 글자 크기와 컴포넌트 안쪽 여백은 rem, 화면 너비에 맞춰 늘어나야 하는 레이아웃 값은 vw, 그 사이를 부드럽게 잇는 값은 clamp()로 처리합니다. vw 값은 <a href="/">PX↔VW 변환기</a>에서 시안의 기준 너비를 넣고 px 값을 입력하면 바로 계산됩니다.</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">1440px 시안을 받았다면</p><p>디자인 시안이 1440px 기준이라면 변환기의 기준 너비를 1440으로 두고, 데스크톱 구간(<code>@media (width &gt;= 1024px)</code>)의 레이아웃 값에만 vw를 적용하세요. 1440px 기준 vw를 모바일까지 그대로 쓰면 16px 글자(1.111vw)가 360px 화면에서 4px로 줄어듭니다. 모바일 구간은 360px 기준으로 따로 변환하고(<a href="/px-to-vw/360.html">360px 기준 변환표</a>), 글자 크기는 <a href="/clamp-generator.html">clamp() 생성기</a>로 최솟값을 보장하세요. 자세한 과정은 <a href="/blog-1440px-conversion.html">1440px 시안 변환 실무 가이드</a>를 참고하세요.</p></aside>
+
+      <h2>11. 정리</h2>
+
       <aside class="callout callout-success"><p class="callout-title">반응형 웹 디자인 체크리스트</p><ul>
-          <li>모바일 퍼스트 접근법 적용</li>
-          <li>유연한 그리드 시스템 사용</li>
-          <li>반응형 이미지 구현</li>
-          <li>적절한 브레이크포인트 설정</li>
-          <li>터치 친화적 인터페이스</li>
-          <li>성능 최적화 적용</li>
-          <li>다양한 기기에서 테스트 완료</li>
+          <li>뷰포트 메타 태그 <code>width=device-width, initial-scale=1</code> (확대 차단 없음)</li>
+          <li>범위 문법 미디어 쿼리로 경계가 겹치지 않게 작성</li>
+          <li>터치 환경은 <code>hover</code>·<code>pointer</code>로 구분</li>
+          <li>콘텐츠가 어색해지는 지점에서 브레이크포인트 설정</li>
+          <li>반복 카드 목록은 auto-fit·flex-basis로 미디어 쿼리 없이 배치</li>
+          <li>재사용 컴포넌트는 컨테이너 쿼리로 처리</li>
+          <li>이미지는 <code>srcset</code>·<code>sizes</code>와 <code>width</code>·<code>height</code> 지정</li>
+          <li>글자 크기는 rem을 포함한 clamp()로 지정</li>
+          <li>확대 200%와 큰 글꼴 설정에서 레이아웃 확인</li>
         </ul></aside>
-      
-      <h2>10. PX-VW 변환기와 반응형 디자인</h2>
-      
-      <p>반응형 웹 디자인에서 가장 중요한 것은 고정된 픽셀 값을 상대 단위로 변환하는 것입니다. <a href="/">PX-VW 변환기</a>를 활용하면 복잡한 계산 없이도 정확한 변환을 할 수 있습니다.</p>
-      
-      <aside class="callout callout-tip"><p class="callout-title">실전 활용 팁</p><p>디자인 시안이 1440px 기준이라면, PX-VW 변환기에서 1440px 브레이크포인트를 선택하여 모든 px 값을 vw로 변환하세요. 이를 통해 완벽한 반응형 레이아웃을 구축할 수 있습니다.</p></aside>
-      
-      <h2>11. 결론</h2>
-      
-      <p>반응형 웹 디자인은 현대 웹 개발의 필수 요소입니다. 모바일 퍼스트 접근법, 유연한 그리드 시스템, 적절한 미디어 쿼리를 활용하여 모든 기기에서 최적의 사용자 경험을 제공하는 웹사이트를 구축할 수 있습니다. PX-VW 변환기를 활용하면 더욱 효율적으로 반응형 웹사이트를 개발할 수 있습니다.</p>
+
+      <p>반응형 웹은 유동 그리드, 유연한 이미지, 미디어 쿼리라는 세 요소 위에 컨테이너 쿼리와 clamp() 같은 도구를 더해 만듭니다. 이 도구들을 어떤 순서로 써서 실제 모바일 화면을 만드는지는 <a href="/blog-mobile-first.html">모바일 퍼스트 CSS 실전 가이드</a>에서 이어서 확인하세요.</p>

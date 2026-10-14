@@ -1,24 +1,72 @@
 <p>When you build responsive designs, the statement "elements should grow as the screen grows" is true. But "they should grow and shrink without limit" is not. That gap is exactly where the fundamental difference between vw and <code>clamp()</code> lives.</p>
 
-      <h2>1. vw: A World of Pure Proportion</h2>
-      <p>The vw unit maps 1:1 to the viewport width. Set <code>font-size: 5vw</code> and your text renders at 100px on a 2000px screen — and at just 10px on a 200px screen.</p>
+      <h2>1. vw: Directly Proportional to the Screen</h2>
+      <p>The vw unit is directly proportional to the viewport width (1vw = 1% of it). Set <code>font-size: 5vw</code> and your text renders at 100px on a 2000px screen — and at 18px on a 360px phone.</p>
 
-      <aside class="callout callout-warning"><p class="callout-title">The Limits of Using vw Alone</p><p>On mobile, text shrinks until it's unreadable; on desktop, it balloons until it's overwhelming. The only way to rein it in is to pile on media query after media query.</p></aside>
+      <aside class="callout callout-warning"><p class="callout-title">The Limits of Using vw Alone</p><p>With no bounds, text gets too small on narrow screens and too large on wide ones. A 3vw body text is 10.8px on a 360px phone, and a 5vw heading is 96px on a 1920px monitor. It also ignores browser zoom and the user's font-size setting. Reining it in with media queries means setting a separate value for every breakpoint.</p></aside>
 
       <h2>2. clamp(): Freedom, With Boundaries</h2>
-      <p>Modern CSS's <code>clamp()</code> function takes three arguments: a <strong>minimum, a preferred value, and a maximum</strong>.</p>
+      <p>The <code>clamp()</code> function takes three arguments: a <strong>minimum, a preferred value, and a maximum</strong>. The browser computes the preferred value, then uses the minimum if it falls below it, or the maximum if it goes above it.</p>
 
-      <pre class="code"><code>/* Syntax: clamp(MIN, VAL, MAX) */
+      <pre class="code"><code>/* Syntax: clamp(MIN, PREFERRED, MAX) */
 h1 { font-size: clamp(18px, 5vw, 32px); }</code></pre>
 
       <p>The code above behaves like this:</p>
       <ul>
         <li>No matter how narrow the screen gets, the font never drops below <strong>18px</strong>.</li>
         <li>No matter how wide the screen gets, the font never grows beyond <strong>32px</strong>.</li>
-        <li>In between, it scales fluidly at <strong>5vw</strong>.</li>
+        <li>In between (360–640px), it scales fluidly at <strong>5%</strong> of the screen width.</li>
       </ul>
+      <p>It's a good example for learning the syntax, but it only actually scales between 360px and 640px, so it's already stuck at the maximum from tablets up. It also uses only px and vw, so it ignores the user's font-size setting. In production, you calculate the preferred value for the screen range you want and mix in rem.</p>
 
-      <h2>3. Key Differences at a Glance</h2>
+      <h2>3. Calculating the Preferred Value</h2>
+      <p>To get size a at screen width A and size b at screen width B, build the preferred value as "intercept (rem) + slope (vw)":</p>
+      <pre class="code"><code>slope     = (b - a) / (B - A)
+intercept = a - slope * A
+preferred = intercept (px / 16 = rem) + slope * 100 (vw)
+
+/* Example: 18px at 360px → 32px at 1280px */
+slope     = (32 - 18) / (1280 - 360) = 0.015217 → 1.5217vw
+intercept = 18 - 0.015217 * 360 = 12.52px → 0.7826rem
+
+h1 { font-size: clamp(1.125rem, 0.7826rem + 1.5217vw, 2rem); }</code></pre>
+      <p>This gives 18px at 360px, about 24.2px at 768px, and 32px from 1280px up. You don't have to do the math by hand: enter the min/max viewport and sizes in our <a href="/en/clamp-generator.html">Clamp Generator</a> to get a clamp() value in rem or px (rem recommended), and drag the slider to preview the real size at each screen width. It can also build a whole type scale for headings and body text at once.</p>
+
+      <h2>4. Why You Should Mix in rem</h2>
+      <p>Using <code>clamp()</code> doesn't make text accessible by itself. Here's how three approaches compare in a 500px-wide browser window (size as shown on screen):</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Declaration</th>
+            <th>Default</th>
+            <th>200% zoom</th>
+            <th>Font setting 32px</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>5vw</code></td>
+            <td>25px</td>
+            <td>25px (1×)</td>
+            <td>25px (1×)</td>
+          </tr>
+          <tr>
+            <td><code>clamp(18px, 5vw, 32px)</code></td>
+            <td>25px</td>
+            <td>36px (1.44×)</td>
+            <td>25px (1×)</td>
+          </tr>
+          <tr>
+            <td><code>clamp(1.125rem, 0.7826rem + 1.5217vw, 2rem)</code></td>
+            <td>~20.1px</td>
+            <td>36px (~1.79×)</td>
+            <td>36px (~1.79×)</td>
+          </tr>
+        </tbody>
+      </table></div>
+      <p>Zooming the browser to 200% halves the window's CSS width (to 250px), which halves every vw value. So vw-only text doesn't grow at all when zoomed, and a px-based clamp responds partly to zoom but ignores the font-size setting. With rem for the min and max and rem mixed into the preferred value, text grows in both cases — which is what WCAG 1.4.4 (Resize Text, 200%) is about.</p>
+
+      <h2>5. Key Differences at a Glance</h2>
       <div class="table-scroll"><table>
         <thead>
           <tr>
@@ -39,22 +87,34 @@ h1 { font-size: clamp(18px, 5vw, 32px); }</code></pre>
             <td>Low (one function handles it)</td>
           </tr>
           <tr>
-            <td>Code readability</td>
+            <td>Code complexity</td>
             <td>Simple</td>
             <td>Slightly more complex, but explicit</td>
           </tr>
           <tr>
-            <td>Legibility / accessibility</td>
-            <td>Fragile</td>
-            <td>Excellent</td>
+            <td>Text legibility / accessibility</td>
+            <td>Fragile (ignores zoom and font-size settings)</td>
+            <td>Strong when min/max use rem and the preferred value mixes rem + vw</td>
+          </tr>
+          <tr>
+            <td>Browser support</td>
+            <td>All browsers</td>
+            <td>All major browsers since 2020</td>
           </tr>
         </tbody>
       </table></div>
 
-      <h2>4. What Do Developers Actually Use in Production?</h2>
-      <p>In real-world projects today, <code>clamp()</code> is by far the preferred way to implement <strong>fluid typography</strong>. And with our <a href="clamp-generator.html">Clamp Generator</a>, you can get the optimal values without doing any of the math yourself.</p>
+      <h2>6. min(), max(), and cqi Units</h2>
+      <p>If you only need an upper or a lower bound, <code>min()</code> or <code>max()</code> is enough. For example, <code>width: min(90vw, 1200px)</code> means "90% of the screen, but no more than 1200px."</p>
+      <p>To size things relative to a parent element instead of the screen, use the container query unit <code>cqi</code> (1cqi = 1% of the container's width). It has been supported in all major browsers since 2023 and is handy for components like cards whose width depends on where they're placed.</p>
+      <pre class="code"><code>/* 16px at a 200px-wide card → 24px at 600px and up */
+.card { container-type: inline-size; }
+.card h3 { font-size: clamp(1rem, 0.75rem + 2cqi, 1.5rem); }</code></pre>
 
-      <aside class="callout callout-tip"><p class="callout-title">Pro Tip</p><p>Use <strong>vw</strong> for simple background layouts and decorative elements, and use <strong>clamp()</strong> for fonts and key content boxes where text legibility matters.</p></aside>
+      <h2>7. What Do Developers Use in Production?</h2>
+      <p>In real-world projects today, <code>clamp()</code> is the most common way to implement <strong>fluid typography</strong> — text that scales smoothly with the screen width. The usual approach is to pick a screen range, calculate rem-based preferred values, and manage heading and body sizes as CSS variables.</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">Pro Tip</p><p>Plain <strong>vw</strong> is fine for simple background layouts and decorative elements; use rem-based <strong>clamp()</strong> for font sizes and key content areas. For cases where vw is the wrong choice, see <a href="/en/blog-when-not-to-use-vw.html">When NOT to Use vw Units</a>, and for a refresher on vw, vh, svh, and dvh, see <a href="/en/blog-viewport-units.html">our viewport units guide</a>.</p></aside>
 
       <h2>Conclusion</h2>
-      <p>Think of vw as the engine and clamp() as the limiter that keeps that engine's speed in check. Only when you combine the two appropriately do you get truly responsive web design.</p>
+      <p>Think of vw as the engine and <code>clamp()</code> as the limiter that keeps that engine's speed in check. Calculate the preferred value for the screen range you want and mix in rem, and you get font sizes that respond to both screen size and user settings. To convert design px values, use the <a href="/en/">PX to VW converter</a> or the <a href="/en/px-to-rem.html">PX to REM converter</a>.</p>

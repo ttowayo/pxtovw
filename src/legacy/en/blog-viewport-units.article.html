@@ -1,201 +1,239 @@
-<p>Viewport units are CSS units that scale in proportion to the size of the screen, which makes them a cornerstone of responsive web design. In this article we'll go beyond the basics and look at advanced techniques and real-world examples for building truly fluid, responsive layouts with viewport units.</p>
+<p>Viewport units are CSS units whose values are proportional to the size of the browser window (the viewport). This guide covers how vw, vh, vmin and vmax are calculated, the formula for turning design px into vw, the svh, dvh and lvh units that fix the mobile 100vh problem, why 100vw causes horizontal scrolling on desktop, container query units, and how viewport units behave when users zoom.</p>
 
-      <h2>1. The Viewport Unit Family</h2>
+      <h2>1. Viewport Unit Basics</h2>
 
-      <h3>1.1 The Core Viewport Units</h3>
+      <h3>1.1 The Four Core Units</h3>
 
       <ul>
         <li><strong>vw (viewport width)</strong>: 1% of the viewport's width</li>
         <li><strong>vh (viewport height)</strong>: 1% of the viewport's height</li>
-        <li><strong>vmin (viewport minimum)</strong>: 1% of the smaller of vw and vh</li>
-        <li><strong>vmax (viewport maximum)</strong>: 1% of the larger of vw and vh</li>
+        <li><strong>vmin</strong>: 1% of the viewport's smaller dimension (= the smaller of 1vw and 1vh)</li>
+        <li><strong>vmax</strong>: 1% of the viewport's larger dimension (= the larger of 1vw and 1vh)</li>
       </ul>
 
       <pre class="code"><code>/* Basic viewport unit examples */
 .viewport-example {
   width: 50vw;        /* 50% of the viewport width */
   height: 30vh;       /* 30% of the viewport height */
-  font-size: 2vmin;   /* 2% of the smaller of vw and vh */
-  margin: 1vmax;      /* 1% of the larger of vw and vh */
+  margin: 1vmax;      /* 1% of the larger dimension */
+  border-radius: 2vmin; /* 2% of the smaller dimension */
 }</code></pre>
 
-      <h3>1.2 How Viewport Units Compute in Practice</h3>
+      <h3>1.2 How the Values Compute</h3>
 
       <pre class="code"><code>/* Screen size: 1920x1080 */
 .example-1920x1080 {
   width: 50vw;        /* 960px (1920 × 0.5) */
   height: 30vh;       /* 324px (1080 × 0.3) */
-  font-size: 2vmin;   /* 21.6px (1080 × 0.02) - vh is smaller */
-  margin: 1vmax;      /* 19.2px (1920 × 0.01) - vw is larger */
+  font-size: 2vmin;   /* 21.6px (1080 × 0.02) - height is smaller */
+  margin: 1vmax;      /* 19.2px (1920 × 0.01) - width is larger */
 }
 
-/* Screen size: 375x667 (iPhone) */
+/* Screen size: 375x667 (iPhone SE 2nd/3rd gen screen; the actual browser viewport is shorter) */
 .example-375x667 {
   width: 50vw;        /* 187.5px (375 × 0.5) */
   height: 30vh;       /* 200.1px (667 × 0.3) */
-  font-size: 2vmin;   /* 7.5px (375 × 0.02) - vw is smaller */
-  margin: 1vmax;      /* 6.67px (667 × 0.01) - vh is larger */
+  font-size: 2vmin;   /* 7.5px (375 × 0.02) - width is smaller */
+  margin: 1vmax;      /* 6.67px (667 × 0.01) - height is larger */
 }</code></pre>
 
-      <h2>2. Getting More Out of vw (Viewport Width)</h2>
+      <aside class="callout callout-warning"><p class="callout-title">Why vmin Alone Is Wrong for Font Sizes</p><p>The same <code>font-size: 2vmin</code> is 21.6px at 1920x1080 but only 7.5px at 375x667, which is unreadable as body text. Never use a viewport unit on its own for font sizes; use a <code>clamp()</code> with a rem term as shown in section 2.2.</p></aside>
 
-      <h3>2.1 Responsive Containers</h3>
+      <h3>1.3 Converting Design px to vw</h3>
 
-      <pre class="code"><code>/* Fully responsive container */
-.responsive-container {
-  width: 90vw;                    /* 90% of the viewport width */
-  max-width: 1200px;              /* cap the maximum width */
-  margin: 0 auto;
-  padding: 2vw;                   /* responsive padding */
+      <p>Convert px values from a design mockup to vw with this formula:</p>
+
+      <pre class="code"><code>vw = px ÷ design width × 100
+px = vw × screen width ÷ 100</code></pre>
+
+      <ul>
+        <li>24px on a 375px mockup → 24 ÷ 375 × 100 = <strong>6.4vw</strong></li>
+        <li>16px on a 360px mockup → 16 ÷ 360 × 100 ≈ <strong>4.4444vw</strong></li>
+        <li>40px on a 1920px mockup → 40 ÷ 1920 × 100 ≈ <strong>2.0833vw</strong></li>
+      </ul>
+
+      <p>On a 430px screen, that 6.4vw becomes 6.4 × 430 ÷ 100 = 27.52px, keeping the same proportion as the mockup. Common design widths are 360, 375 and 390px for mobile, 768 and 1024px for tablet, and 1440 and 1920px for desktop. Instead of calculating each value by hand, enter your design width into the <a href="/en/">PX to VW Converter</a>.</p>
+
+      <h2>2. vw and clamp() in Practice</h2>
+
+      <h3>2.1 Responsive Containers and Grids</h3>
+
+      <pre class="code"><code>/* 90% of the screen, capped at 1200px */
+.container {
+  width: min(90%, 1200px);
+  margin-inline: auto;
 }
 
-/* Flexible grid system */
+/* A grid that never overflows on narrow screens */
 .flexible-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2vw;                       /* responsive gap */
-  padding: 3vw;                   /* responsive padding */
-}
-
-/* Responsive card */
-.responsive-card {
-  width: 100%;
-  padding: 4vw;                   /* responsive padding */
-  border-radius: 1vw;             /* responsive rounded corners */
-  box-shadow: 0 0.5vw 1vw rgba(0, 0, 0, 0.1);
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem); /* 16px → 24px */
 }</code></pre>
+
+      <p>The container uses <code>min(90%, 1200px)</code> instead of <code>width: 90vw</code> because of the scrollbar problem explained in section 3. In the grid, <code>min(300px, 100%)</code> stops columns from overflowing their parent on screens narrower than 300px.</p>
 
       <h3>2.2 Fluid Typography</h3>
 
-      <pre class="code"><code>/* Basic fluid font size */
-.responsive-text {
-  font-size: clamp(1rem, 2.5vw, 2rem);
+      <p>Every value below reaches its minimum at a 360px screen width and its maximum at 1280px. The preferred value includes a rem term so that browser zoom and the user's font-size setting still apply (see section 8).</p>
+
+      <pre class="code"><code>/* Body: 16px → 18px */
+.text-body {
+  font-size: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  line-height: 1.6;
 }
 
-/* Fluid font for headings */
-.responsive-heading {
-  font-size: clamp(1.5rem, 4vw, 3rem);
-  line-height: 1.2;
-}
-
-/* Fluid font for subheadings */
-.responsive-subheading {
-  font-size: clamp(1.125rem, 3vw, 1.5rem);
+/* Subheading: 18px → 24px */
+.text-subheading {
+  font-size: clamp(1.125rem, 0.9783rem + 0.6522vw, 1.5rem);
   line-height: 1.3;
 }
 
-/* Fluid font for body copy */
-.responsive-body {
-  font-size: clamp(0.875rem, 2vw, 1rem);
-  line-height: 1.6;
+/* Heading: 24px → 48px */
+.text-heading {
+  font-size: clamp(1.5rem, 0.913rem + 2.6087vw, 3rem);
+  line-height: 1.2;
 }</code></pre>
 
-      <aside class="callout callout-tip"><p class="callout-title">Put clamp() to Work</p><p>The clamp(minimum, preferred, maximum) function prevents viewport units from producing extreme sizes. By defining a minimum and a maximum, your values only fluctuate within a sensible range.</p></aside>
+      <p>Here is how the heading values are derived: slope = (48 − 24) ÷ (1280 − 360) ≈ 0.026087, so the vw coefficient is 2.6087vw, and the intercept is 24 − 0.026087 × 360 ≈ 14.6087px = 0.913rem. At 360px that gives 14.6087 + 9.3913 = 24px; at 1280px, 14.6087 + 33.3913 = 48px.</p>
 
-      <h2>3. Getting More Out of vh (Viewport Height)</h2>
+      <aside class="callout callout-tip"><p class="callout-title">Generate clamp() Values Instead of Calculating Them</p><p>If working out the preferred value of <code>clamp(minimum, preferred, maximum)</code> by hand is tedious, enter your minimum and maximum font sizes and screen widths into the <a href="/en/clamp-generator.html">clamp() generator</a>. It outputs a preferred value that mixes a rem term with a vw term.</p></aside>
 
-      <h3>3.1 Full-Screen Layouts</h3>
+      <h3>2.3 A Sizing Scale with Custom Properties</h3>
 
-      <pre class="code"><code>/* Full-screen section */
+      <pre class="code"><code>:root {
+  /* Spacing (360px → 1280px) */
+  --space-sm: clamp(0.5rem, 0.4022rem + 0.4348vw, 0.75rem); /* 8px → 12px */
+  --space-md: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);    /* 16px → 24px */
+  --space-lg: clamp(1.5rem, 0.913rem + 2.6087vw, 3rem);     /* 24px → 48px */
+
+  /* Font sizes */
+  --font-body: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  --font-heading: clamp(1.5rem, 0.913rem + 2.6087vw, 3rem);
+}
+
+.section {
+  padding-block: var(--space-lg);
+  font-size: var(--font-body);
+}
+
+.section h2 {
+  margin-bottom: var(--space-md);
+  font-size: var(--font-heading);
+}</code></pre>
+
+      <h2>3. 100vw and the Scrollbar</h2>
+
+      <p>100vw includes the width of the vertical scrollbar. That's harmless where scrollbars overlay the content, as on macOS and mobile, but on desktops where the scrollbar takes up space, such as Windows, the element overflows by the scrollbar width (roughly 15–17px) and a horizontal scrollbar appears. For example, in a 1920px window with a 17px scrollbar, the content area is 1903px wide while a 100vw element is 1920px.</p>
+
+      <pre class="code"><code>/* Problem: horizontal scrolling on Windows desktops */
 .fullscreen-section {
   width: 100vw;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
 }
 
-/* Hero section */
-.hero-section {
-  width: 100vw;
-  height: 100vh;
-  position: relative;
-  overflow: hidden;
+/* Fix 1: leave block elements at their default width, or use 100% */
+.fullscreen-section {
+  width: 100%;
 }
 
-.hero-content {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  color: white;
-}
-
-/* Sticky footer */
-.sticky-footer {
+/* Fix 2: size fixed elements with left/right */
+.fixed-bar {
   position: fixed;
-  bottom: 0;
   left: 0;
-  width: 100vw;
-  height: 10vh;
-  background: #333;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  right: 0;
+  bottom: 0;
 }</code></pre>
 
-      <h3>3.2 Fixing the Mobile Address Bar Problem</h3>
+      <aside class="callout callout-warning"><p class="callout-title">100vw Plus Padding Overflows Even More</p><p>With <code>width: 100vw; padding: 0 4vw;</code> and the default box-sizing (content-box), the total width becomes 108vw. For full-width elements, use <code>width: 100%</code> together with <code>box-sizing: border-box</code>.</p></aside>
 
-      <aside class="callout callout-warning"><p class="callout-title">The Mobile vh Problem</p><p>On mobile browsers, the vh value changes as the address bar appears and disappears, which can break your layout. Let's look at the ways to fix this.</p></aside>
+      <p>Setting <code>html { scrollbar-gutter: stable; }</code> always reserves space for the scrollbar, so the layout doesn't shift sideways between pages that scroll and pages that don't. The latest spec is moving toward subtracting the scrollbar width from vw when the gutter is reserved like this, but browsers are adopting it at different times, so using 100% is still safer than relying on 100vw.</p>
 
-      <pre class="code"><code>/* Fix using a CSS custom property */
-:root {
-  --vh: 1vh;
+      <h2>4. The Mobile 100vh Problem: svh, lvh, dvh</h2>
+
+      <h3>4.1 Why 100vh Gets Cut Off</h3>
+
+      <p>On current mobile browsers, vh is fixed to the height of the viewport with the address bar <strong>collapsed</strong> (the large viewport). The vh value does not change when the address bar moves. So when the page first loads with the address bar visible, the bottom of a 100vh element is pushed off screen. For example, on a device whose visible area is 660px with the address bar shown and 740px with it collapsed, 100vh is 740px, so the bottom 80px is hidden. This is the classic reason a button at the bottom of the first screen can't be seen.</p>
+
+      <h3>4.2 svh vs lvh vs dvh</h3>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Unit</th>
+            <th>Based on</th>
+            <th>When the address bar moves</th>
+            <th>Best for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>vh</td>
+            <td>Large viewport (equals lvh on mobile)</td>
+            <td>Fixed</td>
+            <td>Desktop-only layouts</td>
+          </tr>
+          <tr>
+            <td>svh</td>
+            <td>Address bar expanded (smallest screen)</td>
+            <td>Fixed</td>
+            <td>Hero and first-screen sections</td>
+          </tr>
+          <tr>
+            <td>lvh</td>
+            <td>Address bar collapsed (largest screen)</td>
+            <td>Fixed</td>
+            <td>Background images, decorative elements</td>
+          </tr>
+          <tr>
+            <td>dvh</td>
+            <td>Currently visible area</td>
+            <td>Updates live</td>
+            <td>Modals, app shells and other UI that must fit exactly</td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <p>Width and vmin/vmax have the same variants (<code>svw</code>, <code>lvw</code>, <code>dvw</code>, <code>svmin</code>, <code>dvmax</code>, and so on). There are also <code>vi</code> and <code>vb</code>, which follow the writing direction: in horizontal writing, vi equals vw and vb equals vh. On desktop browsers, where the address bar never collapses, vh, svh, lvh and dvh all have the same value.</p>
+
+      <h3>4.3 Code for Each Case</h3>
+
+      <pre class="code"><code>/* First screen (hero): never cut off, even with the address bar visible */
+.hero {
+  min-height: 100vh;  /* for old browsers that don't know svh */
+  min-height: 100svh;
 }
 
-/* Compute the real viewport height with JavaScript */
-function setVH() {
-  const vh = window.innerHeight * 0.01;
-  document.documentElement.style.setProperty('--vh', `${vh}px`);
+/* Full-screen UI that must fit the visible area exactly (modals, app shells) */
+.app-shell {
+  height: 100dvh;
 }
 
-setVH();
-window.addEventListener('resize', setVH);
-
-/* Use it in your CSS */
-.mobile-friendly-height {
-  height: calc(var(--vh, 1vh) * 100);
-}
-
-/* Or fix it with CSS alone */
-.mobile-height-fix {
-  height: 100vh;
-  height: 100dvh; /* dynamic viewport height */
+/* Backgrounds that shouldn't resize when the address bar moves */
+.hero-background {
+  height: 100lvh;
 }</code></pre>
 
-      <p>Modern browsers also ship two siblings of dvh: <strong>svh</strong> (small viewport height, measured with the browser UI expanded) and <strong>lvh</strong> (large viewport height, measured with it collapsed). In short: svh is the guaranteed-visible minimum, lvh is the maximum, and dvh tracks the current value in real time as the address bar shows or hides — which is why 100dvh is usually the right replacement for 100vh on mobile.</p>
+      <p>Use <code>min-height</code> rather than <code>height</code> for sections, so they grow with longer content instead of clipping it. Because dvh changes every time the address bar collapses or expands, it forces re-layout and can push the content below it around, so svh is the more stable default for ordinary sections. The old workaround of computing a <code>--vh</code> variable in JavaScript is no longer needed.</p>
 
-      <h2>4. Getting More Out of vmin and vmax</h2>
+      <h3>4.4 The On-Screen Keyboard and interactive-widget</h3>
 
-      <h3>4.1 Working with vmin</h3>
+      <p>By default, iOS Safari and Android Chrome (108 and later) don't shrink the layout viewport when the on-screen keyboard opens, so vh and dvh keep their values. If you want a dvh-based layout to shrink along with the keyboard, add <code>interactive-widget=resizes-content</code> to the viewport meta tag.</p>
 
-      <p>Because vmin is based on the smaller of vw and vh, it keeps elements at a consistent size regardless of screen orientation.</p>
+      <pre class="code"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"&gt;</code></pre>
 
-      <pre class="code"><code>/* Square element */
+      <p>This option is supported in Chromium-based browsers but not in iOS Safari (as of October 2026). Always test UI that must sit directly above the keyboard, such as a chat input, on real devices.</p>
+
+      <h2>5. Working with vmin and vmax</h2>
+
+      <h3>5.1 vmin: Sizes Independent of Orientation</h3>
+
+      <p>vmin is based on the smaller of the width and height, so its value stays the same when the device rotates. On a 375x667 screen, 50vmin is 187.5px in both portrait and landscape (667x375). That makes it a good fit for square elements that must always fit on screen.</p>
+
+      <pre class="code"><code>/* A square that always fits on screen */
 .square-element {
-  width: 50vmin;
+  width: 50vmin;      /* 375x667: 187.5px / 1920x1080: 540px */
   height: 50vmin;
-  background: #2196f3;
   border-radius: 2vmin;
-}
-
-/* Responsive icon */
-.responsive-icon {
-  width: 8vmin;
-  height: 8vmin;
-  font-size: 4vmin;
-}
-
-/* Responsive button */
-.responsive-button {
-  padding: 2vmin 4vmin;
-  font-size: 3vmin;
-  border-radius: 1vmin;
-  min-width: 20vmin;
-  min-height: 8vmin;
 }
 
 /* Responsive avatar */
@@ -206,194 +244,121 @@ window.addEventListener('resize', setVH);
   border: 0.5vmin solid #fff;
 }</code></pre>
 
-      <h3>4.2 Working with vmax</h3>
+      <h3>5.2 vmax: Elements That Cover the Screen</h3>
 
-      <p>Because vmax is based on the larger of vw and vh, elements can grow bigger as the screen gets bigger.</p>
+      <p>vmax is based on the larger of the width and height. A screen's diagonal is never more than √2 (about 1.414) times its longer side, so a 150vmax circle centered on screen covers the whole screen in any orientation. That's why it's common in circular reveal transitions.</p>
 
-      <pre class="code"><code>/* Larger elements on larger screens */
-.large-screen-element {
-  width: 30vmax;
-  height: 30vmax;
-  background: #ff9800;
-  border-radius: 3vmax;
+      <pre class="code"><code>/* A circle that covers the whole screen in any orientation */
+.reveal-circle {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.6s ease;
 }
 
-/* Responsive background image */
-.responsive-bg {
-  background-size: 100vmax auto;
-  background-position: center;
-  background-repeat: no-repeat;
+.reveal-circle.is-open {
+  transform: translate(-50%, -50%) scale(1);
 }
 
-/* Responsive logo */
+/* A logo that grows on larger screens, up to a cap */
 .responsive-logo {
-  width: 25vmax;
+  width: min(25vmax, 300px); /* 375x667: 166.75px / 1920x1080: 300px */
   height: auto;
-  max-width: 300px;
 }</code></pre>
 
-      <h2>5. Advanced Techniques</h2>
+      <h2>6. Layout Examples</h2>
 
-      <h3>5.1 Combining Viewport Units</h3>
+      <h3>6.1 A Full-Height Layout with Margins</h3>
 
-      <pre class="code"><code>/* Mixing viewport units with other units */
-.complex-layout {
-  width: calc(100vw - 4rem);
-  height: calc(100vh - 2rem);
-  margin: 1rem;
-  padding: 2vw;
-}
+      <pre class="code"><code>.complex-layout {
+  box-sizing: border-box;
+  margin: 1rem;                        /* no width needed: block elements fill the space */
+  min-height: calc(100svh - 2rem);     /* top + bottom margin, 1rem × 2 */
+  padding: clamp(1rem, 0.6087rem + 1.7391vw, 2rem); /* 16px → 32px */
+}</code></pre>
 
-/* Responsive grid */
+      <p>Writing <code>width: calc(100vw - 2rem)</code> invites both the scrollbar problem and padding miscalculations. A block element with only a margin fills the remaining width automatically.</p>
+
+      <h3>6.2 Grid and Flexbox</h3>
+
+      <pre class="code"><code>/* A grid whose column count changes with screen size */
 .responsive-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20vw, 1fr));
-  gap: 2vw;
-  padding: 3vw;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);
 }
 
-/* Responsive flexbox */
+/* Three-column flexbox */
 .responsive-flex {
+  --gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);
   display: flex;
   flex-wrap: wrap;
-  gap: 2vw;
-  padding: 2vw;
+  gap: var(--gap);
 }
 
-.responsive-flex > * {
-  flex: 1 1 calc(33.333% - 2vw);
-  min-width: 250px;
+.responsive-flex &gt; * {
+  flex: 1 1 calc((100% - 2 * var(--gap)) / 3);
+  min-width: min(250px, 100%);
 }</code></pre>
 
-      <h3>5.2 CSS Custom Properties and Viewport Units</h3>
+      <aside class="callout callout-warning"><p class="callout-title">Don't Use vw for the minmax() Minimum</p><p>With <code>minmax(20vw, 1fr)</code>, both the minimum column width and the container width scale with the screen, so the column count barely changes as the screen grows (4 columns at both 375px and 1920px). On mobile, each column shrinks to around 80px. Set the minimum in px or rem so auto-fit works as intended.</p></aside>
 
-      <pre class="code"><code>/* Manage viewport units through CSS custom properties */
-:root {
-  --spacing-xs: 1vw;
-  --spacing-sm: 2vw;
-  --spacing-md: 3vw;
-  --spacing-lg: 4vw;
-  --spacing-xl: 5vw;
+      <h3>6.3 Sticky Footer</h3>
 
-  --font-size-xs: 2vmin;
-  --font-size-sm: 3vmin;
-  --font-size-md: 4vmin;
-  --font-size-lg: 5vmin;
-  --font-size-xl: 6vmin;
+      <p>A sticky footer stays at the bottom of the screen even when the page content is short. Unlike a footer pinned with <code>position: fixed</code>, it never covers the content.</p>
 
-  --border-radius: 1vmin;
-  --shadow: 0 1vmin 2vmin rgba(0, 0, 0, 0.1);
-}
-
-/* Use the variables */
-.consistent-spacing {
-  padding: var(--spacing-md);
-  margin: var(--spacing-sm);
-  border-radius: var(--border-radius);
-  box-shadow: var(--shadow);
-  font-size: var(--font-size-md);
+      <pre class="code"><code>body {
+  min-height: 100svh;
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto; /* header, main, footer */
 }</code></pre>
 
-      <h2>6. Real-World Examples</h2>
+      <h3>6.4 Navigation Bar</h3>
 
-      <h3>6.1 A Responsive Card Component</h3>
-
-      <pre class="code"><code>/* Responsive card */
-.responsive-card {
-  width: 100%;
-  max-width: 400px;
-  padding: 4vw;
-  border-radius: 2vmin;
-  box-shadow: 0 2vmin 4vmin rgba(0, 0, 0, 0.1);
-  background: white;
-  transition: transform 0.3s ease;
-}
-
-.responsive-card:hover {
-  transform: translateY(-1vmin);
-}
-
-.card-title {
-  font-size: clamp(1.25rem, 4vmin, 1.5rem);
-  margin-bottom: 2vmin;
-  color: #333;
-}
-
-.card-content {
-  font-size: clamp(0.875rem, 3vmin, 1rem);
-  line-height: 1.6;
-  color: #666;
-  margin-bottom: 3vmin;
-}
-
-.card-button {
-  padding: 2vmin 4vmin;
-  font-size: clamp(0.875rem, 3vmin, 1rem);
-  border: none;
-  border-radius: 1vmin;
-  background: #2196f3;
-  color: white;
-  cursor: pointer;
-  transition: background 0.3s;
-}
-
-.card-button:hover {
-  background: #1976d2;
-}</code></pre>
-
-      <h3>6.2 A Responsive Navigation Bar</h3>
-
-      <pre class="code"><code>/* Responsive navigation */
-.responsive-nav {
-  width: 100vw;
-  height: 10vh;
-  background: #333;
+      <pre class="code"><code>.site-nav {
+  position: sticky;   /* unlike fixed, doesn't cover the content */
+  top: 0;
+  z-index: 1000;
+  box-sizing: border-box;
+  min-height: 56px;   /* a fixed value instead of vh */
+  padding: 0.75rem clamp(1rem, 0.6087rem + 1.7391vw, 2rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4vw;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1000;
+  background: #333;
 }
 
 .nav-logo {
-  font-size: clamp(1.25rem, 4vmin, 1.5rem);
-  color: white;
+  font-size: clamp(1.25rem, 1.1522rem + 0.4348vw, 1.5rem); /* 20px → 24px */
   font-weight: bold;
+  color: white;
 }
 
 .nav-menu {
   display: flex;
-  gap: 4vw;
+  gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
-.nav-item {
-  font-size: clamp(0.875rem, 3vmin, 1rem);
-}
-
 .nav-link {
+  font-size: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
   color: white;
   text-decoration: none;
-  padding: 1vmin 2vmin;
-  border-radius: 1vmin;
-  transition: background 0.3s;
 }
 
-.nav-link:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* Mobile menu */
 .mobile-menu-toggle {
   display: none;
-  font-size: 4vmin;
+  font-size: 1.5rem;
   color: white;
   background: none;
   border: none;
-  cursor: pointer;
 }
 
 @media (max-width: 768px) {
@@ -406,95 +371,133 @@ window.addEventListener('resize', setVH);
   }
 }</code></pre>
 
-      <h2>7. Performance Optimization</h2>
+      <p>A navigation bar set to <code>height: 10vh</code> is 39px on a phone in landscape (390px tall) and 144px on a 1440px-tall monitor, which looks wrong on both. Values that shouldn't depend on screen size, like bar heights, belong in px or rem.</p>
 
-      <h3>7.1 Using Viewport Units Efficiently</h3>
+      <h2>7. Container Query Units (cqi)</h2>
+
+      <p>Components like cards that appear in several places, such as a sidebar and the main column, are better sized to their <strong>parent</strong> than to the screen. Give the parent <code>container-type: inline-size</code> and its children can use <code>cqi</code> (1% of the container's inline size, i.e. its width in horizontal writing). Container query units have been supported in all major browsers since early 2023.</p>
+
+      <pre class="code"><code>.card-list {
+  container-type: inline-size;
+}
+
+.card {
+  box-sizing: border-box;
+  max-width: 400px;
+  padding: clamp(1rem, 0.5rem + 4cqi, 2rem);          /* container 200px → 16px, 600px → 32px */
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.card-title {
+  font-size: clamp(1.125rem, 0.875rem + 2.5cqi, 1.5rem); /* container 160px → 18px, 400px → 24px */
+  margin-bottom: 0.5em;
+}
+
+.card-content {
+  font-size: clamp(0.875rem, 0.8125rem + 1cqi, 1rem);    /* container 100px → 14px, 300px → 16px */
+  line-height: 1.6;
+}</code></pre>
+
+      <p>Put the same card in a 300px sidebar and its title is 14 + 7.5 = 21.5px; put it in an 800px main column and it hits the 24px maximum. vw, which only knows the screen width, can't express that difference. If there is no eligible container, cqi falls back to the small viewport, like svw.</p>
+
+      <h2>8. Zoom and Accessibility</h2>
+
+      <p>When a desktop user zooms the browser (Ctrl/Cmd +), each CSS px gets larger and the viewport width measured in CSS px shrinks. As a result, text sized with vw alone stays almost the same size on screen when zoomed.</p>
 
       <ul>
-        <li><strong>Don't overuse them</strong>: applying viewport units to every element can hurt rendering performance</li>
-        <li><strong>Set sensible bounds</strong>: use clamp() to define minimum and maximum values and avoid extreme sizes</li>
-        <li><strong>Lean on CSS custom properties</strong>: manage frequently used values as variables</li>
-        <li><strong>Mind browser compatibility</strong>: provide fallback values for older browsers</li>
+        <li><code>clamp(1rem, 2.5vw, 2rem)</code>: 32px in a 1280px window. At 200% zoom the viewport becomes 640px, so 2.5vw = 16px, shown at 2×, which is 32px on screen: <strong>no change</strong></li>
+        <li><code>clamp(1rem, 0.75rem + 1.25vw, 2rem)</code>: 12 + 16 = 28px in a 1280px window. At 200% zoom it's 12 + 8 = 20px, shown at 2×, which is 40px on screen: <strong>about 1.43× larger</strong></li>
       </ul>
 
-      <h3>7.2 Browser Compatibility</h3>
+      <p>The larger the rem term's share of the preferred value, the closer the text follows the zoom level, and it also respects the user's default font-size setting. Pinch-zoom on mobile magnifies the whole page, so it isn't affected by this issue. For more on balancing clamp() and vw, see <a href="/en/blog-clamp-vs-vw.html">CSS clamp() vs vw</a>. For values that should stay fixed, convert them to rem with the <a href="/en/px-to-rem.html">PX to REM Converter</a>.</p>
 
-      <pre class="code"><code>/* Fallbacks for browser compatibility */
-.fallback-example {
-  width: 90%;                    /* fallback */
-  width: 90vw;                   /* modern browsers */
-  font-size: 16px;               /* fallback */
-  font-size: clamp(16px, 2.5vw, 24px); /* modern browsers */
-}
+      <h2>9. Performance and Browser Support</h2>
 
-/* Feature detection with @supports */
-@supports (width: 1vw) {
-  .viewport-supported {
-    width: 50vw;
-    height: 50vh;
-  }
-}
+      <p>vw and vh are converted to px at computed-value time, so using them heavily has practically no performance cost. When the window resizes, layout is recalculated no matter which units you use. The one thing worth watching is dvh: on mobile it changes every time the address bar moves and triggers re-layout, so prefer svh for large section heights.</p>
 
-@supports not (width: 1vw) {
-  .viewport-fallback {
-    width: 50%;
-    height: 300px;
-  }
-}</code></pre>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Supported in all major browsers since</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>vw, vh, vmin, vmax</td>
+            <td>Mid-2010s</td>
+          </tr>
+          <tr>
+            <td>clamp(), min(), max()</td>
+            <td>2020</td>
+          </tr>
+          <tr>
+            <td>svh, lvh, dvh and related units</td>
+            <td>Late 2022</td>
+          </tr>
+          <tr>
+            <td>Container query units (cqi, etc.)</td>
+            <td>Early 2023</td>
+          </tr>
+        </tbody>
+      </table></div>
 
-      <h2>8. Pitfalls and Troubleshooting</h2>
+      <p>As of 2026, the only fallback still worth writing is a vh line in front of a newer unit, as in <code>min-height: 100vh; min-height: 100svh;</code>. Feature detection like <code>@supports (width: 1vw)</code> is unnecessary.</p>
 
-      <h3>8.1 Common Problems</h3>
+      <h2>10. Common Mistakes</h2>
 
-      <aside class="callout callout-warning"><p class="callout-title">Viewport Unit Pitfalls</p><ul>
-          <li><strong>Extreme size swings</strong>: sizes become inappropriate on very small or very large screens</li>
-          <li><strong>Mobile address bar issues</strong>: the well-known vh problem in mobile browsers</li>
-          <li><strong>Performance issues</strong>: overuse can degrade rendering performance</li>
-          <li><strong>Accessibility concerns</strong>: viewport-based sizing can override user preferences like browser zoom</li>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Mistake</th>
+            <th>Result</th>
+            <th>Instead</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>width: 100vw</code></td>
+            <td>Horizontal scrolling on Windows desktops</td>
+            <td><code>width: 100%</code> or <code>left: 0; right: 0</code></td>
+          </tr>
+          <tr>
+            <td><code>height: 100vh</code> on a hero</td>
+            <td>Bottom hidden behind the mobile address bar</td>
+            <td><code>min-height: 100svh</code></td>
+          </tr>
+          <tr>
+            <td><code>font-size: 2.5vw</code> on its own</td>
+            <td>Too small on mobile and doesn't grow with zoom</td>
+            <td><code>clamp(1rem, 0.75rem + 1.25vw, 2rem)</code></td>
+          </tr>
+          <tr>
+            <td>vh for nav or footer height</td>
+            <td>Too short in landscape, too tall on large monitors</td>
+            <td><code>min-height</code> in px or rem</td>
+          </tr>
+          <tr>
+            <td><code>minmax(20vw, 1fr)</code></td>
+            <td>Column count stays fixed regardless of screen size</td>
+            <td><code>minmax(min(240px, 100%), 1fr)</code></td>
+          </tr>
+          <tr>
+            <td>Padding in vw only</td>
+            <td>Excessive whitespace on large screens</td>
+            <td><code>clamp(1rem, 0.6087rem + 1.7391vw, 2rem)</code></td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <aside class="callout callout-success"><p class="callout-title">Viewport Unit Checklist</p><ul>
+          <li>Font sizes and spacing are bounded with clamp() that includes a rem term</li>
+          <li>Full-width elements use 100%, not 100vw</li>
+          <li>First-screen heights use 100svh, not 100vh</li>
+          <li>Components are sized to their parent with cqi rather than vw</li>
+          <li>200% zoom and landscape orientation are tested on real devices</li>
         </ul></aside>
 
-      <h3>8.2 Solutions</h3>
+      <h2>11. Summary</h2>
 
-      <pre class="code"><code>/* 1. Prevent extreme sizes */
-.safe-viewport {
-  font-size: clamp(12px, 2.5vw, 24px);
-  width: clamp(300px, 50vw, 800px);
-}
-
-/* 2. Fix the mobile address bar problem */
-.mobile-safe-height {
-  height: 100vh;
-  height: 100dvh; /* dynamic viewport height */
-}
-
-/* 3. Optimize performance */
-.optimized-viewport {
-  will-change: auto;
-  transform: translateZ(0); /* GPU acceleration */
-}
-
-/* 4. Respect accessibility preferences */
-@media (prefers-reduced-motion: reduce) {
-  .viewport-animation {
-    transition: none;
-  }
-}</code></pre>
-
-      <aside class="callout callout-success"><p class="callout-title">Viewport Unit Best Practices</p><ul>
-          <li>Use clamp() to keep values within a safe range</li>
-          <li>Keep values consistent with CSS custom properties</li>
-          <li>Account for browser compatibility</li>
-          <li>Apply performance optimizations</li>
-          <li>Factor in accessibility considerations</li>
-          <li>Test on real devices</li>
-        </ul></aside>
-
-      <h2>9. The PX to VW Converter and Viewport Units</h2>
-
-      <p>Working effectively with viewport units requires accurate conversion. With the <a href="/en/">PX to VW Converter</a>, you can turn the pixel values from your design mockups into precise viewport units.</p>
-
-      <aside class="callout callout-tip"><p class="callout-title">Practical Tip</p><p>Convert the px values from your design mockups with the PX to VW Converter, then combine the results with clamp() to build layouts that are both safe and responsive. That way you can deliver an optimal user experience at every screen size.</p></aside>
-
-      <h2>10. Conclusion</h2>
-
-      <p>Viewport units are an essential part of modern web design. Used well, vw, vh, vmin, and vmax let you build perfectly responsive websites. Just be sure to keep the pitfalls in mind and apply the optimization techniques above to keep the user experience solid. And with the PX to VW Converter, working with viewport units becomes that much more efficient.</p>
+      <p>In short, the 2026 defaults are: size things horizontally with clamp() that mixes vw with a rem term, use 100svh instead of 100vh for first-screen heights, and use 100% instead of 100vw for full-width elements. When a component needs to scale with its own space, reach for cqi. You can convert mockup px values with the <a href="/en/">PX to VW Converter</a> and calculate fluid font sizes with the <a href="/en/clamp-generator.html">clamp() generator</a>. For cases where vw does more harm than good, see <a href="/en/blog-when-not-to-use-vw.html">When NOT to Use vw Units in CSS</a>.</p>
