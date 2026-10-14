@@ -1110,3 +1110,59 @@ body.is-legacy,
     padding: 20px;
   }
 }
+
+/* ---------- 모바일 가로 넘침 방지 ----------
+   그리드 열이 auto면 코드 블록처럼 줄바꿈 안 되는 내용 폭만큼 늘어나므로
+   열을 minmax(0, 1fr)로 고정하고 자식의 최소 폭을 0으로 둔다 */
+.vt,
+.doc {
+  grid-template-columns: minmax(0, 1fr);
+}
+.vt > *,
+.doc > *,
+.vt-pair > *,
+.vt-trio > *,
+.vt-bulk-io > *,
+.vt-snippets > *,
+.cv-tables > * {
+  min-width: 0;
+}
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table-scroll .cv-table {
+  min-width: 480px;
+}
+@media (max-width: 860px) {
+  .vt-pair,
+  .vt-bulk-io,
+  .vt-snippets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 960px) {
+  .vt-trio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .vt-settings,
+  .vt-card,
+  .vt-section,
+  .doc-block,
+  .doc .tool-info-section {
+    padding: 16px;
+  }
+  .vt-opts {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .vt-input input {
+    height: 52px;
+    font-size: 22px;
+  }
+  .vt-result-value {
+    font-size: 20px;
+  }
+}
