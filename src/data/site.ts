@@ -1,7 +1,7 @@
 export type Lang = "ko" | "en";
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.2.0";
+export const VERSION = "v3.2.1";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -216,6 +216,14 @@ export const GUIDES: Record<Lang, Guide[]> = {
 };
 
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+  {
+    version: "v3.2.1",
+    date: "2026.10.14",
+    items: [
+      { ko: "새 로고 기반 파비콘·홈 화면 아이콘으로 교체", en: "New favicon and home-screen icons based on the new logo" },
+      { ko: "링크 미리보기(OG) 이미지 교체 (2.2MB → 29KB, 1200×630)", en: "New link preview (OG) image (2.2MB → 29KB, 1200×630)" },
+    ],
+  },
   {
     version: "v3.2.0",
     date: "2026.10.14",

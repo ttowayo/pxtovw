@@ -71,6 +71,8 @@ const siteName = lang === "ko" ? "PX to VW 변환기 - 반응형 웹 개발 도�
           <meta property="og:description" content={description} />
           <meta property="og:url" content={canonical} />
           <meta property="og:image" content={SITE_URL + ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content={title} />
           <meta name="twitter:description" content={description} />
@@ -82,7 +84,11 @@ const siteName = lang === "ko" ? "PX to VW 변환기 - 반응형 웹 개발 도�
         </>
       )
     }
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#2563eb" />
     <meta name="naver-site-verification" content="20103ff533a39100e375ea8cc675b287b31cadb6" />
     <meta name="google-site-verification" content="vIfbWBh0H5UPBCqtAVVb7PiNFfPiswQ6N6SRisPMDTs" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
