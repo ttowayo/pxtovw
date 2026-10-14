@@ -2,6 +2,7 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { SITE_URL, type Lang } from "../data/site";
+import { asset } from "../lib/assets";
 
 interface Props {
   lang: Lang;
@@ -116,9 +117,9 @@ const siteName = lang === "ko" ? "PX to VW 변환기 - 반응형 웹 개발 도�
         f.parentNode.insertBefore(j, f);
       })(window, document, "script", "dataLayer", "GTM-W9S8HFM9");
     </script>
-    {legacyCss && <link rel="stylesheet" href="/css/style.css" />}
-    {legacyCss && <link rel="stylesheet" href="/css/reset.css" />}
-    <link rel="stylesheet" href="/css/site.css" />
+    {legacyCss && <link rel="stylesheet" href={asset("/css/style.css")} />}
+    {legacyCss && <link rel="stylesheet" href={asset("/css/reset.css")} />}
+    <link rel="stylesheet" href={asset("/css/site.css")} />
     <script
       is:inline
       async
