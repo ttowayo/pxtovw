@@ -1,0 +1,32 @@
+<section class="tool-info-section">
+        <h2>CSS Clamp Generator: Fluid Typography Done Right</h2>
+        <p>The <strong>CSS Clamp generator</strong> is the best way to build responsive fonts and layouts that scale smoothly without media queries. It produces optimal responsive code in real time — no manual math required.</p>
+
+        <h3>1. What is the CSS clamp() function?</h3>
+        <p><code>clamp()</code> is a modern CSS function that constrains a value with three parameters: <strong>minimum, preferred, and maximum</strong>. The element's size follows the preferred value as the screen scales, but never drops below the minimum or exceeds the maximum.</p>
+
+        <h3>2. Why use clamp()?</h3>
+        <ul>
+          <li><strong>Seamless scaling</strong>: media queries make sizes jump at breakpoints; clamp() scales linearly and smoothly with the viewport.</li>
+          <li><strong>Less maintenance</strong>: one line of code replaces a stack of media query blocks.</li>
+          <li><strong>Guaranteed readability</strong>: text never becomes too large on mobile or too small on desktop.</li>
+        </ul>
+
+        <h3>3. How the calculation works</h3>
+        <p>This generator uses linear interpolation to compute the ideal preferred value. You only enter the <strong>min/max font size</strong> and the <strong>min/max viewport width</strong> — the generated <code>calc()</code> expression lets the browser work out the exact pixel value for any screen size.</p>
+
+        <h3>4. Practical tips</h3>
+        <p>Don't stop at font sizes — clamp() works great for <code>padding</code>, <code>margin</code>, and <code>width</code> too. Applying it to hero titles and content gutters keeps your designer's intended proportions intact on every resolution.</p>
+      </section>
+
+      <section class="tool-info-section">
+        <h2>Frequently Asked Questions</h2>
+        <h3>Q. How does the CSS clamp() function work?</h3>
+        <p>clamp(minimum, preferred, maximum) lets the preferred value scale with the viewport while never going below the minimum or above the maximum.</p>
+        <h3>Q. Should I use clamp() or media queries?</h3>
+        <p>Use clamp() for values that should change continuously, like font sizes and spacing. Use media queries when the layout structure itself changes. Most projects use both together.</p>
+        <h3>Q. How well is clamp() supported in browsers?</h3>
+        <p>clamp() is supported in every major browser released since 2020 (Chrome 79+, Safari 13.1+, Firefox 75+, Edge 79+), covering well over 95% of users worldwide.</p>
+        <h3>Q. How is the vw value in the preferred parameter calculated?</h3>
+        <p>By linear interpolation between your four inputs: min/max font size and min/max viewport width. The generator solves the equation and outputs a ready-to-copy clamp() rule.</p>
+      </section>

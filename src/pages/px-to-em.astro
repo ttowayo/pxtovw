@@ -1,9 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
+import FontUnitTool from "../components/FontUnitTool.astro";
 import head from "../legacy/px-to-em.head.html?raw";
-import body from "../legacy/px-to-em.body.html?raw";
+import info from "../legacy/px-to-em.info.html?raw";
 ---
 
-<Base lang="ko" path="/px-to-em.html" rawHead={head} legacyCss active="em" alternate={{"ko":"/px-to-em.html","en":"/en/px-to-em.html"}} h1="PX to EM 변환기" lead="부모 요소의 폰트 크기를 기준으로 px와 em을 변환합니다.">
-  <Fragment set:html={body} />
+<Base lang="ko" path="/px-to-em.html" rawHead={head} active="em" alternate={{"ko":"/px-to-em.html","en":"/en/px-to-em.html"}} h1="PX to EM 변환기" lead="부모 요소의 폰트 크기를 기준으로 px와 em을 입력하는 즉시 변환합니다.">
+  <FontUnitTool lang="ko" unit="em" />
+  <div class="doc">
+    <Fragment set:html={info} />
+  </div>
 </Base>

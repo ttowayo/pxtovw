@@ -1,0 +1,317 @@
+---
+import type { Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ranges = [
+  [360, 1440],
+  [375, 1920],
+  [320, 1200],
+  [768, 1920],
+];
+const scale = [
+  ["h1", 32, 56],
+  ["h2", 26, 40],
+  ["h3", 20, 28],
+  ["body", 15, 17],
+  ["small", 13, 14],
+];
+
+const t = {
+  ko: {
+    range: "화면 범위",
+    rangeHint: "이 너비 사이에서 크기가 자연스럽게 변합니다",
+    minVp: "최소 화면",
+    maxVp: "최대 화면",
+    unit: "단위",
+    root: "루트 폰트",
+    decimals: "소수점",
+    size: "크기 범위",
+    minSize: "최소 화면에서 크기",
+    maxSize: "최대 화면에서 크기",
+    clickCopy: "클릭해서 복사",
+    invalid: "최소·최대 화면 너비가 같거나 값이 비어 있습니다.",
+    explain: (a: string, b: string, c: string, d: string) => `${a}px 화면에서 ${b}px → ${c}px 화면에서 ${d}px`,
+    preview: "화면 너비별 미리보기",
+    previewSub: "슬라이더로 화면 너비를 바꿔 실제 크기를 확인하세요.",
+    width: "화면 너비",
+    sizeLabel: "글자 크기",
+    sample: "반응형 타이포그래피",
+    scaleTitle: "여러 크기 한 번에 만들기",
+    scaleSub: "제목·본문 크기를 정하면 위 화면 범위로 CSS 변수를 만듭니다.",
+    name: "이름",
+    min: "최소 px",
+    max: "최대 px",
+    copy: "복사",
+    copied: "복사했습니다",
+  },
+  en: {
+    range: "Viewport range",
+    rangeHint: "The size scales smoothly between these widths",
+    minVp: "Min viewport",
+    maxVp: "Max viewport",
+    unit: "Unit",
+    root: "Root font",
+    decimals: "Decimals",
+    size: "Size range",
+    minSize: "Size at min viewport",
+    maxSize: "Size at max viewport",
+    clickCopy: "Click to copy",
+    invalid: "Min and max viewport are equal, or a value is missing.",
+    explain: (a: string, b: string, c: string, d: string) => `${b}px at ${a}px wide → ${d}px at ${c}px wide`,
+    preview: "Preview by screen width",
+    previewSub: "Drag the slider to see the real size at each screen width.",
+    width: "Screen width",
+    sizeLabel: "Font size",
+    sample: "Fluid typography",
+    scaleTitle: "Build a whole type scale",
+    scaleSub: "Set heading and body sizes to get CSS variables for the range above.",
+    name: "Name",
+    min: "Min px",
+    max: "Max px",
+    copy: "Copy",
+    copied: "Copied",
+  },
+}[lang];
+---
+
+<section class="vt" data-clamp data-invalid={t.invalid} data-explain={t.explain("{a}", "{b}", "{c}", "{d}")}>
+  <div class="card vt-settings">
+    <div class="vt-base">
+      <span class="vt-label">{t.range}</span>
+      <input id="cl-min-vp" class="field" type="number" inputmode="numeric" value="360" aria-label={t.minVp} title={t.rangeHint} />
+      <span class="vt-label" aria-hidden="true">–</span>
+      <input id="cl-max-vp" class="field" type="number" inputmode="numeric" value="1440" aria-label={t.maxVp} title={t.rangeHint} />
+      <span class="vt-label" aria-hidden="true">px</span>
+    </div>
+    <div class="vt-presets" role="group" aria-label={t.range}>
+      {ranges.map(([a, b], i) => <button type="button" class="chip" data-range={`${a}-${b}`} aria-pressed={i === 0 ? "true" : "false"}>{a}–{b}</button>)}
+    </div>
+    <div class="vt-opts">
+      <div class="seg" role="group" aria-label={t.unit}>
+        <button type="button" data-unit="rem" aria-pressed="true">rem</button>
+        <button type="button" data-unit="px" aria-pressed="false">px</button>
+      </div>
+      <label class="check" id="cl-root-wrap">
+        {t.root}
+        <input id="cl-root" class="field cl-small" type="number" inputmode="decimal" value="16" />
+      </label>
+      <label class="check">
+        {t.decimals}
+        <select id="cl-dec" class="field">
+          {[2, 3, 4].map((d) => <option value={d} selected={d === 4}>{d}</option>)}
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="card vt-card">
+    <div class="vt-card-head"><h2>{t.size}</h2></div>
+    <div class="vt-pair">
+      <div>
+        <label class="vt-io-label" for="cl-min">{t.minSize}</label>
+        <div class="vt-input">
+          <input id="cl-min" class="field" type="number" inputmode="decimal" step="any" value="16" autofocus />
+          <span class="unit">px</span>
+        </div>
+      </div>
+      <div>
+        <label class="vt-io-label" for="cl-max">{t.maxSize}</label>
+        <div class="vt-input">
+          <input id="cl-max" class="field" type="number" inputmode="decimal" step="any" value="32" />
+          <span class="unit">px</span>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="vt-result" id="cl-out" aria-live="polite">
+      <span class="vt-result-value cl-value">clamp()</span>
+      <span class="vt-result-copy">{t.clickCopy}</span>
+    </button>
+    <p class="vt-formula" id="cl-explain"></p>
+  </div>
+
+  <div class="card vt-section">
+    <h2 class="section-title">{t.preview}</h2>
+    <p class="section-sub">{t.previewSub}</p>
+    <div class="cl-slider">
+      <label for="cl-width" class="vt-label">{t.width}</label>
+      <input id="cl-width" type="range" min="320" max="1920" step="1" value="900" />
+      <output id="cl-width-out" class="cl-readout"></output>
+    </div>
+    <div class="vt-preview cl-preview"><span id="cl-sample">{t.sample}</span></div>
+  </div>
+
+  <div class="card vt-section">
+    <div class="vt-snippet-head">
+      <div>
+        <h2 class="section-title">{t.scaleTitle}</h2>
+        <p class="section-sub">{t.scaleSub}</p>
+      </div>
+      <button type="button" class="btn" data-copy-target="cl-scale-out">{t.copy}</button>
+    </div>
+    <div class="cl-scale">
+      <div class="table-scroll">
+        <table class="cv-table cl-scale-table">
+          <thead>
+            <tr><th scope="col">{t.name}</th><th scope="col">{t.min}</th><th scope="col">{t.max}</th></tr>
+          </thead>
+          <tbody id="cl-scale-rows">
+            {
+              scale.map(([name, min, max]) => (
+                <tr>
+                  <td><input class="field" type="text" value={name} aria-label={t.name} /></td>
+                  <td><input class="field" type="number" inputmode="decimal" value={min} aria-label={`${name} ${t.min}`} /></td>
+                  <td><input class="field" type="number" inputmode="decimal" value={max} aria-label={`${name} ${t.max}`} /></td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <pre class="code" id="cl-scale-out"></pre>
+    </div>
+  </div>
+  <div class="toast" id="cl-toast" role="status" data-label={t.copied}></div>
+</section>
+
+<script>
+  import { buildClamp, sizeAt } from "../lib/clamp";
+  import { fmt } from "../lib/vw";
+  import { byId, copyText, loadPrefs, num, savePrefs } from "../lib/client";
+
+  const root = document.querySelector<HTMLElement>("[data-clamp]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const minVpEl = byId<HTMLInputElement>("cl-min-vp");
+    const maxVpEl = byId<HTMLInputElement>("cl-max-vp");
+    const minEl = byId<HTMLInputElement>("cl-min");
+    const maxEl = byId<HTMLInputElement>("cl-max");
+    const rootEl = byId<HTMLInputElement>("cl-root");
+    const decEl = byId<HTMLSelectElement>("cl-dec");
+    const widthEl = byId<HTMLInputElement>("cl-width");
+    const out = byId("cl-out");
+    const sample = byId("cl-sample");
+    const rows = byId("cl-scale-rows");
+    const toast = byId("cl-toast");
+    let unit: "rem" | "px" = "rem";
+
+    const KEY = "pxtovw.clamp";
+    const saved = loadPrefs(KEY);
+    for (const [el, k] of [
+      [minVpEl, "minVp"],
+      [maxVpEl, "maxVp"],
+      [minEl, "min"],
+      [maxEl, "max"],
+      [rootEl, "root"],
+    ] as const) {
+      if (saved[k] != null && saved[k] !== "") el.value = saved[k];
+    }
+    if (saved.dec != null) decEl.value = String(saved.dec);
+    if (saved.unit === "px" || saved.unit === "rem") unit = saved.unit;
+    if (Array.isArray(saved.scale)) {
+      rows.querySelectorAll("tr").forEach((tr, i) => {
+        const v = saved.scale[i];
+        if (v) tr.querySelectorAll("input").forEach((inp, j) => (inp.value = v[j] ?? inp.value));
+      });
+    }
+
+    const scaleValues = () => [...rows.querySelectorAll("tr")].map((tr) => [...tr.querySelectorAll("input")].map((i) => i.value));
+    const save = () =>
+      savePrefs(KEY, {
+        minVp: minVpEl.value,
+        maxVp: maxVpEl.value,
+        min: minEl.value,
+        max: maxEl.value,
+        root: rootEl.value,
+        dec: +decEl.value,
+        unit,
+        scale: scaleValues(),
+      });
+
+    function opts(minSize: number | null, maxSize: number | null) {
+      return {
+        minVp: num(minVpEl) ?? NaN,
+        maxVp: num(maxVpEl) ?? NaN,
+        minSize: minSize ?? NaN,
+        maxSize: maxSize ?? NaN,
+        root: num(rootEl) || 16,
+        unit,
+        decimals: +decEl.value,
+      };
+    }
+
+    function render() {
+      root.querySelectorAll<HTMLButtonElement>("[data-unit]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.unit === unit)));
+      byId("cl-root-wrap").hidden = unit !== "rem";
+      root.querySelectorAll<HTMLButtonElement>("[data-range]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === `${minVpEl.value}-${maxVpEl.value}`)));
+
+      const o = opts(num(minEl), num(maxEl));
+      const r = buildClamp(o);
+      const value = out.querySelector(".vt-result-value")!;
+      if (r) {
+        value.textContent = r.css;
+        value.classList.remove("is-empty");
+        out.dataset.value = r.css;
+        byId("cl-explain").textContent = root.dataset
+          .explain!.replace("{a}", String(o.minVp))
+          .replace("{b}", String(o.minSize))
+          .replace("{c}", String(o.maxVp))
+          .replace("{d}", String(o.maxSize));
+      } else {
+        value.textContent = root.dataset.invalid!;
+        value.classList.add("is-empty");
+        out.dataset.value = "";
+        byId("cl-explain").textContent = "";
+      }
+
+      // 미리보기: 슬라이더 범위를 화면 범위보다 조금 넓게
+      const lo = Math.max(240, Math.min(o.minVp, o.maxVp) - 200 || 240);
+      const hi = Math.max(o.minVp, o.maxVp) + 400 || 1920;
+      widthEl.min = String(lo);
+      widthEl.max = String(hi);
+      const w = +widthEl.value;
+      const px = r ? sizeAt(w, o, r) : o.minSize || 16;
+      sample.style.fontSize = `${Math.min(px, 120)}px`;
+      byId("cl-width-out").textContent = `${w}px → ${fmt(px, 1)}px`;
+
+      // 타입 스케일
+      const lines = scaleValues()
+        .filter(([name]) => name.trim())
+        .map(([name, a, b]) => {
+          const s = buildClamp(opts(parseFloat(a), parseFloat(b)));
+          return s ? `  --fs-${name.trim().replace(/\s+/g, "-")}: ${s.css};` : null;
+        })
+        .filter(Boolean);
+      byId("cl-scale-out").textContent = `:root {\n${lines.join("\n")}\n}`;
+      save();
+    }
+
+    [minVpEl, maxVpEl, minEl, maxEl, rootEl, widthEl].forEach((el) => el.addEventListener("input", render));
+    decEl.addEventListener("change", render);
+    rows.addEventListener("input", render);
+    root.querySelectorAll<HTMLButtonElement>("[data-range]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const [a, c] = b.dataset.range!.split("-");
+        minVpEl.value = a;
+        maxVpEl.value = c;
+        render();
+      }),
+    );
+    root.querySelectorAll<HTMLButtonElement>("[data-unit]").forEach((b) =>
+      b.addEventListener("click", () => {
+        unit = b.dataset.unit as typeof unit;
+        render();
+      }),
+    );
+    out.addEventListener("click", () => copyText(out.dataset.value || "", toast));
+    root.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((b) =>
+      b.addEventListener("click", () => copyText(byId(b.dataset.copyTarget!).textContent || "", toast)),
+    );
+
+    render();
+  }
+</script>
