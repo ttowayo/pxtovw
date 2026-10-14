@@ -1,0 +1,308 @@
+---
+import type { Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const presets = [10, 12, 14, 16, 18, 20];
+
+const t = {
+  ko: {
+    root: "루트 폰트 크기",
+    rootHint: "html의 font-size (브라우저 기본값 16px)",
+    decimals: "소수점",
+    unit: "단위 포함",
+    clickCopy: "클릭해서 복사",
+    quick: "자주 쓰는 값",
+    quickSub: "클릭하면 rem 값이 복사됩니다.",
+    bulk: "CSS 일괄 변환",
+    bulkSub: "CSS를 붙여넣으면 모든 값이 바로 변환됩니다. @media 조건은 그대로 둡니다.",
+    keep1: "1px 이하는 px 유지",
+    comment: "원래 값 주석 남기기",
+    only: "변환된 속성만 남기기",
+    input: "입력",
+    output: "결과",
+    copyResult: "결과 복사",
+    clear: "지우기",
+    sample: "예시 넣기",
+    snippet: "SCSS로 직접 계산하기",
+    snippetSub: "루트 폰트 크기가 반영된 함수입니다.",
+    copy: "복사",
+    copied: "복사했습니다",
+    usage: "사용",
+  },
+  en: {
+    root: "Root font size",
+    rootHint: "The html font-size (16px by default in browsers)",
+    decimals: "Decimals",
+    unit: "Include unit",
+    clickCopy: "Click to copy",
+    quick: "Common values",
+    quickSub: "Click a value to copy it in rem.",
+    bulk: "Batch CSS converter",
+    bulkSub: "Paste CSS and every value converts instantly. @media conditions are left untouched.",
+    keep1: "Keep ≤1px as px",
+    comment: "Comment original values",
+    only: "Keep converted declarations only",
+    input: "Input",
+    output: "Output",
+    copyResult: "Copy result",
+    clear: "Clear",
+    sample: "Insert sample",
+    snippet: "Calculate in SCSS",
+    snippetSub: "A function with your root font size baked in.",
+    copy: "Copy",
+    copied: "Copied",
+    usage: "Usage",
+  },
+}[lang];
+
+const sample = ".card {\n  font-size: 18px;\n  line-height: 28px;\n  padding: 24px 32px;\n  border: 1px solid #ddd;\n}";
+---
+
+<section class="vt" data-rem data-usage={t.usage}>
+  <div class="card vt-settings">
+    <div class="vt-base">
+      <label class="vt-label" for="rt-root">{t.root}</label>
+      <input id="rt-root" class="field" type="number" inputmode="decimal" min="1" step="any" value="16" title={t.rootHint} />
+      <span class="vt-label" aria-hidden="true">px</span>
+    </div>
+    <div class="vt-presets" role="group" aria-label={t.root}>
+      {presets.map((w) => <button type="button" class="chip" data-preset={w} aria-pressed={w === 16 ? "true" : "false"}>{w}</button>)}
+    </div>
+    <div class="vt-opts">
+      <label class="check">
+        {t.decimals}
+        <select id="rt-dec" class="field">
+          {[0, 1, 2, 3, 4, 5].map((d) => <option value={d} selected={d === 4}>{d}</option>)}
+        </select>
+      </label>
+      <label class="check"><input id="rt-unit" type="checkbox" checked /> {t.unit}</label>
+    </div>
+  </div>
+
+  <div class="vt-pair">
+    <div class="card vt-card">
+      <div class="vt-card-head"><h2><label for="rt-px">PX → REM</label></h2></div>
+      <div class="vt-input">
+        <input id="rt-px" class="field" type="number" inputmode="decimal" step="any" placeholder="24" autofocus />
+        <span class="unit">px</span>
+      </div>
+      <button type="button" class="vt-result" id="rt-px-out" aria-live="polite">
+        <span class="vt-result-value is-empty">0rem</span>
+        <span class="vt-result-copy">{t.clickCopy}</span>
+      </button>
+      <p class="vt-formula" id="rt-px-formula"></p>
+    </div>
+    <div class="card vt-card">
+      <div class="vt-card-head"><h2><label for="rt-rem">REM → PX</label></h2></div>
+      <div class="vt-input">
+        <input id="rt-rem" class="field" type="number" inputmode="decimal" step="any" placeholder="1.5" />
+        <span class="unit">rem</span>
+      </div>
+      <button type="button" class="vt-result" id="rt-rem-out" aria-live="polite">
+        <span class="vt-result-value is-empty">0px</span>
+        <span class="vt-result-copy">{t.clickCopy}</span>
+      </button>
+      <p class="vt-formula" id="rt-rem-formula"></p>
+    </div>
+  </div>
+
+  <div class="card vt-section">
+    <h2 class="section-title">{t.quick}</h2>
+    <p class="section-sub">{t.quickSub}</p>
+    <div class="vt-quick" id="rt-quick"></div>
+  </div>
+
+  <div class="card vt-section">
+    <div class="vt-bulk-head">
+      <div>
+        <h2 class="section-title">{t.bulk}</h2>
+        <p class="section-sub">{t.bulkSub}</p>
+      </div>
+      <div class="seg" role="group" aria-label={t.bulk}>
+        <button type="button" data-dir="px-rem" aria-pressed="true">px → rem</button>
+        <button type="button" data-dir="rem-px" aria-pressed="false">rem → px</button>
+      </div>
+    </div>
+    <div class="vt-bulk-opts">
+      <label class="check"><input id="rt-keep1" type="checkbox" checked /> {t.keep1}</label>
+      <label class="check"><input id="rt-comment" type="checkbox" /> {t.comment}</label>
+      <label class="check"><input id="rt-only" type="checkbox" /> {t.only}</label>
+    </div>
+    <div class="vt-bulk-io">
+      <div>
+        <label class="vt-io-label" for="rt-css-in">{t.input}</label>
+        <textarea id="rt-css-in" spellcheck="false" placeholder={sample}></textarea>
+      </div>
+      <div>
+        <label class="vt-io-label" for="rt-css-out">{t.output}</label>
+        <textarea id="rt-css-out" spellcheck="false" readonly></textarea>
+      </div>
+    </div>
+    <div class="vt-actions">
+      <button type="button" class="btn btn-primary" id="rt-css-copy">{t.copyResult}</button>
+      <button type="button" class="btn" id="rt-css-sample">{t.sample}</button>
+      <button type="button" class="btn" id="rt-css-clear">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="card vt-section">
+    <div class="vt-snippet-head">
+      <div>
+        <h2 class="section-title">{t.snippet}</h2>
+        <p class="section-sub">{t.snippetSub}</p>
+      </div>
+      <button type="button" class="btn" data-copy-target="rt-scss">{t.copy}</button>
+    </div>
+    <pre class="code" id="rt-scss"></pre>
+  </div>
+  <div class="toast" id="rt-toast" role="status" data-label={t.copied}></div>
+</section>
+
+<script>
+  import { convertCssUnits, fmt, pxToRem, remToPx } from "../lib/vw";
+  import { byId, copyText, loadPrefs, num, savePrefs, setResult, syncPresets } from "../lib/client";
+
+  const root = document.querySelector<HTMLElement>("[data-rem]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const rootEl = byId<HTMLInputElement>("rt-root");
+    const decEl = byId<HTMLSelectElement>("rt-dec");
+    const unitEl = byId<HTMLInputElement>("rt-unit");
+    const pxEl = byId<HTMLInputElement>("rt-px");
+    const remEl = byId<HTMLInputElement>("rt-rem");
+    const cssIn = byId<HTMLTextAreaElement>("rt-css-in");
+    const cssOut = byId<HTMLTextAreaElement>("rt-css-out");
+    const keep1El = byId<HTMLInputElement>("rt-keep1");
+    const commentEl = byId<HTMLInputElement>("rt-comment");
+    const onlyEl = byId<HTMLInputElement>("rt-only");
+    const quick = byId("rt-quick");
+    const toast = byId("rt-toast");
+    const segBtns = root.querySelectorAll<HTMLButtonElement>(".seg [data-dir]");
+    let dir: "px-rem" | "rem-px" = "px-rem";
+
+    const KEY = "pxtovw.rem";
+    const saved = loadPrefs(KEY);
+    if (saved.root) rootEl.value = saved.root;
+    if (saved.dec != null) decEl.value = String(saved.dec);
+    if (saved.unit != null) unitEl.checked = saved.unit;
+    if (saved.keep1 != null) keep1El.checked = saved.keep1;
+    if (saved.comment != null) commentEl.checked = saved.comment;
+    if (saved.only != null) onlyEl.checked = saved.only;
+    if (saved.dir) dir = saved.dir;
+    if (saved.css) cssIn.value = saved.css;
+
+    const save = () =>
+      savePrefs(KEY, {
+        root: rootEl.value,
+        dec: +decEl.value,
+        unit: unitEl.checked,
+        keep1: keep1El.checked,
+        comment: commentEl.checked,
+        only: onlyEl.checked,
+        dir,
+        css: cssIn.value.length < 20000 ? cssIn.value : "",
+      });
+
+    const base = () => num(rootEl) || 0;
+    const dec = () => +decEl.value;
+    const u = (unit: string) => (unitEl.checked ? unit : "");
+
+    function render() {
+      const r = base();
+      syncPresets(root, r);
+
+      const px = num(pxEl);
+      setResult(byId("rt-px-out"), r && px !== null ? fmt(pxToRem(px, r), dec()) + u("rem") : null, "0" + u("rem"));
+      byId("rt-px-formula").textContent = r && px !== null ? `${px} ÷ ${r} = ${fmt(pxToRem(px, r), 5)}rem` : "";
+
+      const rem = num(remEl);
+      setResult(byId("rt-rem-out"), r && rem !== null ? fmt(remToPx(rem, r), dec()) + u("px") : null, "0" + u("px"));
+      byId("rt-rem-formula").textContent = r && rem !== null ? `${rem} × ${r} = ${fmt(remToPx(rem, r), 5)}px` : "";
+
+      quick.innerHTML = r
+        ? [1, 2, 4, 6, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 56, 64, 72, 80, 96]
+            .map((p) => {
+              const v = fmt(pxToRem(p, r), dec()) + "rem";
+              return `<button type="button" data-value="${v}"><span>${p}px</span><b>${v}</b></button>`;
+            })
+            .join("")
+        : "";
+
+      renderCss();
+      byId("rt-scss").textContent = `@use "sass:math";
+
+$root-font-size: ${r || 16};
+
+@function rem($px, $root: $root-font-size) {
+  @return math.div($px, $root) * 1rem;
+}
+
+// ${root.dataset.usage}: font-size: rem(24);  // → ${fmt(pxToRem(24, r || 16), 4)}rem`;
+      save();
+    }
+
+    function renderCss() {
+      const r = base();
+      segBtns.forEach((s) => s.setAttribute("aria-pressed", String(s.dataset.dir === dir)));
+      keep1El.disabled = dir !== "px-rem";
+      const toRem = dir === "px-rem";
+      cssOut.value =
+        cssIn.value && r
+          ? convertCssUnits(cssIn.value, {
+              from: toRem ? "px" : "rem",
+              to: toRem ? "rem" : "px",
+              convert: (n) => (toRem ? pxToRem(n, r) : remToPx(n, r)),
+              decimals: dec(),
+              keepBelow: keep1El.checked ? 1 : 0,
+              comment: commentEl.checked,
+              onlyChanged: onlyEl.checked,
+            })
+          : "";
+    }
+
+    [rootEl, pxEl, remEl].forEach((el) => el.addEventListener("input", render));
+    [decEl, unitEl].forEach((el) => el.addEventListener("change", render));
+    [keep1El, commentEl, onlyEl].forEach((el) => el.addEventListener("change", () => (renderCss(), save())));
+    cssIn.addEventListener("input", () => (renderCss(), save()));
+    root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((p) =>
+      p.addEventListener("click", () => {
+        rootEl.value = p.dataset.preset!;
+        render();
+      }),
+    );
+    segBtns.forEach((s) =>
+      s.addEventListener("click", () => {
+        dir = s.dataset.dir as typeof dir;
+        renderCss();
+        save();
+      }),
+    );
+    root.querySelectorAll<HTMLElement>(".vt-result").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.value || "", toast)));
+    quick.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-value]");
+      if (b) copyText(b.dataset.value!, toast);
+    });
+    byId("rt-css-copy").addEventListener("click", () => copyText(cssOut.value, toast));
+    byId("rt-css-clear").addEventListener("click", () => {
+      cssIn.value = "";
+      renderCss();
+      save();
+      cssIn.focus();
+    });
+    byId("rt-css-sample").addEventListener("click", () => {
+      cssIn.value = cssIn.placeholder;
+      renderCss();
+      save();
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((b) =>
+      b.addEventListener("click", () => copyText(byId(b.dataset.copyTarget!).textContent || "", toast)),
+    );
+
+    render();
+  }
+</script>

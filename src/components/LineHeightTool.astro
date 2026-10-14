@@ -1,0 +1,204 @@
+---
+import type { Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const presets = [12, 14, 16, 18, 20, 24, 32, 48];
+
+const t = {
+  ko: {
+    font: "폰트 크기",
+    fontHint: "행간을 적용할 글자의 크기",
+    decimals: "소수점",
+    clickCopy: "복사",
+    px: "행간 px",
+    pxSub: "시안의 Line height가 px일 때",
+    figma: "피그마 %",
+    figmaSub: "시안의 Line height가 %일 때",
+    ratio: "비율 → px",
+    ratioSub: "line-height 값이 실제 몇 px인지",
+    ratioLabel: "비율",
+    preview: "미리보기",
+    previewSub: "마지막으로 입력한 값이 적용됩니다.",
+    sampleText:
+      "행간은 글줄 사이의 간격입니다. 본문은 보통 글자 크기의 1.5~1.7배가 읽기 편하고, 제목은 1.2~1.3배 정도로 좁게 잡습니다. 단위 없는 값으로 지정하면 자식 요소의 글자 크기가 달라져도 비율이 그대로 유지됩니다.",
+    copy: "복사",
+    copied: "복사했습니다",
+  },
+  en: {
+    font: "Font size",
+    fontHint: "Size of the text the line height applies to",
+    decimals: "Decimals",
+    clickCopy: "Copy",
+    px: "Line height in px",
+    pxSub: "When the design's line height is in px",
+    figma: "Figma %",
+    figmaSub: "When the design's line height is in %",
+    ratio: "Ratio → px",
+    ratioSub: "How many px a line-height value really is",
+    ratioLabel: "ratio",
+    preview: "Preview",
+    previewSub: "Uses the last value you entered.",
+    sampleText:
+      "Line height is the space between lines of text. Body copy usually reads best at 1.5–1.7 times the font size, while headings sit tighter at around 1.2–1.3. A unitless value keeps the ratio intact even when child elements change font size.",
+    copy: "Copy",
+    copied: "Copied",
+  },
+}[lang];
+---
+
+<section class="vt" data-lh>
+  <div class="card vt-settings">
+    <div class="vt-base">
+      <label class="vt-label" for="lh-font">{t.font}</label>
+      <input id="lh-font" class="field" type="number" inputmode="decimal" min="1" step="any" value="16" title={t.fontHint} />
+      <span class="vt-label" aria-hidden="true">px</span>
+    </div>
+    <div class="vt-presets" role="group" aria-label={t.font}>
+      {presets.map((w) => <button type="button" class="chip" data-preset={w} aria-pressed={w === 16 ? "true" : "false"}>{w}</button>)}
+    </div>
+    <div class="vt-opts">
+      <label class="check">
+        {t.decimals}
+        <select id="lh-dec" class="field">
+          {[0, 1, 2, 3, 4, 5].map((d) => <option value={d} selected={d === 3}>{d}</option>)}
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="vt-trio">
+    <div class="card vt-card">
+      <div class="vt-card-head"><h2><label for="lh-px">{t.px}</label></h2></div>
+      <p class="vt-card-sub">{t.pxSub}</p>
+      <div class="vt-input">
+        <input id="lh-px" class="field" type="number" inputmode="decimal" step="any" placeholder="24" autofocus />
+        <span class="unit">px</span>
+      </div>
+      <div class="vt-results">
+        <button type="button" class="vt-result is-compact" id="lh-px-ratio"><span class="vt-result-label">{t.ratioLabel}</span><span class="vt-result-value is-empty">0</span><span class="vt-result-copy">{t.clickCopy}</span></button>
+        <button type="button" class="vt-result is-compact" id="lh-px-pct"><span class="vt-result-label">%</span><span class="vt-result-value is-empty">0%</span><span class="vt-result-copy">{t.clickCopy}</span></button>
+        <button type="button" class="vt-result is-compact" id="lh-px-em"><span class="vt-result-label">em</span><span class="vt-result-value is-empty">0em</span><span class="vt-result-copy">{t.clickCopy}</span></button>
+      </div>
+    </div>
+    <div class="card vt-card">
+      <div class="vt-card-head"><h2><label for="lh-figma">{t.figma}</label></h2></div>
+      <p class="vt-card-sub">{t.figmaSub}</p>
+      <div class="vt-input">
+        <input id="lh-figma" class="field" type="number" inputmode="decimal" step="any" placeholder="150" />
+        <span class="unit">%</span>
+      </div>
+      <div class="vt-results">
+        <button type="button" class="vt-result is-compact" id="lh-figma-ratio"><span class="vt-result-label">{t.ratioLabel}</span><span class="vt-result-value is-empty">0</span><span class="vt-result-copy">{t.clickCopy}</span></button>
+        <button type="button" class="vt-result is-compact" id="lh-figma-px"><span class="vt-result-label">px</span><span class="vt-result-value is-empty">0px</span><span class="vt-result-copy">{t.clickCopy}</span></button>
+      </div>
+    </div>
+    <div class="card vt-card">
+      <div class="vt-card-head"><h2><label for="lh-ratio">{t.ratio}</label></h2></div>
+      <p class="vt-card-sub">{t.ratioSub}</p>
+      <div class="vt-input">
+        <input id="lh-ratio" class="field" type="number" inputmode="decimal" step="any" placeholder="1.5" />
+        <span class="unit">×</span>
+      </div>
+      <div class="vt-results">
+        <button type="button" class="vt-result is-compact" id="lh-ratio-px"><span class="vt-result-label">px</span><span class="vt-result-value is-empty">0px</span><span class="vt-result-copy">{t.clickCopy}</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card vt-section">
+    <div class="vt-snippet-head">
+      <div>
+        <h2 class="section-title">{t.preview}</h2>
+        <p class="section-sub">{t.previewSub}</p>
+      </div>
+      <button type="button" class="btn" data-copy-target="lh-code">{t.copy}</button>
+    </div>
+    <p class="vt-preview is-paragraph" id="lh-preview">{t.sampleText}</p>
+    <pre class="code" id="lh-code">line-height: 1.5;</pre>
+  </div>
+  <div class="toast" id="lh-toast" role="status" data-label={t.copied}></div>
+</section>
+
+<script>
+  import { fmt } from "../lib/vw";
+  import { byId, copyText, loadPrefs, num, savePrefs, setResult, syncPresets } from "../lib/client";
+
+  const root = document.querySelector<HTMLElement>("[data-lh]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const fontEl = byId<HTMLInputElement>("lh-font");
+    const decEl = byId<HTMLSelectElement>("lh-dec");
+    const pxEl = byId<HTMLInputElement>("lh-px");
+    const figmaEl = byId<HTMLInputElement>("lh-figma");
+    const ratioEl = byId<HTMLInputElement>("lh-ratio");
+    const preview = byId("lh-preview");
+    const code = byId("lh-code");
+    const toast = byId("lh-toast");
+    let last: "px" | "figma" | "ratio" = "px";
+
+    const KEY = "pxtovw.lh";
+    const saved = loadPrefs(KEY);
+    if (saved.font) fontEl.value = saved.font;
+    if (saved.dec != null) decEl.value = String(saved.dec);
+    const save = () => savePrefs(KEY, { font: fontEl.value, dec: +decEl.value });
+
+    function render() {
+      const f = num(fontEl) || 0;
+      const d = +decEl.value;
+      syncPresets(root, f);
+
+      const px = num(pxEl);
+      const pxRatio = f && px !== null ? px / f : null;
+      setResult(byId("lh-px-ratio"), pxRatio === null ? null : fmt(pxRatio, d), "0");
+      setResult(byId("lh-px-pct"), pxRatio === null ? null : fmt(pxRatio * 100, Math.max(0, d - 2)) + "%", "0%");
+      setResult(byId("lh-px-em"), pxRatio === null ? null : fmt(pxRatio, d) + "em", "0em");
+
+      const figma = num(figmaEl);
+      const figmaRatio = figma === null ? null : figma / 100;
+      setResult(byId("lh-figma-ratio"), figmaRatio === null ? null : fmt(figmaRatio, d), "0");
+      setResult(byId("lh-figma-px"), figmaRatio === null || !f ? null : fmt(figmaRatio * f, 2) + "px", "0px");
+
+      const ratio = num(ratioEl);
+      setResult(byId("lh-ratio-px"), ratio === null || !f ? null : fmt(ratio * f, 2) + "px", "0px");
+
+      const value = { px: pxRatio, figma: figmaRatio, ratio }[last] ?? 1.5;
+      const text = fmt(value, d) || "1.5";
+      preview.style.fontSize = `${Math.min(f || 16, 32)}px`;
+      preview.style.lineHeight = text;
+      code.textContent = `line-height: ${text};`;
+      save();
+    }
+
+    fontEl.addEventListener("input", render);
+    decEl.addEventListener("change", render);
+    (
+      [
+        [pxEl, "px"],
+        [figmaEl, "figma"],
+        [ratioEl, "ratio"],
+      ] as const
+    ).forEach(([el, key]) =>
+      el.addEventListener("input", () => {
+        last = key;
+        render();
+      }),
+    );
+    root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((p) =>
+      p.addEventListener("click", () => {
+        fontEl.value = p.dataset.preset!;
+        render();
+      }),
+    );
+    root.querySelectorAll<HTMLElement>(".vt-result").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.value || "", toast)));
+    root.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((b) =>
+      b.addEventListener("click", () => copyText(byId(b.dataset.copyTarget!).textContent || "", toast)),
+    );
+
+    render();
+  }
+</script>

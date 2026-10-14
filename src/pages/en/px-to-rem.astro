@@ -1,9 +1,13 @@
 ---
 import Base from "../../layouts/Base.astro";
+import RemTool from "../../components/RemTool.astro";
 import head from "../../legacy/en/px-to-rem.head.html?raw";
-import body from "../../legacy/en/px-to-rem.body.html?raw";
+import info from "../../legacy/en/px-to-rem.info.html?raw";
 ---
 
-<Base lang="en" path="/en/px-to-rem.html" rawHead={head} legacyCss active="rem" alternate={{"ko":"/px-to-rem.html","en":"/en/px-to-rem.html"}} h1="PX to REM Converter" lead="Convert between px and rem based on the root font size.">
-  <Fragment set:html={body} />
+<Base lang="en" path="/en/px-to-rem.html" rawHead={head} active="rem" alternate={{"ko":"/px-to-rem.html","en":"/en/px-to-rem.html"}} h1="PX to REM Converter" lead="Convert between px and rem instantly, based on the root font size.">
+  <RemTool lang="en" />
+  <div class="doc">
+    <Fragment set:html={info} />
+  </div>
 </Base>

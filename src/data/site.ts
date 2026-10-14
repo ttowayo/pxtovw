@@ -1,7 +1,7 @@
 export type Lang = "ko" | "en";
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.0.0";
+export const VERSION = "v3.1.0";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -216,6 +216,17 @@ export const GUIDES: Record<Lang, Guide[]> = {
 };
 
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+  {
+    version: "v3.1.0",
+    date: "2026.10.14",
+    items: [
+      { ko: "PX ↔ REM, 자간, 행간 도구를 실시간 변환 방식으로 새로 제작", en: "PX ↔ REM, Letter Spacing and Line Height rebuilt with live conversion" },
+      { ko: "REM CSS 일괄 변환: @media 유지, 1px 유지, 원래 값 주석 옵션", en: "REM batch CSS: keeps @media and 1px hairlines, optional original-value comments" },
+      { ko: "자간: px·피그마 %·포토샵 VA를 동시에 em·px로 보여주고 미리보기 추가", en: "Letter spacing: px, Figma % and Photoshop VA shown as em and px, with a live preview" },
+      { ko: "행간: 피그마 % 입력과 문단 미리보기 추가", en: "Line height: Figma % input and paragraph preview" },
+      { ko: "자간·행간 소수점 0자리 설정이 적용되지 않던 오류 수정", en: "Fixed 0 decimal places being ignored in letter spacing and line height" },
+    ],
+  },
   {
     version: "v3.0.0",
     date: "2026.10.14",
