@@ -1,9 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
+import { versionAssets } from "../lib/assets";
 import head from "../legacy/aspect-ratio.head.html?raw";
 import body from "../legacy/aspect-ratio.body.html?raw";
 ---
 
 <Base lang="ko" path="/aspect-ratio.html" rawHead={head} legacyCss active="aspect-ratio" alternate={{"ko":"/aspect-ratio.html","en":"/en/aspect-ratio.html"}} h1="화면 비율 계산기 (Aspect Ratio)" lead="16:9, 4:3 등 비율에 맞는 크기와 CSS aspect-ratio를 계산합니다.">
-  <Fragment set:html={body} />
+  <Fragment set:html={versionAssets(body)} />
 </Base>
