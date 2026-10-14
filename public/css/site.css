@@ -448,27 +448,32 @@ body {
   color: var(--muted);
   font-size: 14.5px;
 }
+/* 복사 알림: 하단 광고(앵커 광고)에 가리지 않도록 화면 정중앙에 표시 */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
-  transform: translate(-50%, 20px);
-  padding: 10px 16px;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.96);
+  max-width: calc(100vw - 32px);
+  padding: 12px 20px;
   border-radius: 999px;
-  background: #111827;
+  background: rgb(17 24 39 / 0.92);
   color: #fff;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shadow-lg);
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 0.2s,
-    transform 0.2s;
-  z-index: 100;
+    opacity 0.15s,
+    transform 0.15s;
+  z-index: 1000;
 }
 .toast.show {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, -50%) scale(1);
 }
 
 /* ---------- PX ↔ VW 도구 ---------- */
