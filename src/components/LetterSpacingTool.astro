@@ -1,0 +1,205 @@
+---
+import type { Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const presets = [12, 14, 16, 18, 20, 24, 32, 48];
+
+const t = {
+  ko: {
+    font: "폰트 크기",
+    fontHint: "자간을 적용할 글자의 크기",
+    decimals: "소수점",
+    clickCopy: "복사",
+    px: "자간 px",
+    pxSub: "시안에 px로 적힌 자간",
+    figma: "피그마 %",
+    figmaSub: "Figma Letter spacing (%)",
+    ps: "포토샵·일러스트 VA",
+    psSub: "자간(트래킹) 값, 1/1000 em",
+    preview: "미리보기",
+    previewSub: "마지막으로 입력한 값이 적용됩니다.",
+    sampleText: "반응형 웹 타이포그래피 Typography 2026",
+    copy: "복사",
+    copied: "복사했습니다",
+  },
+  en: {
+    font: "Font size",
+    fontHint: "Size of the text the letter spacing applies to",
+    decimals: "Decimals",
+    clickCopy: "Copy",
+    px: "Letter spacing in px",
+    pxSub: "Tracking written in px in the design",
+    figma: "Figma %",
+    figmaSub: "Figma Letter spacing (%)",
+    ps: "Photoshop / Illustrator VA",
+    psSub: "Tracking value, 1/1000 em",
+    preview: "Preview",
+    previewSub: "Uses the last value you entered.",
+    sampleText: "Responsive web typography 2026",
+    copy: "Copy",
+    copied: "Copied",
+  },
+}[lang];
+
+const cards = [
+  { id: "px", title: t.px, sub: t.pxSub, unit: "px", placeholder: "-0.5", outs: ["em", "%"] },
+  { id: "figma", title: t.figma, sub: t.figmaSub, unit: "%", placeholder: "-2", outs: ["em", "px"] },
+  { id: "ps", title: t.ps, sub: t.psSub, unit: "VA", placeholder: "-25", outs: ["em", "px"] },
+];
+---
+
+<section class="vt" data-ls>
+  <div class="card vt-settings">
+    <div class="vt-base">
+      <label class="vt-label" for="ls-font">{t.font}</label>
+      <input id="ls-font" class="field" type="number" inputmode="decimal" min="1" step="any" value="16" title={t.fontHint} />
+      <span class="vt-label" aria-hidden="true">px</span>
+    </div>
+    <div class="vt-presets" role="group" aria-label={t.font}>
+      {presets.map((w) => <button type="button" class="chip" data-preset={w} aria-pressed={w === 16 ? "true" : "false"}>{w}</button>)}
+    </div>
+    <div class="vt-opts">
+      <label class="check">
+        {t.decimals}
+        <select id="ls-dec" class="field">
+          {[0, 1, 2, 3, 4, 5].map((d) => <option value={d} selected={d === 3}>{d}</option>)}
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="vt-trio">
+    {
+      cards.map((c, i) => (
+        <div class="card vt-card">
+          <div class="vt-card-head">
+            <h2>
+              <label for={`ls-${c.id}`}>{c.title}</label>
+            </h2>
+          </div>
+          <p class="vt-card-sub">{c.sub}</p>
+          <div class="vt-input">
+            <input id={`ls-${c.id}`} class="field" type="number" inputmode="decimal" step="any" placeholder={c.placeholder} autofocus={i === 0} />
+            <span class="unit">{c.unit}</span>
+          </div>
+          <div class="vt-results">
+            {c.outs.map((o) => (
+              <button type="button" class="vt-result is-compact" id={`ls-${c.id}-${o === "%" ? "pct" : o}`} aria-live="polite">
+                <span class="vt-result-label">{o}</span>
+                <span class="vt-result-value is-empty">0{o}</span>
+                <span class="vt-result-copy">{t.clickCopy}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="card vt-section">
+    <div class="vt-snippet-head">
+      <div>
+        <h2 class="section-title">{t.preview}</h2>
+        <p class="section-sub">{t.previewSub}</p>
+      </div>
+      <button type="button" class="btn" data-copy-target="ls-code">{t.copy}</button>
+    </div>
+    <p class="vt-preview" id="ls-preview">{t.sampleText}</p>
+    <pre class="code" id="ls-code">letter-spacing: 0em;</pre>
+  </div>
+  <div class="toast" id="ls-toast" role="status" data-label={t.copied}></div>
+</section>
+
+<script>
+  import { fmt } from "../lib/vw";
+  import { byId, copyText, loadPrefs, num, savePrefs, setResult, syncPresets } from "../lib/client";
+
+  const root = document.querySelector<HTMLElement>("[data-ls]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const fontEl = byId<HTMLInputElement>("ls-font");
+    const decEl = byId<HTMLSelectElement>("ls-dec");
+    const pxEl = byId<HTMLInputElement>("ls-px");
+    const figmaEl = byId<HTMLInputElement>("ls-figma");
+    const psEl = byId<HTMLInputElement>("ls-ps");
+    const preview = byId("ls-preview");
+    const code = byId("ls-code");
+    const toast = byId("ls-toast");
+    // 미리보기에 쓸 마지막 입력 칸
+    let last: "px" | "figma" | "ps" = "figma";
+
+    const KEY = "pxtovw.ls";
+    const saved = loadPrefs(KEY);
+    if (saved.font) fontEl.value = saved.font;
+    if (saved.dec != null) decEl.value = String(saved.dec);
+    const save = () => savePrefs(KEY, { font: fontEl.value, dec: +decEl.value });
+
+    // 각 입력을 em으로 환산
+    const toEm = {
+      px: (v: number, f: number) => v / f,
+      figma: (v: number) => v / 100,
+      ps: (v: number) => v / 1000,
+    };
+
+    function render() {
+      const f = num(fontEl) || 0;
+      const d = dec();
+      syncPresets(root, f);
+
+      const px = num(pxEl);
+      const pxEm = f && px !== null ? toEm.px(px, f) : null;
+      setResult(byId("ls-px-em"), pxEm === null ? null : fmt(pxEm, d) + "em", "0em");
+      setResult(byId("ls-px-pct"), pxEm === null ? null : fmt(pxEm * 100, Math.max(0, d - 2)) + "%", "0%");
+
+      const figma = num(figmaEl);
+      const figmaEm = figma === null ? null : toEm.figma(figma);
+      setResult(byId("ls-figma-em"), figmaEm === null ? null : fmt(figmaEm, d) + "em", "0em");
+      setResult(byId("ls-figma-px"), figmaEm === null || !f ? null : fmt(figmaEm * f, 2) + "px", "0px");
+
+      const ps = num(psEl);
+      const psEm = ps === null ? null : toEm.ps(ps);
+      setResult(byId("ls-ps-em"), psEm === null ? null : fmt(psEm, d) + "em", "0em");
+      setResult(byId("ls-ps-px"), psEm === null || !f ? null : fmt(psEm * f, 2) + "px", "0px");
+
+      const em = { px: pxEm, figma: figmaEm, ps: psEm }[last] ?? 0;
+      const emText = fmt(em, d) + "em";
+      preview.style.fontSize = `${Math.min(f || 16, 56)}px`;
+      preview.style.letterSpacing = emText;
+      code.textContent = `letter-spacing: ${emText};`;
+      save();
+    }
+    const dec = () => +decEl.value;
+
+    fontEl.addEventListener("input", render);
+    decEl.addEventListener("change", render);
+    (
+      [
+        [pxEl, "px"],
+        [figmaEl, "figma"],
+        [psEl, "ps"],
+      ] as const
+    ).forEach(([el, key]) =>
+      el.addEventListener("input", () => {
+        last = key;
+        render();
+      }),
+    );
+    root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((p) =>
+      p.addEventListener("click", () => {
+        fontEl.value = p.dataset.preset!;
+        render();
+      }),
+    );
+    root.querySelectorAll<HTMLElement>(".vt-result").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.value || "", toast)));
+    root.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((b) =>
+      b.addEventListener("click", () => copyText(byId(b.dataset.copyTarget!).textContent || "", toast)),
+    );
+
+    render();
+  }
+</script>

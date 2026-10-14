@@ -1,0 +1,29 @@
+<section class="tool-info-section">
+        <h2>Letter Spacing Conversion Guide: Match Your Design Exactly</h2>
+        <p>This <strong>letter spacing converter</strong> translates the tracking values used in Figma, Photoshop, and Illustrator into CSS <code>letter-spacing</code> values. Every design tool measures letter spacing differently, which makes handoff confusing — this tool resolves all of them into clean CSS in one step.</p>
+
+        <h3>1. Conversion formulas per design tool</h3>
+        <ul>
+          <li><strong>Photoshop/Illustrator (VA tracking)</strong>: VA value ÷ 1000 = em. Example: tracking -25 → <code>letter-spacing: -0.025em</code></li>
+          <li><strong>Figma (%)</strong>: % value ÷ 100 = em. Example: -2% → <code>letter-spacing: -0.02em</code></li>
+          <li><strong>Figma/Sketch (px)</strong>: px value ÷ font size (px) = em. Example: -0.5px on a 16px font → <code>letter-spacing: -0.031em</code></li>
+        </ul>
+
+        <h3>2. Why should letter-spacing be in em?</h3>
+        <p>Letter spacing looks natural when it stays proportional to the font size. Setting it in em preserves that ratio automatically, so the typographic density stays consistent even when font sizes change across responsive breakpoints. A fixed px value tends to look too tight on large headings and too loose on small captions.</p>
+
+        <h3>3. Practical letter spacing tips</h3>
+        <p>Many modern sans-serif fonts (such as Noto Sans or Pretendard) ship with fairly loose default spacing, so body text often reads better with a slightly negative value around <code>-0.02em to -0.05em</code>. Large display text usually needs even tighter spacing to look visually balanced. In contrast, all-caps labels and buttons are easier to read with wider spacing, typically <code>0.05em to 0.1em</code>.</p>
+      </section>
+
+      <section class="tool-info-section">
+        <h2>Frequently Asked Questions</h2>
+        <h3>Q. How do I convert Photoshop tracking (VA) to CSS?</h3>
+        <p>Divide the Photoshop or Illustrator tracking value by 1000 to get em. A tracking of -25 is letter-spacing: -0.025em.</p>
+        <h3>Q. How do I convert Figma letter spacing % to CSS?</h3>
+        <p>Divide the Figma percentage by 100 to get em. -2% is letter-spacing: -0.02em.</p>
+        <h3>Q. Should letter-spacing use px or em?</h3>
+        <p>Use em. The spacing ratio is preserved automatically whenever the font size changes.</p>
+        <h3>Q. What is a good default letter-spacing value for body text?</h3>
+        <p>For most sans-serif body text, a slightly negative value between -0.02em and -0.05em works well. Headings are often set tighter than body text.</p>
+      </section>

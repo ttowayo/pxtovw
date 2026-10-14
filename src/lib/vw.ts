@@ -8,11 +8,17 @@ export function fmt(n: number, decimals: number): string {
 export const pxToVw = (px: number, base: number) => (px / base) * 100;
 export const vwToPx = (vw: number, base: number) => (vw * base) / 100;
 
-export interface CssOptions {
-  direction: "px-vw" | "vw-px";
-  base: number;
+export const pxToRem = (px: number, root: number) => px / root;
+export const remToPx = (rem: number, root: number) => rem * root;
+
+export interface UnitCssOptions {
+  /** 찾을 단위 (예: "px") */
+  from: string;
+  /** 바꿀 단위 (예: "vw") */
+  to: string;
+  convert: (n: number) => number;
   decimals: number;
-  /** 절댓값이 이 값 이하인 px는 변환하지 않음 (1px 보더 등). 0이면 모두 변환 */
+  /** from이 px일 때, 절댓값이 이 값 이하인 px는 변환하지 않음 (1px 보더 등). 0이면 모두 변환 */
   keepBelow: number;
   /** 변환한 선언 뒤에 원래 값을 주석으로 남김 */
   comment: boolean;
@@ -20,31 +26,44 @@ export interface CssOptions {
   onlyChanged: boolean;
 }
 
+export interface CssOptions extends Omit<UnitCssOptions, "from" | "to" | "convert"> {
+  direction: "px-vw" | "vw-px";
+  base: number;
+}
+
 // 식별자 중간(예: icon-12px, --space-8px)은 건너뛰고, 음수(-12px)는 부호까지 포함
 const NUM = String.raw`(?<![\w.\-])(-?\d*\.?\d+)`;
 
 /** 선언 값 안의 단위를 변환. 변환한 값이 없으면 null */
-function convertValue(value: string, o: CssOptions): string | null {
-  const from = o.direction === "px-vw" ? "px" : "vw";
-  const to = o.direction === "px-vw" ? "vw" : "px";
-  const re = new RegExp(NUM + from + String.raw`\b`, "g");
+function convertValue(value: string, o: UnitCssOptions): string | null {
+  const re = new RegExp(NUM + o.from + String.raw`\b`, "g");
   let changed = false;
   const out = value.replace(re, (m, num: string) => {
     const n = parseFloat(num);
-    if (o.direction === "px-vw" && o.keepBelow > 0 && Math.abs(n) <= o.keepBelow) return m;
+    if (o.from === "px" && o.keepBelow > 0 && Math.abs(n) <= o.keepBelow) return m;
     changed = true;
-    const v = o.direction === "px-vw" ? pxToVw(n, o.base) : vwToPx(n, o.base);
-    return fmt(v, o.decimals) + to;
+    return fmt(o.convert(n), o.decimals) + o.to;
   });
   return changed ? out : null;
 }
 
-/**
- * CSS 코드 안의 px ↔ vw 값을 일괄 변환.
- * 주석과 @media 등 at-rule 조건부는 그대로 두고, 선언(속성: 값) 단위로 처리한다.
- */
+/** CSS 코드 안의 px ↔ vw 값을 일괄 변환 */
 export function convertCss(css: string, o: CssOptions): string {
   if (!o.base) return css;
+  const toVw = o.direction === "px-vw";
+  return convertCssUnits(css, {
+    ...o,
+    from: toVw ? "px" : "vw",
+    to: toVw ? "vw" : "px",
+    convert: (n) => (toVw ? pxToVw(n, o.base) : vwToPx(n, o.base)),
+  });
+}
+
+/**
+ * CSS 코드 안의 단위를 일괄 변환.
+ * 주석과 @media 등 at-rule 조건부는 그대로 두고, 선언(속성: 값) 단위로 처리한다.
+ */
+export function convertCssUnits(css: string, o: UnitCssOptions): string {
   // 1 주석 | 2 at-rule 조건부 | 3 구두점 | 4 공백 | 5 그 밖의 텍스트(셀렉터 또는 선언)
   const token = /(\/\*[\s\S]*?\*\/)|(@[^{;]*)|([{};])|(\s+)|((?:[^{};/\s]|\/(?!\*))(?:[^{};/]|\/(?!\*))*)/g;
   const hasBlocks = css.includes("{");
@@ -118,7 +137,7 @@ function nextSignificant(css: string, i: number) {
   return "";
 }
 
-function convertDeclaration(decl: string, o: CssOptions) {
+function convertDeclaration(decl: string, o: UnitCssOptions) {
   const i = decl.indexOf(":");
   const value = decl.slice(i + 1);
   const v = convertValue(value, o);
