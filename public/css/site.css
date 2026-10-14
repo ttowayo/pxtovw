@@ -1251,3 +1251,10 @@ body.is-legacy,
   padding-top: 10px;
   padding-bottom: 10px;
 }
+
+/* 로고: 파비콘과 같은 SVG 사용 */
+img.sh-logo-mark {
+  display: block;
+  background: none;
+  border-radius: 0;
+}
