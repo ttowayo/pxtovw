@@ -1,0 +1,11 @@
+# 빌드 결과 파일명에 해시가 붙는 자산은 1년 캐시
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# ?v= 버전이 붙는 CSS·JS와 이미지는 1일 캐시
+/css/*
+  Cache-Control: public, max-age=86400
+/js/*
+  Cache-Control: public, max-age=86400
+/img/*
+  Cache-Control: public, max-age=86400

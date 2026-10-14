@@ -21,6 +21,8 @@ interface Props {
   legacyCss?: boolean;
   /** 상단 메뉴에서 활성 표시할 도구 id */
   active?: string;
+  /** 검색 결과에 노출하지 않음 (404 등) */
+  noindex?: boolean;
   /** 페이지 제목 영역 (기존 도구 페이지용) */
   h1?: string;
   lead?: string;
@@ -40,6 +42,7 @@ const {
   active,
   h1,
   lead,
+  noindex = false,
 } = Astro.props;
 
 const canonical = SITE_URL + path;
@@ -75,7 +78,7 @@ const siteName = lang === "ko" ? "PX to VW 변환기 - 반응형 웹 개발 도�
           <meta name="twitter:title" content={title} />
           <meta name="twitter:description" content={description} />
           <meta name="twitter:image" content={SITE_URL + ogImage} />
-          <meta name="robots" content="index, follow" />
+          <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
           {jsonLd.map((data) => (
             <script type="application/ld+json" set:html={JSON.stringify(data)} />
           ))}
