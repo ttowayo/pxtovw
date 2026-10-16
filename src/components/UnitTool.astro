@@ -1,0 +1,399 @@
+---
+import { PRESET_WIDTHS, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const UNITS = ["px", "vw", "rem", "em", "pct", "pt"] as const;
+const SUFFIX: Record<(typeof UNITS)[number], string> = { px: "px", vw: "vw", rem: "rem", em: "em", pct: "%", pt: "pt" };
+
+const t = {
+  ko: {
+    base: "기준 너비",
+    baseHint: "vw 계산 기준이 되는 시안(아트보드) 너비",
+    root: "루트 폰트",
+    rootHint: "rem 계산 기준. html의 font-size (브라우저 기본값 16px)",
+    parent: "부모 폰트",
+    parentHint: "em 계산 기준. 부모 요소의 font-size",
+    pw: "부모 너비",
+    pwHint: "% 계산 기준. 부모 요소의 너비",
+    decimals: "소수점",
+    share: "링크 복사",
+    title: "값 하나를 모든 단위로",
+    sub: "어느 칸에 입력해도 나머지 단위가 바로 계산됩니다.",
+    copy: "복사",
+    copyAll: "전체 복사",
+    clear: "지우기",
+    copied: "복사했습니다",
+    quick: "자주 쓰는 값",
+    quickSub: "현재 설정 기준으로 계산한 표입니다. 값을 클릭하면 복사됩니다.",
+    units: { px: "픽셀", vw: "뷰포트 너비 기준", rem: "루트 폰트 기준", em: "부모 폰트 기준", pct: "부모 너비 기준", pt: "포인트" },
+  },
+  en: {
+    base: "Base width",
+    baseHint: "Artboard width used for vw",
+    root: "Root font",
+    rootHint: "Used for rem: the html font-size (16px by default)",
+    parent: "Parent font",
+    parentHint: "Used for em: the font-size of the parent element",
+    pw: "Parent width",
+    pwHint: "Used for %: the width of the parent element",
+    decimals: "Decimals",
+    share: "Copy link",
+    title: "One value, every unit",
+    sub: "Type into any field and the other units update instantly.",
+    copy: "Copy",
+    copyAll: "Copy all",
+    clear: "Clear",
+    copied: "Copied",
+    quick: "Common values",
+    quickSub: "Calculated with the current settings. Click a value to copy it.",
+    units: { px: "pixels", vw: "of viewport width", rem: "of root font", em: "of parent font", pct: "of parent width", pt: "points" },
+  },
+}[lang];
+---
+
+<section class="vt" data-ut>
+  <div class="card vt-settings">
+    <div class="vt-base">
+      <label class="vt-label" for="ut-base">{t.base}</label>
+      <input id="ut-base" class="field" type="number" inputmode="numeric" min="1" value="1920" title={t.baseHint} />
+      <span class="vt-label" aria-hidden="true">px</span>
+    </div>
+    <div class="vt-presets" role="group" aria-label={t.baseHint}>
+      {PRESET_WIDTHS.map((w) => <button type="button" class="chip" data-preset={w} aria-pressed={w === 1920 ? "true" : "false"}>{w}</button>)}
+    </div>
+    <div class="ut-bases">
+      <div class="vt-base">
+        <label class="vt-label" for="ut-root">{t.root}</label>
+        <input id="ut-root" class="field ut-small" type="number" inputmode="decimal" min="1" step="any" value="16" title={t.rootHint} />
+        <span class="vt-label" aria-hidden="true">px</span>
+      </div>
+      <div class="vt-base">
+        <label class="vt-label" for="ut-parent">{t.parent}</label>
+        <input id="ut-parent" class="field ut-small" type="number" inputmode="decimal" min="1" step="any" value="16" title={t.parentHint} />
+        <span class="vt-label" aria-hidden="true">px</span>
+      </div>
+      <div class="vt-base">
+        <label class="vt-label" for="ut-pw">{t.pw}</label>
+        <input id="ut-pw" class="field ut-small" type="number" inputmode="numeric" min="1" value="1920" title={t.pwHint} />
+        <span class="vt-label" aria-hidden="true">px</span>
+      </div>
+    </div>
+    <div class="vt-opts">
+      <label class="check">
+        {t.decimals}
+        <select id="ut-dec" class="field">
+          {[0, 1, 2, 3, 4, 5].map((d) => <option value={d} selected={d === 3}>{d}</option>)}
+        </select>
+      </label>
+      <button type="button" class="btn" id="ut-share">{t.share}</button>
+    </div>
+  </div>
+
+  <div class="card vt-section">
+    <h2 class="section-title">{t.title}</h2>
+    <p class="section-sub">{t.sub}</p>
+    <div class="ut-grid">
+      {
+        UNITS.map((u) => (
+          <div class="ut-cell">
+            <div class="ut-cell-head">
+              <label for={`ut-${u}`}>
+                <b>{SUFFIX[u]}</b> <span>{t.units[u]}</span>
+              </label>
+              <button type="button" class="ut-copy" data-copy={u}>
+                {t.copy}
+              </button>
+            </div>
+            <div class="vt-input">
+              <input id={`ut-${u}`} class="field" type="number" inputmode="decimal" step="any" data-unit={u} placeholder={u === "px" ? "24" : "0"} autofocus={u === "px"} />
+              <span class="unit">{SUFFIX[u]}</span>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <p class="vt-formula" id="ut-formula"></p>
+    <div class="vt-actions">
+      <button type="button" class="btn btn-primary" id="ut-copy-all">{t.copyAll}</button>
+      <button type="button" class="btn" id="ut-clear">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="card vt-section">
+    <h2 class="section-title">{t.quick}</h2>
+    <p class="section-sub">{t.quickSub}</p>
+    <div class="table-scroll">
+      <table class="cv-table ut-table">
+        <thead>
+          <tr>
+            <th scope="col">px</th>
+            <th scope="col">vw</th>
+            <th scope="col">rem</th>
+            <th scope="col">em</th>
+            <th scope="col">%</th>
+            <th scope="col">pt</th>
+          </tr>
+        </thead>
+        <tbody id="ut-quick"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="toast" id="ut-toast" role="status" data-label={t.copied}></div>
+</section>
+
+<style is:global>
+  .ut-bases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .vt-base .field.ut-small {
+    width: 72px;
+    height: 34px;
+    padding: 0 8px;
+    font-weight: 600;
+  }
+  .ut-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .ut-cell-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .ut-cell-head label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ut-cell-head label b {
+    font-size: 14px;
+    color: var(--text);
+    margin-right: 2px;
+  }
+  .ut-copy {
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ut-copy:hover {
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .ut-cell .vt-input input {
+    height: 52px;
+    font-size: 22px;
+  }
+  .ut-cell.is-source .vt-input input {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .ut-table td {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--accent-ink);
+    cursor: pointer;
+  }
+  .ut-table td:first-child {
+    font-family: var(--font);
+    color: var(--text);
+    cursor: default;
+  }
+  .ut-table td:not(:first-child):hover {
+    background: var(--accent-soft);
+  }
+  .table-scroll .cv-table.ut-table {
+    min-width: 560px;
+  }
+  @media (max-width: 860px) {
+    .ut-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 520px) {
+    .ut-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  import { fmt, TABLE_PX } from "../lib/vw";
+  import { byId, copyText, loadPrefs, num, savePrefs, syncPresets } from "../lib/client";
+
+  type Unit = "px" | "vw" | "rem" | "em" | "pct" | "pt";
+  const UNITS: Unit[] = ["px", "vw", "rem", "em", "pct", "pt"];
+  const SUFFIX: Record<Unit, string> = { px: "px", vw: "vw", rem: "rem", em: "em", pct: "%", pt: "pt" };
+
+  const root = document.querySelector<HTMLElement>("[data-ut]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const baseEl = byId<HTMLInputElement>("ut-base");
+    const rootEl = byId<HTMLInputElement>("ut-root");
+    const parentEl = byId<HTMLInputElement>("ut-parent");
+    const pwEl = byId<HTMLInputElement>("ut-pw");
+    const decEl = byId<HTMLSelectElement>("ut-dec");
+    const toast = byId("ut-toast");
+    const quick = byId("ut-quick");
+    const formula = byId("ut-formula");
+    const inputs = Object.fromEntries(UNITS.map((u) => [u, byId<HTMLInputElement>(`ut-${u}`)])) as Record<Unit, HTMLInputElement>;
+    let source: Unit = "px";
+
+    // ---- 설정 불러오기: URL > 저장값 > 기본값 ----
+    const KEY = "pxtovw.unit";
+    const saved = loadPrefs(KEY);
+    if (saved.base) baseEl.value = saved.base;
+    if (saved.root) rootEl.value = saved.root;
+    if (saved.parent) parentEl.value = saved.parent;
+    if (saved.pw) pwEl.value = saved.pw;
+    if (saved.dec != null) decEl.value = String(saved.dec);
+    const q = new URLSearchParams(location.search);
+    if (q.get("base")) baseEl.value = q.get("base")!;
+    if (q.get("px")) inputs.px.value = q.get("px")!;
+
+    const save = () => savePrefs(KEY, { base: baseEl.value, root: rootEl.value, parent: parentEl.value, pw: pwEl.value, dec: +decEl.value });
+    const ctx = () => ({ base: num(baseEl) || 0, root: num(rootEl) || 0, parent: num(parentEl) || 0, pw: num(pwEl) || 0 });
+    const dec = () => +decEl.value;
+
+    function toPx(u: Unit, v: number) {
+      const c = ctx();
+      switch (u) {
+        case "px":
+          return v;
+        case "vw":
+          return (v * c.base) / 100;
+        case "rem":
+          return v * c.root;
+        case "em":
+          return v * c.parent;
+        case "pct":
+          return (v * c.pw) / 100;
+        case "pt":
+          return v / 0.75;
+      }
+    }
+
+    function fromPx(u: Unit, px: number) {
+      const c = ctx();
+      switch (u) {
+        case "px":
+          return px;
+        case "vw":
+          return c.base ? (px / c.base) * 100 : NaN;
+        case "rem":
+          return c.root ? px / c.root : NaN;
+        case "em":
+          return c.parent ? px / c.parent : NaN;
+        case "pct":
+          return c.pw ? (px / c.pw) * 100 : NaN;
+        case "pt":
+          return px * 0.75;
+      }
+    }
+
+    /** 현재 입력 기준 px 값. 비어 있으면 null */
+    function currentPx() {
+      const v = num(inputs[source]);
+      if (v === null) return null;
+      const px = toPx(source, v);
+      return Number.isFinite(px) ? px : null;
+    }
+
+    function render() {
+      syncPresets(root, num(baseEl) || 0);
+      const px = currentPx();
+      UNITS.forEach((u) => {
+        inputs[u].closest(".ut-cell")!.classList.toggle("is-source", u === source);
+        if (u === source) return;
+        inputs[u].value = px === null ? "" : fmt(fromPx(u, px), dec());
+      });
+      const c = ctx();
+      formula.textContent =
+        px === null
+          ? ""
+          : `${fmt(px, 4)}px → ÷ ${c.base} × 100 = ${fmt(fromPx("vw", px), 4)}vw · ÷ ${c.root} = ${fmt(fromPx("rem", px), 4)}rem · ÷ ${c.parent} = ${fmt(fromPx("em", px), 4)}em · ÷ ${c.pw} × 100 = ${fmt(fromPx("pct", px), 4)}% · × 0.75 = ${fmt(fromPx("pt", px), 4)}pt`;
+      renderQuick();
+      save();
+    }
+
+    function renderQuick() {
+      const d = dec();
+      quick.innerHTML = TABLE_PX.slice(0, 32)
+        .map((p) => {
+          const cells = UNITS.slice(1)
+            .map((u) => {
+              const v = fmt(fromPx(u, p), d);
+              const s = v ? v + SUFFIX[u] : "–";
+              return `<td data-value="${s}">${s}</td>`;
+            })
+            .join("");
+          return `<tr><td>${p}px</td>${cells}</tr>`;
+        })
+        .join("");
+    }
+
+    function lineOf() {
+      const px = currentPx();
+      if (px === null) return "";
+      return UNITS.map((u) => (u === source ? inputs[u].value : fmt(fromPx(u, px), dec())) + SUFFIX[u]).join(" = ");
+    }
+
+    // ---- 이벤트 ----
+    UNITS.forEach((u) =>
+      inputs[u].addEventListener("input", () => {
+        source = u;
+        render();
+      }),
+    );
+    [baseEl, rootEl, parentEl, pwEl].forEach((el) => el.addEventListener("input", render));
+    decEl.addEventListener("change", render);
+    root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((p) =>
+      p.addEventListener("click", () => {
+        baseEl.value = p.dataset.preset!;
+        render();
+      }),
+    );
+    root.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const u = b.dataset.copy as Unit;
+        if (inputs[u].value) copyText(inputs[u].value + SUFFIX[u], toast);
+      }),
+    );
+    byId("ut-copy-all").addEventListener("click", () => copyText(lineOf(), toast));
+    byId("ut-clear").addEventListener("click", () => {
+      UNITS.forEach((u) => (inputs[u].value = ""));
+      source = "px";
+      render();
+      inputs.px.focus();
+    });
+    quick.addEventListener("click", (e) => {
+      const td = (e.target as HTMLElement).closest<HTMLElement>("td[data-value]");
+      if (td && td.dataset.value !== "–") copyText(td.dataset.value!, toast);
+    });
+    byId("ut-share").addEventListener("click", () => {
+      const url = new URL(location.origin + location.pathname);
+      url.searchParams.set("base", baseEl.value);
+      if (inputs.px.value) url.searchParams.set("px", inputs.px.value);
+      copyText(url.toString(), toast);
+    });
+
+    render();
+  }
+</script>

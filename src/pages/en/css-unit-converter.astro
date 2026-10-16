@@ -1,0 +1,168 @@
+---
+import Base from "../../layouts/Base.astro";
+import UnitTool from "../../components/UnitTool.astro";
+import { GUIDES, TOOLS, SITE_URL, toolHref } from "../../data/site";
+
+const faq = [
+  {
+    q: "How do I convert px to vw?",
+    a: "vw = px ÷ base width × 100. On a 1920px design, 24px is 24 ÷ 1920 × 100 = 1.25vw. Use the artboard width of your design file as the base.",
+  },
+  {
+    q: "How do I convert px to rem?",
+    a: "rem = px ÷ root font size. With the browser default of 16px, 24px is 1.5rem. If your project sets html { font-size: 62.5% }, change the root font to 10.",
+  },
+  {
+    q: "What is the difference between em and rem?",
+    a: "rem is relative to the font size of the html element; em is relative to the font size of the parent element. If the parent font is 20px, 24px is 1.2em, but with a 16px root it is 1.5rem. em compounds in nested elements, so rem is safer for global sizes.",
+  },
+  {
+    q: "How do pt and px relate?",
+    a: "CSS defines 1in = 96px = 72pt, so 1px = 0.75pt and 1pt = 1.333px. Use this ratio to move values from Photoshop or Illustrator documents and print stylesheets to the web.",
+  },
+  {
+    q: "What is % relative to?",
+    a: "For width, padding and margin, % is relative to the width of the parent element, so enter that width in Parent width. For font-size, % is relative to the parent font size and equals the em value (1em = 100%).",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "CSS Unit Converter",
+    url: SITE_URL + "/en/css-unit-converter.html",
+    description: "Convert a px value to vw, rem, em, % and pt at once. Type into any unit and the others update instantly.",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "All",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "PX to VW Converter", item: SITE_URL + "/en/" },
+      { "@type": "ListItem", position: 2, name: "CSS Unit Converter", item: SITE_URL + "/en/css-unit-converter.html" },
+    ],
+  },
+];
+
+const formulas = [
+  { unit: "vw", to: "px ÷ base width × 100", from: "vw × base width ÷ 100", basis: "Viewport (artboard) width" },
+  { unit: "rem", to: "px ÷ root font", from: "rem × root font", basis: "html font-size (16px by default)" },
+  { unit: "em", to: "px ÷ parent font", from: "em × parent font", basis: "font-size of the parent element" },
+  { unit: "%", to: "px ÷ parent width × 100", from: "% × parent width ÷ 100", basis: "Width of the parent element" },
+  { unit: "pt", to: "px × 0.75", from: "pt ÷ 0.75", basis: "Fixed ratio (96px = 72pt)" },
+];
+
+const unitTools = TOOLS.filter((t) => t.group === "units" && t.id !== "unit");
+const reading = GUIDES.en;
+---
+
+<Base
+  lang="en"
+  path="/en/css-unit-converter.html"
+  title="CSS Unit Converter | px to vw, rem, em, % and pt at Once"
+  description="Free CSS unit converter: turn one px value into vw, rem, em, % and pt at the same time. Set your base width, root font and parent font, then type into any unit."
+  keywords="css unit converter, px to vw, px to rem, px to em, px to percent, pt to px, css units calculator, convert css units"
+  alternate={{ ko: "/css-unit-converter.html", en: "/en/css-unit-converter.html" }}
+  jsonLd={jsonLd}
+  active="unit"
+>
+  <div class="page-hero">
+    <p class="eyebrow">CSS units calculator</p>
+    <h1>CSS Unit Converter</h1>
+    <p>Turn one px value into vw, rem, em, % and pt at once. Your base width and font settings are saved automatically.</p>
+  </div>
+
+  <UnitTool lang="en" />
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>Conversion formulas</h2>
+      <div class="table-scroll">
+        <table class="cv-table">
+          <thead>
+            <tr>
+              <th scope="col">Unit</th>
+              <th scope="col">px → unit</th>
+              <th scope="col">unit → px</th>
+              <th scope="col">Relative to</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              formulas.map((f) => (
+                <tr>
+                  <td>{f.unit}</td>
+                  <td>{f.to}</td>
+                  <td>{f.from}</td>
+                  <td>{f.basis}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>For example, on a 1920px design with a 16px root, 24px equals 1.25vw = 1.5rem = 1.5em = 18pt.</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>Which unit should I use?</h2>
+      <ul>
+        <li><strong>px</strong>: borders, shadows and icons that must stay crisp regardless of screen size. Leave 1px borders alone.</li>
+        <li><strong>rem</strong>: the default for font sizes, spacing and component sizes. Browser font settings and zoom carry through, which is better for accessibility.</li>
+        <li><strong>em</strong>: icon sizes and button padding that should scale with the text. It compounds when nested, so avoid it for global sizes.</li>
+        <li><strong>vw</strong>: hero sections, large headings and section spacing that should scale with the viewport. For text, pair it with <a href="/en/clamp-generator.html">clamp()</a> to set minimum and maximum sizes.</li>
+        <li><strong>%</strong>: fluid layout widths relative to the parent, and image max-width.</li>
+        <li><strong>pt</strong>: print stylesheets and values coming from Photoshop or Illustrator documents.</li>
+      </ul>
+    </section>
+
+    <section class="card doc-block">
+      <h2>Dedicated converters</h2>
+      <p>Batch CSS conversion and SCSS functions live in the dedicated tool for each unit.</p>
+      <div class="link-grid">
+        {
+          unitTools.map((t) => (
+            <a class="link-card" href={toolHref(t, "en")}>
+              <strong>{t.label.en}</strong>
+              <span>{t.desc.en}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>Frequently asked questions</h2>
+      {
+        faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>Further reading</h2>
+      <div class="link-grid">
+        {
+          reading.map((g) => (
+            <a class="link-card" href={g.href}>
+              <strong>{g.title}</strong>
+              <span>{g.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>
