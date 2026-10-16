@@ -1,0 +1,168 @@
+---
+import Base from "../layouts/Base.astro";
+import UnitTool from "../components/UnitTool.astro";
+import { GUIDES, TOOLS, SITE_URL } from "../data/site";
+
+const faq = [
+  {
+    q: "px를 vw로 바꾸는 공식은 무엇인가요?",
+    a: "vw = px ÷ 기준 너비 × 100입니다. 1920px 시안의 24px는 24 ÷ 1920 × 100 = 1.25vw입니다. 기준 너비에는 디자인 시안의 아트보드 너비를 넣습니다.",
+  },
+  {
+    q: "px를 rem으로 바꾸는 공식은 무엇인가요?",
+    a: "rem = px ÷ 루트 폰트 크기입니다. 브라우저 기본값인 16px 기준으로 24px는 1.5rem입니다. html에 font-size: 62.5%를 쓰는 프로젝트라면 루트 폰트를 10으로 바꾸세요.",
+  },
+  {
+    q: "em과 rem은 무엇이 다른가요?",
+    a: "rem은 html 요소의 폰트 크기, em은 부모 요소의 폰트 크기를 기준으로 합니다. 부모 폰트가 20px이면 24px는 1.2em이지만, 루트가 16px이면 1.5rem입니다. 중첩된 요소에서 em은 누적되므로 전역 크기에는 rem을 쓰는 편이 안전합니다.",
+  },
+  {
+    q: "pt와 px는 어떻게 변환하나요?",
+    a: "CSS에서 1in = 96px = 72pt로 정의되어 1px = 0.75pt, 1pt = 1.333px입니다. 포토샵·일러스트레이터 문서나 인쇄용 CSS의 pt 값을 웹 px로 옮길 때 이 비율을 씁니다.",
+  },
+  {
+    q: "%는 무엇을 기준으로 계산하나요?",
+    a: "width·padding·margin의 %는 부모 요소의 너비 기준입니다. 이 변환기의 부모 너비에 부모 요소 너비를 넣으면 됩니다. font-size의 %는 부모 폰트 크기 기준이므로 em 값과 같습니다(1em = 100%).",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "CSS 단위 변환기",
+    url: SITE_URL + "/css-unit-converter.html",
+    description: "px 값을 vw·rem·em·%·pt로 한 번에 변환하는 CSS 단위 변환기입니다. 어느 단위를 입력해도 나머지 단위가 바로 계산됩니다.",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "All",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "PX to VW 변환기", item: SITE_URL + "/" },
+      { "@type": "ListItem", position: 2, name: "CSS 단위 변환기", item: SITE_URL + "/css-unit-converter.html" },
+    ],
+  },
+];
+
+const formulas = [
+  { unit: "vw", to: "px ÷ 기준 너비 × 100", from: "vw × 기준 너비 ÷ 100", basis: "뷰포트(시안) 너비" },
+  { unit: "rem", to: "px ÷ 루트 폰트", from: "rem × 루트 폰트", basis: "html의 font-size (기본 16px)" },
+  { unit: "em", to: "px ÷ 부모 폰트", from: "em × 부모 폰트", basis: "부모 요소의 font-size" },
+  { unit: "%", to: "px ÷ 부모 너비 × 100", from: "% × 부모 너비 ÷ 100", basis: "부모 요소의 너비" },
+  { unit: "pt", to: "px × 0.75", from: "pt ÷ 0.75", basis: "고정 비율 (96px = 72pt)" },
+];
+
+const unitTools = TOOLS.filter((t) => t.group === "units" && t.id !== "unit");
+const reading = GUIDES.ko.filter((g) => ["/blog-css-units.html", "/blog-css-best-practices.html", "/blog-viewport-units.html"].includes(g.href));
+---
+
+<Base
+  lang="ko"
+  path="/css-unit-converter.html"
+  title="CSS 단위 변환기 | px ↔ vw · rem · em · % · pt 한 번에 변환"
+  description="px 값 하나를 vw, rem, em, %, pt로 동시에 변환하는 무료 CSS 단위 변환기. 기준 너비·루트 폰트·부모 폰트를 설정하고 어느 단위를 입력해도 나머지가 바로 계산됩니다."
+  keywords="css 단위 변환기, css unit converter, px 변환기, px vw rem em 변환, px rem 변환, px em 변환, pt px 변환, css 단위 계산기, 단위 변환 css"
+  alternate={{ ko: "/css-unit-converter.html", en: "/en/css-unit-converter.html" }}
+  jsonLd={jsonLd}
+  active="unit"
+>
+  <div class="page-hero">
+    <p class="eyebrow">CSS 단위 계산기</p>
+    <h1>CSS 단위 변환기</h1>
+    <p>px 값 하나를 vw·rem·em·%·pt로 한 번에 바꿉니다. 기준 너비와 폰트 설정은 자동으로 저장됩니다.</p>
+  </div>
+
+  <UnitTool lang="ko" />
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>단위별 변환 공식</h2>
+      <div class="table-scroll">
+        <table class="cv-table">
+          <thead>
+            <tr>
+              <th scope="col">단위</th>
+              <th scope="col">px → 단위</th>
+              <th scope="col">단위 → px</th>
+              <th scope="col">기준</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              formulas.map((f) => (
+                <tr>
+                  <td>{f.unit}</td>
+                  <td>{f.to}</td>
+                  <td>{f.from}</td>
+                  <td>{f.basis}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>예를 들어 1920px 시안·루트 16px 기준으로 24px는 1.25vw = 1.5rem = 1.5em = 18pt입니다.</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>어떤 단위를 언제 쓰나요?</h2>
+      <ul>
+        <li><strong>px</strong>: 보더, 그림자, 아이콘처럼 화면 크기와 관계없이 선명해야 하는 값. 1px 보더는 변환하지 말고 그대로 두세요.</li>
+        <li><strong>rem</strong>: 글자 크기, 여백, 컴포넌트 크기의 기본 단위. 사용자의 브라우저 글꼴 설정과 확대가 그대로 반영되어 접근성에 유리합니다.</li>
+        <li><strong>em</strong>: 아이콘 크기나 버튼 패딩처럼 글자 크기에 비례해야 하는 값. 중첩되면 누적되므로 전역 크기에는 쓰지 않습니다.</li>
+        <li><strong>vw</strong>: 히어로 섹션, 큰 제목, 섹션 여백처럼 화면 너비에 비례해야 하는 값. 글자에는 <a href="/clamp-generator.html">clamp()</a>로 최소·최대를 함께 지정하세요.</li>
+        <li><strong>%</strong>: 부모 요소 기준의 유동 레이아웃 폭, 이미지 max-width.</li>
+        <li><strong>pt</strong>: 인쇄용 스타일시트와 포토샵·일러스트레이터 문서의 값을 옮길 때.</li>
+      </ul>
+    </section>
+
+    <section class="card doc-block">
+      <h2>단위별 전용 도구</h2>
+      <p>CSS 코드 전체를 한 번에 바꾸는 일괄 변환과 SCSS 함수는 각 단위의 전용 도구에 있습니다.</p>
+      <div class="link-grid">
+        {
+          unitTools.map((t) => (
+            <a class="link-card" href={t.href}>
+              <strong>{t.label.ko}</strong>
+              <span>{t.desc.ko}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>자주 묻는 질문</h2>
+      {
+        faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>더 읽어보기</h2>
+      <div class="link-grid">
+        {
+          reading.map((g) => (
+            <a class="link-card" href={g.href}>
+              <strong>{g.title}</strong>
+              <span>{g.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>

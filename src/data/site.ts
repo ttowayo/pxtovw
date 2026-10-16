@@ -1,7 +1,7 @@
 export type Lang = "ko" | "en";
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.3.1";
+export const VERSION = "v3.4.0";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -72,6 +72,14 @@ export const TOOLS: Tool[] = [
     primary: true,
     label: { ko: "Clamp", en: "Clamp" },
     desc: { ko: "반응형 폰트 clamp() 생성", en: "Fluid clamp() generator" },
+  },
+  {
+    id: "unit",
+    href: "/css-unit-converter.html",
+    enHref: "/en/css-unit-converter.html",
+    group: "units",
+    label: { ko: "CSS 단위 변환기", en: "CSS Unit Converter" },
+    desc: { ko: "px ↔ vw·rem·em·%·pt 한 번에", en: "px ↔ vw, rem, em, %, pt at once" },
   },
   {
     id: "flexbox",
@@ -162,31 +170,34 @@ export interface Base {
   width: number;
   /** 변환표 페이지 소개 문구 */
   note: string;
+  /** 영문 변환표 페이지 소개 문구 */
+  noteEn: string;
   kind: "mobile" | "tablet" | "desktop";
 }
 
 export const BASES: Base[] = [
-  { width: 320, kind: "mobile", note: "가장 작은 모바일 화면(구형 iPhone SE 등)까지 대응할 때 쓰는 최소 기준입니다." },
-  { width: 360, kind: "mobile", note: "갤럭시 등 안드로이드 기기의 대표 CSS 너비로, 국내 모바일 시안에서 가장 많이 쓰는 기준입니다." },
-  { width: 375, kind: "mobile", note: "iPhone SE·mini 계열 너비로, 모바일 시안의 오랜 표준 아트보드 크기입니다." },
-  { width: 390, kind: "mobile", note: "iPhone 12~14 계열 너비로, 최근 iOS 기준 모바일 시안에서 자주 쓰입니다." },
-  { width: 393, kind: "mobile", note: "iPhone 15·16 계열 너비로, 피그마 최신 iPhone 프레임 기준입니다." },
-  { width: 412, kind: "mobile", note: "Pixel 등 큰 화면 안드로이드 기기의 CSS 너비입니다." },
-  { width: 430, kind: "mobile", note: "iPhone Pro Max·Plus 계열 너비로, 대화면 모바일 대응 시 쓰입니다." },
-  { width: 768, kind: "tablet", note: "iPad 세로 화면 너비로, 태블릿 분기점의 대표 기준입니다." },
-  { width: 1024, kind: "tablet", note: "iPad 가로·소형 노트북 너비로, 태블릿과 데스크톱의 경계 기준입니다." },
-  { width: 1280, kind: "desktop", note: "노트북 화면과 콘텐츠 최대 너비로 많이 쓰는 데스크톱 기준입니다." },
-  { width: 1366, kind: "desktop", note: "보급형 노트북의 대표 해상도 너비입니다." },
-  { width: 1440, kind: "desktop", note: "맥북·피그마 Desktop 프레임 기본값으로, 데스크톱 시안에서 가장 흔한 기준 중 하나입니다." },
-  { width: 1536, kind: "desktop", note: "1920 모니터를 윈도우 125% 배율로 볼 때의 실제 CSS 너비입니다." },
-  { width: 1600, kind: "desktop", note: "와이드 노트북·모니터 대응 시 쓰는 중간 데스크톱 기준입니다." },
-  { width: 1920, kind: "desktop", note: "FHD 모니터 너비로, 국내 데스크톱 시안의 표준 기준입니다." },
-  { width: 2560, kind: "desktop", note: "QHD 모니터 너비로, 대형 화면 대응 시안에서 쓰입니다." },
+  { width: 320, kind: "mobile", note: "가장 작은 모바일 화면(구형 iPhone SE 등)까지 대응할 때 쓰는 최소 기준입니다.", noteEn: "The smallest mobile width still worth supporting, such as the original iPhone SE." },
+  { width: 360, kind: "mobile", note: "갤럭시 등 안드로이드 기기의 대표 CSS 너비로, 국내 모바일 시안에서 가장 많이 쓰는 기준입니다.", noteEn: "The most common Android CSS width (Galaxy and others) and the default base for mobile mockups in Korea." },
+  { width: 375, kind: "mobile", note: "iPhone SE·mini 계열 너비로, 모바일 시안의 오랜 표준 아트보드 크기입니다.", noteEn: "iPhone SE and mini width, the long-standing standard artboard size for mobile mockups." },
+  { width: 390, kind: "mobile", note: "iPhone 12~14 계열 너비로, 최근 iOS 기준 모바일 시안에서 자주 쓰입니다.", noteEn: "iPhone 12 to 14 width, common for recent iOS-first mobile mockups." },
+  { width: 393, kind: "mobile", note: "iPhone 15·16 계열 너비로, 피그마 최신 iPhone 프레임 기준입니다.", noteEn: "iPhone 15 and 16 width, the latest iPhone frame preset in Figma." },
+  { width: 412, kind: "mobile", note: "Pixel 등 큰 화면 안드로이드 기기의 CSS 너비입니다.", noteEn: "The CSS width of large-screen Android phones such as Pixel." },
+  { width: 430, kind: "mobile", note: "iPhone Pro Max·Plus 계열 너비로, 대화면 모바일 대응 시 쓰입니다.", noteEn: "iPhone Pro Max and Plus width, used for large-phone layouts." },
+  { width: 768, kind: "tablet", note: "iPad 세로 화면 너비로, 태블릿 분기점의 대표 기준입니다.", noteEn: "iPad portrait width and the classic tablet breakpoint." },
+  { width: 1024, kind: "tablet", note: "iPad 가로·소형 노트북 너비로, 태블릿과 데스크톱의 경계 기준입니다.", noteEn: "iPad landscape and small-laptop width, the boundary between tablet and desktop." },
+  { width: 1280, kind: "desktop", note: "노트북 화면과 콘텐츠 최대 너비로 많이 쓰는 데스크톱 기준입니다.", noteEn: "A common laptop width and content max-width for desktop layouts." },
+  { width: 1366, kind: "desktop", note: "보급형 노트북의 대표 해상도 너비입니다.", noteEn: "The typical screen width of budget laptops." },
+  { width: 1440, kind: "desktop", note: "맥북·피그마 Desktop 프레임 기본값으로, 데스크톱 시안에서 가장 흔한 기준 중 하나입니다.", noteEn: "MacBook and Figma Desktop frame default, one of the most common desktop mockup widths." },
+  { width: 1536, kind: "desktop", note: "1920 모니터를 윈도우 125% 배율로 볼 때의 실제 CSS 너비입니다.", noteEn: "The real CSS width of a 1920 monitor at 125% Windows scaling." },
+  { width: 1600, kind: "desktop", note: "와이드 노트북·모니터 대응 시 쓰는 중간 데스크톱 기준입니다.", noteEn: "A mid-size desktop base for wide laptops and monitors." },
+  { width: 1920, kind: "desktop", note: "FHD 모니터 너비로, 국내 데스크톱 시안의 표준 기준입니다.", noteEn: "Full HD monitor width and the standard desktop mockup width in Korea." },
+  { width: 2560, kind: "desktop", note: "QHD 모니터 너비로, 대형 화면 대응 시안에서 쓰입니다.", noteEn: "QHD monitor width, used for large-screen mockups." },
 ];
 
 export const PRESET_WIDTHS = [360, 375, 390, 768, 1024, 1280, 1440, 1920];
 
 export const basePath = (w: number) => `/px-to-vw/${w}.html`;
+export const basePathEn = (w: number) => `/en/px-to-vw/${w}.html`;
 
 export type GuideCategory = "start" | "vw" | "basics";
 
@@ -237,6 +248,16 @@ export const GUIDES: Record<Lang, Guide[]> = {
 export const findGuide = (href: string) => [...GUIDES.ko, ...GUIDES.en].find((g) => g.href === href);
 
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+  {
+    version: "v3.4.0",
+    date: "2026.10.16",
+    items: [
+      { ko: "CSS 단위 변환기 추가: px를 vw·rem·em·%·pt로 한 번에 변환 (영문판 포함)", en: "New CSS Unit Converter: px to vw, rem, em, % and pt in one place (English version too)" },
+      { ko: "기준 너비별 PX → VW 변환표 16개 영문판 추가", en: "All 16 per-base-width PX → VW tables are now available in English" },
+      { ko: "사이트맵의 수정일을 페이지별 실제 마지막 수정일로 표시", en: "Sitemap lastmod now reflects each page's real last change" },
+      { ko: "같은 애널리틱스 태그가 두 번 로드되던 문제 수정", en: "Fixed the analytics tag being loaded twice" },
+    ],
+  },
   {
     version: "v3.3.1",
     date: "2026.10.15",
