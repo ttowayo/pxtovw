@@ -1,0 +1,179 @@
+---
+import { LEVELS, contrast, parseHex, ratioText } from "../lib/color";
+
+const FG = "#2563EB";
+const BG = "#FFFFFF";
+const initial = contrast(parseHex(FG)!, parseHex(BG)!);
+
+const checks = [
+  { min: LEVELS.aa, label: "일반 텍스트 AA" },
+  { min: LEVELS.aaa, label: "일반 텍스트 AAA" },
+  { min: LEVELS.largeAa, label: "큰 텍스트 AA" },
+  { min: LEVELS.largeAaa, label: "큰 텍스트 AAA" },
+  { min: LEVELS.ui, label: "아이콘·버튼 테두리" },
+];
+---
+
+<section class="vt" data-ct>
+  <div class="vt-pair">
+    <div class="card vt-card">
+      <div class="vt-card-head"><h2><label for="ct-fg">글자색</label></h2></div>
+      <div class="ct-color">
+        <input type="color" id="ct-fg-pick" value={FG.toLowerCase()} aria-label="글자색 고르기" />
+        <input id="ct-fg" class="field" type="text" value={FG} maxlength="7" spellcheck="false" autocomplete="off" />
+      </div>
+    </div>
+    <div class="card vt-card">
+      <div class="vt-card-head">
+        <h2><label for="ct-bg">배경색</label></h2>
+        <button type="button" class="btn" id="ct-swap">글자색과 바꾸기</button>
+      </div>
+      <div class="ct-color">
+        <input type="color" id="ct-bg-pick" value={BG.toLowerCase()} aria-label="배경색 고르기" />
+        <input id="ct-bg" class="field" type="text" value={BG} maxlength="7" spellcheck="false" autocomplete="off" />
+      </div>
+    </div>
+  </div>
+
+  <div class="vt-pair">
+    <div class="card vt-card">
+      <p class="ct-ratio-label">대비율</p>
+      <p class="ct-ratio" id="ct-ratio" aria-live="polite">{ratioText(initial)}</p>
+      <ul class="ct-checks">
+        {
+          checks.map((c) => (
+            <li data-min={c.min}>
+              <span>{c.label}</span>
+              <span class="ct-min">{c.min}:1</span>
+              <b class:list={["ct-badge", initial >= c.min ? "is-pass" : "is-fail"]}>{initial >= c.min ? "통과" : "미달"}</b>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="card ct-preview" id="ct-preview" style={`color:${FG};background:${BG}`}>
+      <p class="ct-preview-large">큰 텍스트 24px</p>
+      <p class="ct-preview-body">본문 16px 미리보기입니다. 글자와 배경의 대비가 낮으면 햇빛 아래나 저시력 사용자에게 내용이 보이지 않습니다.</p>
+      <p class="ct-preview-small">작은 글씨 13px · 캡션과 안내 문구</p>
+      <span class="ct-preview-ui">버튼 테두리</span>
+    </div>
+  </div>
+
+  <div class="card vt-section">
+    <h2 class="section-title">기준을 통과하는 글자색</h2>
+    <p class="section-sub">배경색은 그대로 두고 글자색만 가장 적게 바꿔 기준을 맞춘 색입니다. 누르면 적용됩니다.</p>
+    <div class="ct-suggest" id="ct-suggest"></div>
+  </div>
+
+  <div class="card vt-section">
+    <div class="vt-snippet-head">
+      <h2 class="section-title">CSS 코드</h2>
+      <button type="button" class="btn" data-copy-target="ct-code">복사</button>
+    </div>
+    <pre class="code" id="ct-code">color: {FG};
+background-color: {BG};</pre>
+  </div>
+  <div class="toast" id="ct-toast" role="status" data-label="복사했습니다"></div>
+</section>
+
+<script>
+  import { LEVELS, contrast, nearestPassing, parseHex, ratioText, toHex, type Rgb } from "../lib/color";
+  import { byId, copyText, loadPrefs, savePrefs } from "../lib/client";
+
+  const root = document.querySelector<HTMLElement>("[data-ct]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const fields = {
+      fg: { text: byId<HTMLInputElement>("ct-fg"), pick: byId<HTMLInputElement>("ct-fg-pick") },
+      bg: { text: byId<HTMLInputElement>("ct-bg"), pick: byId<HTMLInputElement>("ct-bg-pick") },
+    };
+    const preview = byId("ct-preview");
+    const suggest = byId("ct-suggest");
+    const toast = byId("ct-toast");
+    const colors: Record<"fg" | "bg", Rgb> = { fg: parseHex(fields.fg.text.value)!, bg: parseHex(fields.bg.text.value)! };
+
+    const KEY = "pxtovw.contrast";
+    const saved = loadPrefs(KEY);
+    for (const k of ["fg", "bg"] as const) {
+      const rgb = typeof saved[k] === "string" ? parseHex(saved[k]) : null;
+      if (rgb) colors[k] = rgb;
+    }
+
+    function setColor(k: "fg" | "bg", rgb: Rgb, from?: "text" | "pick") {
+      colors[k] = rgb;
+      const hex = toHex(rgb);
+      if (from !== "text") fields[k].text.value = hex;
+      if (from !== "pick") fields[k].pick.value = hex.toLowerCase();
+      fields[k].text.removeAttribute("aria-invalid");
+    }
+
+    function render() {
+      const fg = toHex(colors.fg);
+      const bg = toHex(colors.bg);
+      const r = contrast(colors.fg, colors.bg);
+      byId("ct-ratio").textContent = ratioText(r);
+      root.querySelectorAll<HTMLElement>(".ct-checks li").forEach((li) => {
+        const pass = r >= +li.dataset.min!;
+        const badge = li.querySelector(".ct-badge")!;
+        badge.textContent = pass ? "통과" : "미달";
+        badge.className = `ct-badge ${pass ? "is-pass" : "is-fail"}`;
+      });
+      preview.style.color = fg;
+      preview.style.background = bg;
+      byId("ct-code").textContent = `color: ${fg};\nbackground-color: ${bg};`;
+
+      if (r >= LEVELS.aaa) {
+        suggest.innerHTML = `<p class="ct-note">이미 가장 높은 기준(AAA 7:1)을 통과합니다.</p>`;
+      } else {
+        suggest.innerHTML = [
+          { target: LEVELS.aa, name: "AA" },
+          { target: LEVELS.aaa, name: "AAA" },
+        ]
+          .map(({ target, name }) => {
+            if (r >= target) return `<p class="ct-note">${name} ${target}:1은 이미 통과합니다.</p>`;
+            const rgb = nearestPassing(colors.fg, colors.bg, target);
+            if (!rgb) return `<p class="ct-note">이 배경에서는 글자색만 바꿔서 ${name} ${target}:1을 맞출 수 없습니다. 배경색을 더 밝거나 어둡게 바꾸세요.</p>`;
+            const hex = toHex(rgb);
+            return `<button type="button" class="ct-suggest-btn" data-hex="${hex}"><i style="background:${hex}"></i><span>${name} 통과</span><b>${hex}</b><em>${ratioText(contrast(rgb, colors.bg))}</em></button>`;
+          })
+          .join("");
+      }
+      savePrefs(KEY, { fg, bg });
+    }
+
+    for (const k of ["fg", "bg"] as const) {
+      fields[k].pick.addEventListener("input", () => {
+        setColor(k, parseHex(fields[k].pick.value)!, "pick");
+        render();
+      });
+      fields[k].text.addEventListener("input", () => {
+        const rgb = parseHex(fields[k].text.value);
+        if (!rgb) return fields[k].text.setAttribute("aria-invalid", "true");
+        setColor(k, rgb, "text");
+        render();
+      });
+      // 입력을 마치면 #RRGGBB 형식으로 정리
+      fields[k].text.addEventListener("blur", () => setColor(k, colors[k]));
+    }
+    byId("ct-swap").addEventListener("click", () => {
+      const { fg, bg } = colors;
+      setColor("fg", bg);
+      setColor("bg", fg);
+      render();
+    });
+    suggest.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-hex]");
+      if (!b) return;
+      setColor("fg", parseHex(b.dataset.hex!)!);
+      render();
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((b) =>
+      b.addEventListener("click", () => copyText(byId(b.dataset.copyTarget!).textContent || "", toast)),
+    );
+
+    setColor("fg", colors.fg);
+    setColor("bg", colors.bg);
+    render();
+  }
+</script>

@@ -1,7 +1,7 @@
 export type Lang = "ko" | "en";
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.4.0";
+export const VERSION = "v3.5.0";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -143,7 +143,7 @@ export const TOOLS: Tool[] = [
     href: "/contrast-checker.html",
     group: "style",
     label: { ko: "명도 대비", en: "Contrast Checker" },
-    desc: { ko: "WCAG 컬러 대비 검사", en: "WCAG contrast check" },
+    desc: { ko: "WCAG 대비 검사·색상 대비표", en: "WCAG contrast check" },
   },
   {
     id: "css-tools",
@@ -248,6 +248,16 @@ export const GUIDES: Record<Lang, Guide[]> = {
 export const findGuide = (href: string) => [...GUIDES.ko, ...GUIDES.en].find((g) => g.href === href);
 
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+  {
+    version: "v3.5.0",
+    date: "2026.10.30",
+    items: [
+      { ko: "명도 대비 검사기를 새 디자인으로 다시 만들고 흰·검은 배경 기준 색상 대비표, 기준을 통과하는 글자색 추천 추가", en: "Contrast Checker rebuilt with a color contrast table on white and black and suggestions for passing text colors" },
+      { ko: "명도 대비 검사기의 AAA 기준 설명(4.5:1 → 7:1)과 첫 화면 대비율 표시 오류 수정", en: "Fixed the AAA requirement text (4.5:1 → 7:1) and the wrong initial ratio in the Contrast Checker" },
+      { ko: "화면 비율 계산기를 새로 만들고 해상도로 비율 찾기, 주요 화면 비율표, 가로별 세로 크기표, CSS aspect-ratio 설명 추가 (영문판 포함)", en: "Aspect Ratio Calculator rebuilt with ratio-from-resolution, a common ratio table, a height chart and a CSS aspect-ratio guide" },
+      { ko: "PX ↔ REM 변환기에 16px 기준 px → rem, rem → px 변환표 추가", en: "PX ↔ REM converter now includes px → rem and rem → px tables for a 16px base" },
+    ],
+  },
   {
     version: "v3.4.0",
     date: "2026.10.16",

@@ -1,10 +1,189 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { versionAssets } from "../../lib/assets";
-import head from "../../legacy/en/aspect-ratio.head.html?raw";
-import body from "../../legacy/en/aspect-ratio.body.html?raw";
+import AspectRatioTool from "../../components/AspectRatioTool.astro";
+import { SITE_URL } from "../../data/site";
+import { fmt } from "../../lib/vw";
+import { RATIOS, heightFor, paddingPercent, ratioLabel } from "../../lib/ratio";
+
+const SIZE_WIDTHS = [320, 360, 375, 390, 480, 640, 720, 768, 800, 1024, 1280, 1366, 1440, 1600, 1920, 2560, 3840];
+const SIZE_RATIOS: [number, number][] = [
+  [16, 9],
+  [4, 3],
+  [3, 2],
+  [16, 10],
+  [21, 9],
+];
+
+const CSS_EXAMPLE = `.video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.thumb img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}`;
+
+const faq = [
+  {
+    q: "What is the height of a 16:9 image that is 1280px wide?",
+    a: "Height = width × 9 ÷ 16, so 1280 × 9 ÷ 16 = 720px. If you know the height instead, width = height × 16 ÷ 9. Type the width into the Width → Height box above to get it instantly.",
+  },
+  {
+    q: "How do I find the aspect ratio of a resolution?",
+    a: "Divide the width and height by their greatest common divisor. 1920×1080 divided by 120 is 16:9. Some resolutions such as 1366×768 reduce to an odd ratio (683:384), but at 1.779:1 they are close enough to 16:9 (1.778:1) that everyone calls them 16:9.",
+  },
+  {
+    q: "Where does padding-top: 56.25% come from?",
+    a: "It is height ÷ width × 100 for 16:9, so 9 ÷ 16 × 100 = 56.25%. Percentage padding is calculated from the parent's width, so a zero-height box with padding-top gets a height proportional to its width. 4:3 is 75% and 1:1 is 100%.",
+  },
+  {
+    q: "Should I use aspect-ratio or the padding-top hack?",
+    a: "Use aspect-ratio. Chrome, Edge, Firefox and Safari have all supported it since 2021, it is a single line, and you no longer need to absolutely position the content. The padding-top hack is only needed for very old browsers such as Internet Explorer.",
+  },
+  {
+    q: "What is the real ratio of a 21:9 monitor?",
+    a: "21:9 is more of a product category than an exact ratio. 2560×1080 is 64:27 (about 2.37:1) and 3440×1440 is 43:18 (about 2.39:1), while true 21:9 is 2.33:1. If you need to match a real screen, calculate the ratio from its resolution.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Aspect Ratio Calculator",
+    url: SITE_URL + "/en/aspect-ratio.html",
+    description: "Calculate width and height for 16:9, 4:3 and any aspect ratio, find the ratio of a resolution, and copy CSS aspect-ratio code.",
+    applicationCategory: "DesignApplication",
+    operatingSystem: "All",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "PX to VW Converter", item: SITE_URL + "/en/" },
+      { "@type": "ListItem", position: 2, name: "Aspect Ratio Calculator", item: SITE_URL + "/en/aspect-ratio.html" },
+    ],
+  },
+];
 ---
 
-<Base lang="en" path="/en/aspect-ratio.html" rawHead={head} legacyCss active="aspect-ratio" alternate={{"ko":"/aspect-ratio.html","en":"/en/aspect-ratio.html"}} h1="Aspect Ratio Calculator" lead="Calculate sizes for 16:9, 4:3 and any CSS aspect-ratio.">
-  <Fragment set:html={versionAssets(body)} />
+<Base
+  lang="en"
+  path="/en/aspect-ratio.html"
+  title="Aspect Ratio Calculator | 16:9 & 4:3 Size Chart and CSS aspect-ratio"
+  description="Enter a width or height and get the matching size for 16:9, 4:3, 21:9 or any ratio. Find the ratio of a resolution, browse common aspect ratios and size charts, and copy CSS aspect-ratio or padding-top code."
+  keywords="aspect ratio calculator, 16:9 calculator, 4:3 aspect ratio, 21:9, css aspect-ratio, resolution to aspect ratio, image size calculator, padding-top 56.25%"
+  alternate={{ ko: "/aspect-ratio.html", en: "/en/aspect-ratio.html" }}
+  jsonLd={jsonLd}
+  active="aspect-ratio"
+>
+  <div class="page-hero">
+    <p class="eyebrow">Aspect ratio calculator</p>
+    <h1>Aspect Ratio Calculator</h1>
+    <p>Pick a ratio and enter a width or height to get the other side. Enter a resolution to find its ratio.</p>
+  </div>
+
+  <AspectRatioTool lang="en" />
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>Common aspect ratios</h2>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>
+              <th scope="col">Ratio</th>
+              <th scope="col">Width ÷ height</th>
+              <th scope="col">padding-top</th>
+              <th scope="col">Typical use</th>
+              <th scope="col">Example sizes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              RATIOS.map((r) => (
+                <tr>
+                  <th scope="row">{ratioLabel(r)}</th>
+                  <td>{fmt(r.w / r.h, 3)}</td>
+                  <td>{fmt(paddingPercent(r.w, r.h), 2)}%</td>
+                  <td>{r.use.en}</td>
+                  <td>{r.example}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>21:9 is a product category name. Real ultrawide monitors are 64:27 at 2560×1080 (about 2.37:1) and 43:18 at 3440×1440 (about 2.39:1).</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>Height chart by width</h2>
+      <p>The height that matches each ratio for common widths, in px, rounded to one decimal place.</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>
+              <th scope="col">Width</th>
+              {SIZE_RATIOS.map(([w, h]) => <th scope="col">{w}:{h}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SIZE_WIDTHS.map((width) => (
+                <tr>
+                  <th scope="row">{width}</th>
+                  {SIZE_RATIOS.map(([w, h]) => (
+                    <td>{fmt(heightFor(width, w, h), 1)}</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>How to use CSS aspect-ratio</h2>
+      <p><code>aspect-ratio</code> locks the proportion between an element's width and height. Set the width and the height follows the ratio automatically.</p>
+      <pre class="code">{CSS_EXAMPLE}</pre>
+      <ul>
+        <li><strong>One side must be auto.</strong> If you set both width and height, aspect-ratio is ignored.</li>
+        <li><strong>Content can stretch the box.</strong> If the text overflows, the box grows taller than the ratio. Add <code>min-height: 0</code> or <code>overflow: hidden</code> to enforce it.</li>
+        <li><strong>Pair images and video with object-fit.</strong> Forcing a different ratio distorts them, so set <code>cover</code> (crop to fill) or <code>contain</code> (show everything).</li>
+        <li><strong>Keep width and height attributes on img.</strong> The browser uses them to reserve space at the right ratio before the image loads, which reduces layout shift (CLS).</li>
+        <li><strong>Browser support</strong>: Chrome and Edge 88, Firefox 89 and Safari 15 (2021), so every current browser supports it.</li>
+      </ul>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>Frequently asked questions</h2>
+      {
+        faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>Related tools</h2>
+      <div class="link-grid">
+        <a class="link-card" href="/en/"><strong>PX to VW Converter</strong><span>Pixels to viewport width, live</span></a>
+        <a class="link-card" href="/en/css-unit-converter.html"><strong>CSS Unit Converter</strong><span>px ↔ vw, rem, em, %, pt at once</span></a>
+        <a class="link-card" href="/en/clamp-generator.html"><strong>CSS Clamp Generator</strong><span>Fluid clamp() generator</span></a>
+      </div>
+    </section>
+  </div>
 </Base>

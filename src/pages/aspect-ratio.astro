@@ -1,10 +1,189 @@
 ---
 import Base from "../layouts/Base.astro";
-import { versionAssets } from "../lib/assets";
-import head from "../legacy/aspect-ratio.head.html?raw";
-import body from "../legacy/aspect-ratio.body.html?raw";
+import AspectRatioTool from "../components/AspectRatioTool.astro";
+import { SITE_URL } from "../data/site";
+import { fmt } from "../lib/vw";
+import { RATIOS, heightFor, paddingPercent, ratioLabel } from "../lib/ratio";
+
+const SIZE_WIDTHS = [320, 360, 375, 390, 480, 640, 720, 768, 800, 1024, 1280, 1366, 1440, 1600, 1920, 2560, 3840];
+const SIZE_RATIOS: [number, number][] = [
+  [16, 9],
+  [4, 3],
+  [3, 2],
+  [16, 10],
+  [21, 9],
+];
+
+const CSS_EXAMPLE = `.video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.thumb img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}`;
+
+const faq = [
+  {
+    q: "16:9 비율에서 가로가 1280px이면 세로는 몇 px인가요?",
+    a: "세로 = 가로 × 9 ÷ 16이므로 1280 × 9 ÷ 16 = 720px입니다. 반대로 세로를 알면 가로 = 세로 × 16 ÷ 9로 구합니다. 위 계산기의 가로 → 세로 칸에 값을 넣으면 바로 계산됩니다.",
+  },
+  {
+    q: "해상도로 화면 비율은 어떻게 구하나요?",
+    a: "가로와 세로를 두 수의 최대공약수로 나눕니다. 1920×1080은 최대공약수 120으로 나누면 16:9입니다. 1366×768처럼 683:384로 딱 떨어지지 않는 해상도도 있는데, 1.779:1로 16:9(1.778:1)에 가까워 보통 16:9로 부릅니다.",
+  },
+  {
+    q: "padding-top 56.25%는 어디서 나온 값인가요?",
+    a: "16:9 비율의 세로 ÷ 가로 × 100, 즉 9 ÷ 16 × 100 = 56.25%입니다. padding의 %는 부모 요소의 너비를 기준으로 계산되기 때문에, 높이를 0으로 두고 padding-top을 주면 너비에 비례하는 높이를 만들 수 있습니다. 4:3은 75%, 1:1은 100%입니다.",
+  },
+  {
+    q: "aspect-ratio와 padding-top 방식 중 무엇을 써야 하나요?",
+    a: "aspect-ratio를 쓰세요. 2021년부터 Chrome·Edge·Firefox·Safari 모두 지원하고, 코드 한 줄로 끝나며 안쪽 요소를 절대 위치로 띄울 필요도 없습니다. padding-top 방식은 IE처럼 아주 오래된 브라우저를 지원해야 할 때만 필요합니다.",
+  },
+  {
+    q: "21:9 모니터의 실제 비율은 얼마인가요?",
+    a: "21:9는 제품을 분류하는 이름에 가깝습니다. 2560×1080은 64:27(약 2.37:1), 3440×1440은 43:18(약 2.39:1)이고, 정확한 21:9는 2.33:1입니다. 실제 화면에 맞춰야 한다면 해상도로 비율을 계산하세요.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "화면 비율 계산기 (Aspect Ratio Calculator)",
+    url: SITE_URL + "/aspect-ratio.html",
+    description: "16:9, 4:3 등 화면 비율에 맞는 가로·세로 크기를 계산하고, 해상도로 비율을 찾고, CSS aspect-ratio 코드를 만드는 도구입니다.",
+    applicationCategory: "DesignApplication",
+    operatingSystem: "All",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "PX to VW 변환기", item: SITE_URL + "/" },
+      { "@type": "ListItem", position: 2, name: "화면 비율 계산기", item: SITE_URL + "/aspect-ratio.html" },
+    ],
+  },
+];
 ---
 
-<Base lang="ko" path="/aspect-ratio.html" rawHead={head} legacyCss active="aspect-ratio" alternate={{"ko":"/aspect-ratio.html","en":"/en/aspect-ratio.html"}} h1="화면 비율 계산기 (Aspect Ratio)" lead="16:9, 4:3 등 비율에 맞는 크기와 CSS aspect-ratio를 계산합니다.">
-  <Fragment set:html={versionAssets(body)} />
+<Base
+  lang="ko"
+  path="/aspect-ratio.html"
+  title="Aspect Ratio 계산기 · 화면 비율 계산기 | 16:9·4:3 비율표와 CSS aspect-ratio"
+  description="가로나 세로 크기를 넣으면 16:9, 4:3, 21:9 등 비율에 맞는 크기를 바로 계산합니다. 해상도로 비율 찾기, 주요 화면 비율표, 가로별 세로 크기표, CSS aspect-ratio 사용법과 padding-top 값까지."
+  keywords="aspect ratio, aspect ratio 계산기, 화면 비율 계산기, 비율 계산기, 16:9 비율, 16 9 해상도, 4:3 비율, 21:9 비율, css aspect-ratio, 이미지 비율 계산, 해상도 비율 계산"
+  alternate={{ ko: "/aspect-ratio.html", en: "/en/aspect-ratio.html" }}
+  jsonLd={jsonLd}
+  active="aspect-ratio"
+>
+  <div class="page-hero">
+    <p class="eyebrow">Aspect Ratio 계산기</p>
+    <h1>화면 비율 계산기 (Aspect Ratio)</h1>
+    <p>비율을 고르고 가로나 세로를 입력하면 나머지 크기가 바로 나옵니다. 해상도를 넣으면 비율을 찾아 줍니다.</p>
+  </div>
+
+  <AspectRatioTool lang="ko" />
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>주요 화면 비율표</h2>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>
+              <th scope="col">비율</th>
+              <th scope="col">가로 ÷ 세로</th>
+              <th scope="col">padding-top</th>
+              <th scope="col">대표 용도</th>
+              <th scope="col">예시 크기</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              RATIOS.map((r) => (
+                <tr>
+                  <th scope="row">{ratioLabel(r)}</th>
+                  <td>{fmt(r.w / r.h, 3)}</td>
+                  <td>{fmt(paddingPercent(r.w, r.h), 2)}%</td>
+                  <td>{r.use.ko}</td>
+                  <td>{r.example}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>21:9는 제품 분류용 이름으로, 실제 울트라와이드 모니터는 2560×1080이 64:27(약 2.37:1), 3440×1440이 43:18(약 2.39:1)입니다.</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>가로 크기별 세로 크기표</h2>
+      <p>자주 쓰는 가로 크기(px)에 비율별로 맞는 세로 크기입니다. 소수점은 첫째 자리까지 표시했습니다.</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>
+              <th scope="col">가로</th>
+              {SIZE_RATIOS.map(([w, h]) => <th scope="col">{w}:{h}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SIZE_WIDTHS.map((width) => (
+                <tr>
+                  <th scope="row">{width}</th>
+                  {SIZE_RATIOS.map(([w, h]) => (
+                    <td>{fmt(heightFor(width, w, h), 1)}</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>CSS aspect-ratio 속성 사용법</h2>
+      <p><code>aspect-ratio</code>는 요소의 가로와 세로 비율을 고정하는 CSS 속성입니다. 너비만 정하면 높이가 비율에 맞춰 자동으로 정해집니다.</p>
+      <pre class="code">{CSS_EXAMPLE}</pre>
+      <ul>
+        <li><strong>가로나 세로 중 하나는 auto여야 합니다.</strong> width와 height를 둘 다 지정하면 aspect-ratio는 무시됩니다.</li>
+        <li><strong>내용이 많으면 비율보다 길어질 수 있습니다.</strong> 글이 상자를 넘칠 만큼 많으면 높이가 늘어납니다. 비율을 꼭 지키려면 <code>min-height: 0</code>이나 <code>overflow: hidden</code>을 함께 지정하세요.</li>
+        <li><strong>이미지·영상은 object-fit과 함께</strong> 씁니다. 원본과 다른 비율에 맞추면 찌그러지므로 <code>cover</code>(잘라서 채우기)나 <code>contain</code>(전체 보이기)을 지정하세요.</li>
+        <li><strong>img에 width·height 속성을 적어 두세요.</strong> 브라우저가 이미지를 받기 전에 비율을 계산해 자리를 잡아 두므로, 로딩 중 화면이 밀리는 문제(CLS)가 줄어듭니다.</li>
+        <li><strong>지원 브라우저</strong>: Chrome·Edge 88, Firefox 89, Safari 15(2021년)부터 지원해 지금은 모든 최신 브라우저에서 쓸 수 있습니다.</li>
+      </ul>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>자주 묻는 질문</h2>
+      {
+        faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>함께 쓰는 도구</h2>
+      <div class="link-grid">
+        <a class="link-card" href="/"><strong>PX to VW 변환기</strong><span>시안 px를 vw로 실시간 변환</span></a>
+        <a class="link-card" href="/grid-generator.html"><strong>Grid 레이아웃</strong><span>그리드 설계·코드 생성</span></a>
+        <a class="link-card" href="/blog-responsive-design.html"><strong>반응형 웹 디자인 기초</strong><span>뷰포트·미디어 쿼리·반응형 이미지</span></a>
+      </div>
+    </section>
+  </div>
 </Base>

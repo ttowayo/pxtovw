@@ -1,0 +1,254 @@
+---
+import type { Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const INITIAL_CODE = `.box {
+  aspect-ratio: 16 / 9;
+}`;
+const presets: [number, number][] = [
+  [16, 9],
+  [4, 3],
+  [1, 1],
+  [3, 2],
+  [16, 10],
+  [21, 9],
+  [9, 16],
+  [4, 5],
+];
+
+const t = {
+  ko: {
+    ratio: "비율",
+    ratioW: "가로 비율",
+    ratioH: "세로 비율",
+    presets: "자주 쓰는 비율",
+    toH: "가로 → 세로",
+    toHSub: "가로 크기를 알 때 세로 계산",
+    toW: "세로 → 가로",
+    toWSub: "세로 크기를 알 때 가로 계산",
+    find: "크기 → 비율",
+    findSub: "해상도·이미지 크기로 비율 찾기",
+    width: "가로",
+    height: "세로",
+    apply: "이 비율로 계산하기",
+    about: "약",
+    clickCopy: "복사",
+    preview: "미리보기와 CSS",
+    previewSub: "aspect-ratio 한 줄이면 됩니다. padding-top 방식은 아주 오래된 브라우저를 지원할 때만 쓰세요.",
+    legacy: "아주 오래된 브라우저용 (padding-top 방식)",
+    copy: "복사",
+    copied: "복사했습니다",
+  },
+  en: {
+    ratio: "Ratio",
+    ratioW: "Width ratio",
+    ratioH: "Height ratio",
+    presets: "Common ratios",
+    toH: "Width → Height",
+    toHSub: "Know the width? Get the height",
+    toW: "Height → Width",
+    toWSub: "Know the height? Get the width",
+    find: "Size → Ratio",
+    findSub: "Find the ratio of a resolution or image",
+    width: "Width",
+    height: "Height",
+    apply: "Use this ratio",
+    about: "about",
+    clickCopy: "Copy",
+    preview: "Preview and CSS",
+    previewSub: "One line of aspect-ratio is all you need. Use the padding-top hack only for very old browsers.",
+    legacy: "For very old browsers (padding-top hack)",
+    copy: "Copy",
+    copied: "Copied",
+  },
+}[lang];
+---
+
+<section class="vt" data-ar data-about={t.about} data-legacy={t.legacy}>
+  <div class="card vt-settings">
+    <div class="vt-base">
+      <span class="vt-label" id="ar-ratio-label">{t.ratio}</span>
+      <input id="ar-rw" class="field ar-ratio-field" type="number" inputmode="decimal" min="0" step="any" value="16" aria-label={t.ratioW} />
+      <span class="vt-label" aria-hidden="true">:</span>
+      <input id="ar-rh" class="field ar-ratio-field" type="number" inputmode="decimal" min="0" step="any" value="9" aria-label={t.ratioH} />
+    </div>
+    <div class="vt-presets" role="group" aria-label={t.presets}>
+      {
+        presets.map(([w, h]) => (
+          <button type="button" class="chip" data-w={w} data-h={h} aria-pressed={w === 16 && h === 9 ? "true" : "false"}>
+            {w}:{h}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="vt-trio">
+    <div class="card vt-card">
+      <div class="vt-card-head"><h2><label for="ar-w">{t.toH}</label></h2></div>
+      <p class="vt-card-sub">{t.toHSub}</p>
+      <div class="vt-input">
+        <input id="ar-w" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="1920" autofocus />
+        <span class="unit">px</span>
+      </div>
+      <button type="button" class="vt-result" id="ar-w-out" aria-live="polite">
+        <span class="vt-result-value is-empty">0px</span>
+        <span class="vt-result-copy">{t.clickCopy}</span>
+      </button>
+      <p class="vt-formula" id="ar-w-formula"></p>
+    </div>
+    <div class="card vt-card">
+      <div class="vt-card-head"><h2><label for="ar-h">{t.toW}</label></h2></div>
+      <p class="vt-card-sub">{t.toWSub}</p>
+      <div class="vt-input">
+        <input id="ar-h" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="1080" />
+        <span class="unit">px</span>
+      </div>
+      <button type="button" class="vt-result" id="ar-h-out" aria-live="polite">
+        <span class="vt-result-value is-empty">0px</span>
+        <span class="vt-result-copy">{t.clickCopy}</span>
+      </button>
+      <p class="vt-formula" id="ar-h-formula"></p>
+    </div>
+    <div class="card vt-card">
+      <div class="vt-card-head"><h2><label for="ar-sw">{t.find}</label></h2></div>
+      <p class="vt-card-sub">{t.findSub}</p>
+      <div class="ar-size">
+        <input id="ar-sw" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="1366" aria-label={t.width} />
+        <span aria-hidden="true">×</span>
+        <input id="ar-sh" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="768" aria-label={t.height} />
+      </div>
+      <button type="button" class="vt-result" id="ar-size-out" aria-live="polite">
+        <span class="vt-result-value is-empty">0:0</span>
+        <span class="vt-result-copy">{t.clickCopy}</span>
+      </button>
+      <p class="vt-formula" id="ar-size-formula"></p>
+      <button type="button" class="btn" id="ar-size-apply" hidden>{t.apply}</button>
+    </div>
+  </div>
+
+  <div class="card vt-section">
+    <div class="vt-snippet-head">
+      <div>
+        <h2 class="section-title">{t.preview}</h2>
+        <p class="section-sub">{t.previewSub}</p>
+      </div>
+      <button type="button" class="btn" data-copy-target="ar-code">{t.copy}</button>
+    </div>
+    <div class="ar-stage">
+      <div class="ar-box" id="ar-box" style="--r: 1.7778; aspect-ratio: 16 / 9"><span id="ar-box-label">16:9</span></div>
+    </div>
+    <pre class="code" id="ar-code">{INITIAL_CODE}</pre>
+  </div>
+  <div class="toast" id="ar-toast" role="status" data-label={t.copied}></div>
+</section>
+
+<script>
+  import { fmt } from "../lib/vw";
+  import { heightFor, nearestCommon, paddingPercent, ratioLabel, simplify, widthFor } from "../lib/ratio";
+  import { byId, copyText, loadPrefs, num, savePrefs, setResult } from "../lib/client";
+
+  const root = document.querySelector<HTMLElement>("[data-ar]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const rwEl = byId<HTMLInputElement>("ar-rw");
+    const rhEl = byId<HTMLInputElement>("ar-rh");
+    const wEl = byId<HTMLInputElement>("ar-w");
+    const hEl = byId<HTMLInputElement>("ar-h");
+    const swEl = byId<HTMLInputElement>("ar-sw");
+    const shEl = byId<HTMLInputElement>("ar-sh");
+    const apply = byId<HTMLButtonElement>("ar-size-apply");
+    const box = byId("ar-box");
+    const toast = byId("ar-toast");
+    const presets = root.querySelectorAll<HTMLButtonElement>("[data-w]");
+
+    const KEY = "pxtovw.ratio";
+    const saved = loadPrefs(KEY);
+    if (saved.rw) rwEl.value = saved.rw;
+    if (saved.rh) rhEl.value = saved.rh;
+
+    const ratio = () => {
+      const rw = num(rwEl);
+      const rh = num(rhEl);
+      return rw && rh && rw > 0 && rh > 0 ? ([rw, rh] as const) : null;
+    };
+
+    function render() {
+      const r = ratio();
+      presets.forEach((p) => p.setAttribute("aria-pressed", String(!!r && +p.dataset.w! === r[0] && +p.dataset.h! === r[1])));
+
+      const w = num(wEl);
+      const h = num(hEl);
+      setResult(byId("ar-w-out"), r && w !== null ? fmt(heightFor(w, r[0], r[1]), 2) + "px" : null, "0px");
+      byId("ar-w-formula").textContent = r && w !== null ? `${w} × ${r[1]} ÷ ${r[0]} = ${fmt(heightFor(w, r[0], r[1]), 4)}` : "";
+      setResult(byId("ar-h-out"), r && h !== null ? fmt(widthFor(h, r[0], r[1]), 2) + "px" : null, "0px");
+      byId("ar-h-formula").textContent = r && h !== null ? `${h} × ${r[0]} ÷ ${r[1]} = ${fmt(widthFor(h, r[0], r[1]), 4)}` : "";
+
+      renderSize();
+
+      if (r) {
+        const [rw, rh] = r;
+        box.style.setProperty("--r", String(rw / rh));
+        box.style.aspectRatio = `${rw} / ${rh}`;
+        byId("ar-box-label").textContent = `${rw}:${rh}`;
+        const pad = fmt(paddingPercent(rw, rh), 4);
+        byId("ar-code").textContent = `.box {
+  aspect-ratio: ${rw} / ${rh};
+}
+
+/* ${root.dataset.legacy} */
+.box-legacy {
+  position: relative;
+  height: 0;
+  padding-top: ${pad}%; /* ${rh} ÷ ${rw} × 100 */
+}
+.box-legacy > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}`;
+        savePrefs(KEY, { rw: rwEl.value, rh: rhEl.value });
+      }
+    }
+
+    function renderSize() {
+      const sw = num(swEl);
+      const sh = num(shEl);
+      const ok = sw !== null && sh !== null && sw > 0 && sh > 0;
+      const s = ok ? simplify(sw, sh) : null;
+      setResult(byId("ar-size-out"), s ? `${s[0]}:${s[1]}` : null, "0:0");
+      const common = ok ? nearestCommon(sw, sh) : null;
+      const exact = !!(s && common && common.w === s[0] && common.h === s[1]);
+      byId("ar-size-formula").textContent = ok
+        ? `${fmt(sw / sh, 3)}:1` + (common && !exact ? ` · ${root.dataset.about} ${ratioLabel(common)}` : "")
+        : "";
+      apply.hidden = !s;
+      apply.dataset.w = s ? String(s[0]) : "";
+      apply.dataset.h = s ? String(s[1]) : "";
+    }
+
+    const setRatio = (w: string, h: string) => {
+      rwEl.value = w;
+      rhEl.value = h;
+      render();
+    };
+
+    [rwEl, rhEl, wEl, hEl].forEach((el) => el.addEventListener("input", render));
+    [swEl, shEl].forEach((el) => el.addEventListener("input", renderSize));
+    presets.forEach((p) => p.addEventListener("click", () => setRatio(p.dataset.w!, p.dataset.h!)));
+    apply.addEventListener("click", () => setRatio(apply.dataset.w!, apply.dataset.h!));
+    root.querySelectorAll<HTMLElement>(".vt-result").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.value || "", toast)));
+    root.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((b) =>
+      b.addEventListener("click", () => copyText(byId(b.dataset.copyTarget!).textContent || "", toast)),
+    );
+
+    render();
+  }
+</script>
