@@ -50,8 +50,8 @@ const unitTools = TOOLS.filter((t) => t.group === "units" && t.id !== "vw");
 <Base
   lang="ko"
   path="/"
-  title="PX to VW 변환기 · VW 계산기 | px ↔ vw 실시간 변환"
-  description="피그마 시안의 px를 vw로, vw를 px로 실시간 변환하는 무료 VW 계산기. 1920·1440·375·360 기준 너비 프리셋, CSS 코드 일괄 변환, SCSS 함수까지 한 번에."
+  title="PX to VW 변환기 · VW 계산기 | px to vw, vw to px 실시간 변환"
+  description="px to vw 변환을 실시간으로. 피그마 시안의 px를 vw로, vw를 px로 바꾸는 무료 VW 계산기입니다. 1920·1440·375·360 기준 너비 프리셋, CSS 코드 일괄 변환, SCSS 함수까지 한 번에."
   keywords="px to vw, vw 계산기, px vw 변환, vw px, px vw 계산, vw 변환기, 반응형 css 단위, 피그마 vw"
   alternate={{ ko: "/", en: "/en/" }}
   jsonLd={jsonLd}
@@ -92,20 +92,25 @@ const unitTools = TOOLS.filter((t) => t.group === "units" && t.id !== "vw");
       <h2>PX to VW 변환 가이드</h2>
       <p>
         스마트폰부터 울트라 와이드 모니터까지 화면 크기가 다양해지면서, 화면 너비에 비례하는 <strong>vw(Viewport Width)</strong> 단위는 반응형 웹의 기본 도구가
-        되었습니다. 이 변환기는 디자인 시안의 px 값을 기준 너비에 맞춰 vw로 바꿔 줍니다.
+        되었습니다. 이 px to vw 변환기는 디자인 시안의 px 값을 기준 너비에 맞춰 vw로 바꾸고, 반대로 vw 값을 px로 되돌리는 vw to px 변환도 함께 합니다.
       </p>
       <h3>1. VW 단위란?</h3>
       <p>
         1vw는 브라우저 화면 너비의 1%입니다. 화면 너비가 1000px이면 1vw는 10px이고, 500px로 줄어들면 5px이 됩니다. 덕분에 미디어 쿼리를 여러 개 쓰지 않아도 요소가
         화면 크기에 비례해 커지고 작아집니다.
       </p>
-      <h3>2. 사용 방법</h3>
+      <h3>2. px vw 변환 공식</h3>
+      <p>
+        <code>vw = px ÷ 기준 너비 × 100</code>입니다. 1920px 시안의 24px는 24 ÷ 1920 × 100 = 1.25vw, 375px 모바일 시안의 16px는 16 ÷ 375 × 100 ≈ 4.267vw입니다. 반대로
+        <code>px = vw × 기준 너비 ÷ 100</code>으로 vw를 px로 되돌립니다.
+      </p>
+      <h3>3. 사용 방법</h3>
       <ol>
         <li><strong>기준 너비</strong>에 시안의 아트보드 너비(예: 1920, 1440, 375)를 입력하거나 프리셋을 누르세요.</li>
         <li><strong>PX → VW</strong> 칸에 값을 입력하면 즉시 결과가 나옵니다. 결과를 클릭하면 복사됩니다.</li>
         <li>여러 값을 한 번에 바꾸려면 <strong>CSS 일괄 변환</strong>에 코드를 붙여넣으세요.</li>
       </ol>
-      <h3>3. 실무 팁</h3>
+      <h3>4. 실무 팁</h3>
       <ul>
         <li>보더·그림자처럼 1~2px 정도의 얇은 값은 px로 두는 편이 화면에서 더 선명합니다. "1px 이하는 px 유지" 옵션을 켜 두세요.</li>
         <li>폰트는 vw만 쓰기보다 <a href="/clamp-generator.html">clamp() 생성기</a>로 최소·최대 크기를 함께 지정하세요.</li>

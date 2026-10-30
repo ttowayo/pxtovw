@@ -1616,3 +1616,275 @@ img.sh-logo-mark {
   background: var(--accent-soft);
   border-color: #c7d7fe;
 }
+
+/* ---------- 명도 대비 검사기 ---------- */
+.ct-color {
+  display: flex;
+  gap: 10px;
+}
+.ct-color input[type="color"] {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+.ct-color .field {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.ct-color .field[aria-invalid="true"] {
+  border-color: #dc2626;
+}
+.ct-ratio-label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.ct-ratio {
+  margin: 0 0 12px;
+  font-family: var(--mono);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.ct-checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ct-checks li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 56px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+}
+.ct-min {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+.ct-badge {
+  padding: 2px 0;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.ct-badge.is-pass {
+  background: #dcfce7;
+  color: #166534;
+}
+.ct-badge.is-fail {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.ct-preview {
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.ct-preview p {
+  margin: 0 0 12px;
+}
+.ct-preview-large {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.ct-preview-body {
+  font-size: 16px;
+  line-height: 1.7;
+}
+.ct-preview-small {
+  font-size: 13px;
+}
+.ct-preview-ui {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ct-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ct-suggest-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ct-suggest-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ct-suggest-btn i {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+}
+.ct-suggest-btn b {
+  font-family: var(--mono);
+  color: var(--accent-ink);
+}
+.ct-suggest-btn em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+.ct-note {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--text-2);
+}
+.ct-suggest .ct-note {
+  flex-basis: 100%;
+}
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  vertical-align: -2px;
+}
+.ct-grade {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--font);
+}
+.ct-grade.is-aaa,
+.ct-grade.is-aa {
+  background: #dcfce7;
+  color: #166534;
+}
+.ct-grade.is-aa18 {
+  background: #fef3c7;
+  color: #92400e;
+}
+.ct-grade.is-fail {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* 명도 대비표·비율표: 2열 강조 대신 행 머리글 사용 */
+.cv-table.ct-table td,
+.cv-table.ar-table td {
+  font-family: var(--font);
+  font-weight: 400;
+  color: var(--text-2);
+}
+.cv-table.ct-table td.ct-hex {
+  font-family: var(--mono);
+  color: var(--text);
+}
+.cv-table.ct-table tbody th,
+.cv-table.ar-table tbody th {
+  font-size: 14.5px;
+  color: var(--text);
+  background: none;
+  white-space: nowrap;
+}
+.cv-table.ct-table tbody th[scope="rowgroup"] {
+  vertical-align: top;
+  border-right: 1px solid var(--line);
+}
+.cv-table.ar-table td {
+  font-variant-numeric: tabular-nums;
+}
+.doc-block .code {
+  margin: 0 0 12px;
+}
+
+/* ---------- 화면 비율 계산기 ---------- */
+.vt-base .ar-ratio-field {
+  width: 72px;
+}
+.ar-size {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.ar-size .field {
+  width: 100%;
+  height: 56px;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#ar-size-apply {
+  margin-top: 4px;
+}
+.ar-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 280px;
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.ar-box {
+  display: grid;
+  place-items: center;
+  width: min(100%, calc(258px * var(--r, 1.7778)));
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 800;
+}
+@media (max-width: 520px) {
+  .ar-stage {
+    height: 220px;
+  }
+  .ar-box {
+    width: min(100%, calc(198px * var(--r, 1.7778)));
+  }
+  .ct-ratio {
+    font-size: 36px;
+  }
+}
+/* 배경색 카드에만 있는 바꾸기 버튼 때문에 두 입력칸 높이가 어긋나지 않게 */
+[data-ct] .vt-card-head {
+  min-height: 36px;
+}
