@@ -1,0 +1,393 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE_URL, type Lang } from "../data/site";
+import { fmt } from "../lib/vw";
+import { A_SERIES, B_SERIES_ISO, B_SERIES_JIS, DPIS, MM_PER_INCH, OTHER_PAPERS, mmToPx, type Paper } from "../lib/print";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ko = lang === "ko";
+const p = ko ? "" : "/en";
+const path = `${p}/paper-size.html`;
+
+const px = (paper: Paper, dpi: number) => `${mmToPx(paper.w, dpi)} × ${mmToPx(paper.h, dpi)}`;
+const mm = (paper: Paper) => `${fmt(paper.w, 1)} × ${fmt(paper.h, 1)}`;
+const cm = (paper: Paper) => `${fmt(paper.w / 10, 2)} × ${fmt(paper.h / 10, 2)}`;
+const inch = (paper: Paper) => `${fmt(paper.w / MM_PER_INCH, 2)} × ${fmt(paper.h / MM_PER_INCH, 2)}`;
+const nameOf = (paper: Paper) => (ko ? paper.name : (paper.nameEn ?? paper.name));
+
+const a4 = A_SERIES.find((x) => x.id === "a4")!;
+const a3 = A_SERIES.find((x) => x.id === "a3")!;
+const b5 = B_SERIES_JIS.find((x) => x.id === "b5")!;
+const b4 = B_SERIES_JIS.find((x) => x.id === "b4")!;
+const BLEED = 3;
+const a4Bleed: Paper = { id: "a4-bleed", name: "A4", w: a4.w + BLEED * 2, h: a4.h + BLEED * 2 };
+
+const c = {
+  ko: {
+    title: "A4 사이즈 픽셀·mm·cm | 용지 사이즈 표 (A3·A5·B4·B5 크기 정리)",
+    description: `A4 사이즈는 ${mm(a4)}mm, 300 DPI에서 ${px(a4, 300)}px입니다. A0~A8, B4·B5, Letter, 명함·사진 인화 크기를 mm·cm·인치·픽셀(72·96·150·300 DPI)로 정리한 용지 사이즈 표입니다.`,
+    keywords: "a4 사이즈, a4 사이즈 픽셀, a4 px, a4 크기, a3 사이즈, a5 사이즈, b5 사이즈, b4 사이즈, 용지 사이즈, 용지 크기, a4 해상도, a4 300dpi, 종이 규격",
+    eyebrow: "용지 규격 · 픽셀 크기",
+    h1: "용지 사이즈 표 (A4 · A3 · B5 픽셀 크기)",
+    lead: "A4, A3, B5 같은 용지 크기를 mm·cm·인치와 해상도별 픽셀로 정리했습니다. 포토샵·피그마·일러스트레이터에서 인쇄용 캔버스를 만들 때 그대로 쓰면 됩니다.",
+    home: "PX to VW 변환기",
+    quick: "가장 많이 찾는 크기",
+    quickRows: [
+      ["A4", a4],
+      ["A3", a3],
+      ["B5", b5],
+      ["B4", b4],
+    ] as [string, Paper][],
+    customLabel: "다른 해상도로 계산",
+    customHint: "표의 마지막 열이 이 해상도로 바뀝니다",
+    colPaper: "용지",
+    colUse: "주요 용도",
+    aTitle: "A 시리즈 용지 크기 (A0 ~ A8)",
+    aSub: "국제 표준(ISO 216) 규격입니다. 픽셀 값은 짧은 변 × 긴 변(세로 방향) 기준이며, 가로 방향 문서는 두 값을 바꾸면 됩니다.",
+    bTitle: "B 시리즈 용지 크기 (B4 · B5 등)",
+    bSub: "국내에서 B4·B5로 판매하는 용지는 JIS 규격 크기입니다. 해외 인쇄소나 프로그램의 'ISO B5'는 조금 작으니 아래 두 번째 표와 구분하세요.",
+    bJis: "국내·JIS 규격",
+    bIso: "ISO 규격",
+    oTitle: "Letter·명함·사진 인화 크기",
+    oSub: "미국 규격 용지와 자주 쓰는 인쇄물 크기입니다.",
+    ruleTitle: "용지 크기 규칙",
+    rules: [
+      "A 시리즈는 가로 : 세로가 1 : √2(약 1 : 1.414)입니다. 반으로 접어도 같은 비율이 유지되어, A3를 반으로 자르면 A4 두 장, A4를 반으로 자르면 A5 두 장이 됩니다.",
+      "A0의 넓이는 1㎡입니다. 숫자가 1 커질 때마다 넓이가 절반이 됩니다.",
+      "B 시리즈는 같은 번호의 A 시리즈보다 큽니다. B5(182 × 257mm)는 A4(210 × 297mm)와 A5(148 × 210mm) 사이 크기입니다.",
+      "국내에서 쓰는 B 시리즈는 JIS 규격으로 B0의 넓이가 1.5㎡이고, ISO B 시리즈는 B0의 짧은 변이 1m입니다. 그래서 같은 B5라도 182 × 257mm(JIS)와 176 × 250mm(ISO)로 다릅니다.",
+    ],
+    pxTitle: "용지 크기를 픽셀로 바꾸는 법",
+    pxBody: [
+      "픽셀 = mm ÷ 25.4 × DPI입니다. 같은 A4라도 해상도에 따라 픽셀 수가 달라지므로 용도에 맞는 DPI를 먼저 정해야 합니다.",
+    ],
+    pxList: [
+      `인쇄용(300 DPI): A4는 ${px(a4, 300)}px. 명함·전단·책자처럼 가까이에서 보는 인쇄물의 표준입니다.`,
+      `시안·가정용 출력(150 DPI): A4는 ${px(a4, 150)}px. 파일이 가볍고 일반 프린터 출력에는 충분합니다.`,
+      `화면·웹(96 DPI): A4는 ${px(a4, 96)}px. CSS에서 1인치를 96px로 계산하므로 웹 페이지 인쇄 스타일의 기준입니다.`,
+      `PDF·포인트(72 DPI): A4는 ${px(a4, 72)}px. 1pt = 1px인 해상도라 PDF의 A4 크기(${px(a4, 72)}pt)와 같습니다.`,
+      `인쇄소에 넘길 파일은 재단 여백(도련)을 사방 ${BLEED}mm씩 더합니다. A4는 ${mm(a4Bleed)}mm, 300 DPI에서 ${px(a4Bleed, 300)}px입니다.`,
+    ],
+    faqTitle: "자주 묻는 질문",
+    faq: [
+      { q: "A4 사이즈는 몇 픽셀인가요?", a: `해상도에 따라 다릅니다. 300 DPI에서 ${px(a4, 300)}px, 150 DPI에서 ${px(a4, 150)}px, 96 DPI에서 ${px(a4, 96)}px, 72 DPI에서 ${px(a4, 72)}px입니다. 인쇄용 파일은 300 DPI로 만드는 것이 표준입니다.` },
+      { q: "A4 사이즈는 몇 cm, 몇 mm인가요?", a: `A4는 ${mm(a4)}mm, ${cm(a4)}cm, ${inch(a4)}인치입니다.` },
+      { q: "A3 사이즈는 얼마인가요?", a: `A3는 ${mm(a3)}mm(${cm(a3)}cm)로 A4 두 장을 나란히 붙인 크기입니다. 300 DPI에서 ${px(a3, 300)}px입니다.` },
+      { q: "B5 사이즈는 얼마인가요?", a: `국내에서 쓰는 B5는 ${mm(b5)}mm(${cm(b5)}cm)이고 300 DPI에서 ${px(b5, 300)}px입니다. ISO 규격 B5는 176 × 250mm로 조금 작습니다.` },
+      { q: "포토샵에서 A4 캔버스는 어떻게 만드나요?", a: `새 문서에서 단위를 mm로 바꾸고 ${mm(a4)}, 해상도 300 픽셀/인치를 입력하면 됩니다. 픽셀로 직접 넣는다면 ${px(a4, 300)}px입니다. 인쇄소에 보낼 파일은 사방 ${BLEED}mm 재단 여백을 더해 ${mm(a4Bleed)}mm로 만듭니다.` },
+      { q: "A4와 Letter는 무엇이 다른가요?", a: "Letter(215.9 × 279.4mm)는 미국·캐나다 표준 용지로, A4보다 폭이 약 6mm 넓고 길이가 약 18mm 짧습니다. 해외에서 받은 문서를 A4로 인쇄하면 여백이 달라지는 이유입니다." },
+    ],
+    related: "함께 쓰는 도구",
+    links: [
+      { href: "/px-to-cm.html", title: "픽셀 ↔ cm 변환기", desc: "원하는 크기와 DPI로 직접 계산" },
+      { href: "/pt-to-px.html", title: "PT ↔ PX 변환기", desc: "폰트 크기 포인트를 픽셀로" },
+      { href: "/aspect-ratio.html", title: "화면 비율 계산기", desc: "16:9 등 비율·크기 계산" },
+      { href: "/screen-sizes.html", title: "기기별 해상도 표", desc: "아이폰·갤럭시·아이패드 화면 크기" },
+    ],
+  },
+  en: {
+    title: "A4 Size in Pixels, mm and Inches | Paper Sizes Chart (A3, A5, Letter)",
+    description: `A4 is ${mm(a4)} mm, or ${px(a4, 300)} px at 300 DPI. A full chart of A0–A8, B series, Letter, Legal and photo print sizes in mm, cm, inches and pixels at 72, 96, 150 and 300 DPI.`,
+    keywords: "a4 size in pixels, a4 size, a4 dimensions, a3 size, a5 size, paper sizes, paper size chart, a4 300 dpi, letter size in pixels, b5 size",
+    eyebrow: "Paper sizes · pixel dimensions",
+    h1: "Paper Sizes Chart (A4, A3, Letter in Pixels)",
+    lead: "Paper sizes in mm, cm and inches with pixel dimensions at common resolutions. Use them as canvas sizes for print work in Photoshop, Figma or Illustrator.",
+    home: "PX to VW Converter",
+    quick: "Most searched sizes",
+    quickRows: [
+      ["A4", a4],
+      ["A3", a3],
+      ["A5", A_SERIES.find((x) => x.id === "a5")!],
+      ["Letter", OTHER_PAPERS.find((x) => x.id === "letter")!],
+    ] as [string, Paper][],
+    customLabel: "Use another resolution",
+    customHint: "The last column of each table follows this value",
+    colPaper: "Paper",
+    colUse: "Typical use",
+    aTitle: "A series paper sizes (A0 to A8)",
+    aSub: "The international standard (ISO 216). Pixel values are short side × long side (portrait); swap them for landscape.",
+    bTitle: "B series paper sizes",
+    bSub: "ISO B sizes are used internationally. Japan and Korea use the slightly larger JIS B sizes, so check which one your printer means by 'B5'.",
+    bJis: "JIS B (Japan, Korea)",
+    bIso: "ISO B",
+    oTitle: "Letter, Legal, cards and photo prints",
+    oSub: "North American paper and other common print sizes.",
+    ruleTitle: "How paper sizes work",
+    rules: [
+      "A series sheets have a 1 : √2 (about 1 : 1.414) ratio. Folding a sheet in half keeps the same ratio, so half an A3 is an A4 and half an A4 is an A5.",
+      "A0 has an area of 1 m². Each step up in number halves the area.",
+      "B sizes are larger than the A size with the same number. ISO B5 (176 × 250 mm) sits between A4 and A5.",
+      "JIS B0 has an area of 1.5 m², while ISO B0 has a short side of 1 m. That is why B5 is 182 × 257 mm in JIS and 176 × 250 mm in ISO.",
+    ],
+    pxTitle: "Converting paper sizes to pixels",
+    pxBody: ["Pixels = mm ÷ 25.4 × DPI. The same A4 sheet has a different pixel size at each resolution, so pick the DPI for your output first."],
+    pxList: [
+      `Print (300 DPI): A4 is ${px(a4, 300)} px. The standard for business cards, flyers and books viewed up close.`,
+      `Drafts and home printing (150 DPI): A4 is ${px(a4, 150)} px. Lighter files that are fine for office printers.`,
+      `Screen and web (96 DPI): A4 is ${px(a4, 96)} px. CSS maps 1 inch to 96px, so this is the size used by print stylesheets.`,
+      `PDF and points (72 DPI): A4 is ${px(a4, 72)} px, the same numbers as its size in points (${px(a4, 72)} pt).`,
+      `Files for a print shop need bleed, usually ${BLEED} mm on each side. A4 with bleed is ${mm(a4Bleed)} mm, or ${px(a4Bleed, 300)} px at 300 DPI.`,
+    ],
+    faqTitle: "Frequently asked questions",
+    faq: [
+      { q: "What is A4 size in pixels?", a: `It depends on the resolution: ${px(a4, 300)} px at 300 DPI, ${px(a4, 150)} px at 150 DPI, ${px(a4, 96)} px at 96 DPI and ${px(a4, 72)} px at 72 DPI. Print files are normally made at 300 DPI.` },
+      { q: "What are the dimensions of A4 in mm, cm and inches?", a: `A4 is ${mm(a4)} mm, ${cm(a4)} cm or ${inch(a4)} inches.` },
+      { q: "What size is A3?", a: `A3 is ${mm(a3)} mm (${inch(a3)} in), the size of two A4 sheets side by side. At 300 DPI it is ${px(a3, 300)} px.` },
+      { q: "How do I set up an A4 canvas in Photoshop?", a: `Create a new document in millimeters with ${mm(a4)} and a resolution of 300 pixels/inch, or enter ${px(a4, 300)} px directly. Add ${BLEED} mm of bleed on each side (${mm(a4Bleed)} mm) for files going to a print shop.` },
+      { q: "What is the difference between A4 and Letter?", a: "Letter (8.5 × 11 in, 215.9 × 279.4 mm) is the North American standard. It is about 6 mm wider and 18 mm shorter than A4, which is why margins shift when a Letter document is printed on A4." },
+    ],
+    related: "Related tools",
+    links: [
+      { href: "/en/px-to-cm.html", title: "PX to CM Converter", desc: "Any size at any DPI" },
+      { href: "/en/pt-to-px.html", title: "PT to PX Converter", desc: "Font points to pixels" },
+      { href: "/en/aspect-ratio.html", title: "Aspect Ratio Calculator", desc: "16:9, 4:3 size calculator" },
+      { href: "/en/screen-sizes.html", title: "Device Screen Sizes", desc: "iPhone, Galaxy and iPad viewports" },
+    ],
+  },
+}[lang];
+
+const tables: { title: string; sub?: string; caption?: string; papers: Paper[]; use: boolean }[] = [
+  { title: c.aTitle, sub: c.aSub, papers: A_SERIES, use: true },
+  ...(ko
+    ? [
+        { title: c.bTitle, sub: c.bSub, caption: c.bJis, papers: B_SERIES_JIS, use: false },
+        { title: "", caption: c.bIso, papers: B_SERIES_ISO, use: false },
+      ]
+    : [
+        { title: c.bTitle, sub: c.bSub, caption: c.bIso, papers: B_SERIES_ISO, use: false },
+        { title: "", caption: c.bJis, papers: B_SERIES_JIS, use: false },
+      ]),
+  { title: c.oTitle, sub: c.oSub, papers: OTHER_PAPERS, use: true },
+];
+
+// 제목이 없는 표는 앞 표와 같은 카드에 묶는다
+const sections = tables.reduce<(typeof tables)[]>((acc, tb) => {
+  if (tb.title) acc.push([tb]);
+  else acc[acc.length - 1].push(tb);
+  return acc;
+}, []);
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: c.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + (ko ? "/" : "/en/") },
+      { "@type": "ListItem", position: 2, name: c.h1, item: SITE_URL + path },
+    ],
+  },
+];
+---
+
+<Base
+  lang={lang}
+  path={path}
+  title={c.title}
+  description={c.description}
+  keywords={c.keywords}
+  alternate={{ ko: "/paper-size.html", en: "/en/paper-size.html" }}
+  jsonLd={jsonLd}
+  active="paper"
+>
+  <div class="page-hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.h1}</h1>
+    <p>{c.lead}</p>
+  </div>
+
+  <div class="doc" data-paper>
+    <section class="card doc-block">
+      <h2>{c.quick}</h2>
+      <div class="pp-quick">
+        {
+          c.quickRows.map(([label, paper]) => (
+            <div class="pp-quick-item">
+              <strong>{label}</strong>
+              <span class="pp-quick-mm">{mm(paper)} mm</span>
+              <span>{px(paper, 300)} px (300 DPI)</span>
+              <span>{px(paper, 96)} px (96 DPI)</span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="pp-custom">
+        <label class="vt-label" for="pp-dpi">{c.customLabel}</label>
+        <input id="pp-dpi" class="field" type="number" inputmode="numeric" min="1" step="any" value="600" />
+        <span class="vt-label" aria-hidden="true">DPI</span>
+        <span class="pp-hint">{c.customHint}</span>
+      </div>
+    </section>
+
+    {
+      sections.map((group) => (
+        <section class="card doc-block">
+          <h2>{group[0].title}</h2>
+          {group[0].sub && <p>{group[0].sub}</p>}
+          {group.map((tb) => (
+            <>
+              {tb.caption && <h3>{tb.caption}</h3>}
+              <div class="table-scroll">
+                <table class="cv-table ar-table pp-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{c.colPaper}</th>
+                      <th scope="col">mm</th>
+                      <th scope="col">inch</th>
+                      {DPIS.map((d) => (
+                        <th scope="col">{d} DPI (px)</th>
+                      ))}
+                      <th scope="col">
+                        <span data-dpi-label>600</span> DPI (px)
+                      </th>
+                      {tb.use && <th scope="col">{c.colUse}</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tb.papers.map((paper) => (
+                      <tr>
+                        <th scope="row">{nameOf(paper)}</th>
+                        <td>{mm(paper)}</td>
+                        <td>{inch(paper)}</td>
+                        {DPIS.map((d) => (
+                          <td>{px(paper, d)}</td>
+                        ))}
+                        <td data-mm-w={paper.w} data-mm-h={paper.h}>
+                          {px(paper, 600)}
+                        </td>
+                        {tb.use && <td class="pp-use">{paper.use?.[lang]}</td>}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ))}
+        </section>
+      ))
+    }
+
+    <section class="card doc-block">
+      <h2>{c.pxTitle}</h2>
+      {c.pxBody.map((text) => <p>{text}</p>)}
+      <ul>
+        {c.pxList.map((text) => <li>{text}</li>)}
+      </ul>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.ruleTitle}</h2>
+      <ul>
+        {c.rules.map((text) => <li>{text}</li>)}
+      </ul>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>{c.faqTitle}</h2>
+      {
+        c.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.related}</h2>
+      <div class="link-grid">
+        {
+          c.links.map((l) => (
+            <a class="link-card" href={l.href}>
+              <strong>{l.title}</strong>
+              <span>{l.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style is:global>
+  .pp-quick {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .pp-quick-item {
+    display: grid;
+    gap: 2px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    font-size: 14px;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .pp-quick-item strong {
+    font-size: 20px;
+    color: var(--accent-ink);
+  }
+  .pp-quick-item .pp-quick-mm {
+    font-weight: 700;
+    color: var(--text);
+  }
+  .pp-custom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .pp-custom .field {
+    width: 96px;
+    font-weight: 700;
+  }
+  .pp-hint {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .table-scroll .cv-table.pp-table {
+    min-width: 860px;
+  }
+  .cv-table.pp-table th,
+  .cv-table.pp-table td {
+    white-space: nowrap;
+  }
+  .cv-table.pp-table td.pp-use {
+    white-space: normal;
+    min-width: 160px;
+  }
+  .doc-block h3 + .table-scroll {
+    margin-bottom: 20px;
+  }
+</style>
+
+<script>
+  import { mmToPx } from "../lib/print";
+
+  const root = document.querySelector<HTMLElement>("[data-paper]");
+  const input = document.getElementById("pp-dpi") as HTMLInputElement | null;
+  if (root && input) {
+    const update = () => {
+      const dpi = parseFloat(input.value);
+      if (!Number.isFinite(dpi) || dpi <= 0) return;
+      root.querySelectorAll<HTMLElement>("[data-dpi-label]").forEach((el) => (el.textContent = String(dpi)));
+      root.querySelectorAll<HTMLElement>("[data-mm-w]").forEach((td) => {
+        td.textContent = `${mmToPx(+td.dataset.mmW!, dpi)} × ${mmToPx(+td.dataset.mmH!, dpi)}`;
+      });
+    };
+    input.addEventListener("input", update);
+  }
+</script>

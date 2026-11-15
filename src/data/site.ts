@@ -1,7 +1,7 @@
 export type Lang = "ko" | "en";
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.5.0";
+export const VERSION = "v3.6.0";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -82,6 +82,22 @@ export const TOOLS: Tool[] = [
     desc: { ko: "px ↔ vw·rem·em·%·pt 한 번에", en: "px ↔ vw, rem, em, %, pt at once" },
   },
   {
+    id: "px-cm",
+    href: "/px-to-cm.html",
+    enHref: "/en/px-to-cm.html",
+    group: "units",
+    label: { ko: "픽셀 ↔ cm", en: "PX ↔ CM" },
+    desc: { ko: "DPI로 px를 cm·mm·인치로", en: "Pixels to cm, mm, inches by DPI" },
+  },
+  {
+    id: "pt-px",
+    href: "/pt-to-px.html",
+    enHref: "/en/pt-to-px.html",
+    group: "units",
+    label: { ko: "PT ↔ PX", en: "PT ↔ PX" },
+    desc: { ko: "폰트 크기 포인트 ↔ 픽셀", en: "Font points to pixels" },
+  },
+  {
     id: "flexbox",
     href: "/flexbox-visualizer.html",
     group: "layout",
@@ -102,6 +118,22 @@ export const TOOLS: Tool[] = [
     group: "layout",
     label: { ko: "화면 비율", en: "Aspect Ratio" },
     desc: { ko: "16:9 등 비율·크기 계산", en: "16:9, 4:3 size calculator" },
+  },
+  {
+    id: "screens",
+    href: "/screen-sizes.html",
+    enHref: "/en/screen-sizes.html",
+    group: "layout",
+    label: { ko: "기기별 해상도 표", en: "Device Screen Sizes" },
+    desc: { ko: "아이폰·갤럭시 뷰포트 크기", en: "iPhone, Galaxy, iPad viewports" },
+  },
+  {
+    id: "paper",
+    href: "/paper-size.html",
+    enHref: "/en/paper-size.html",
+    group: "layout",
+    label: { ko: "용지 사이즈 표", en: "Paper Sizes" },
+    desc: { ko: "A4·A3·B5 크기 mm·픽셀", en: "A4, A3, Letter in mm and px" },
   },
   {
     id: "divider",
@@ -137,6 +169,14 @@ export const TOOLS: Tool[] = [
     group: "style",
     label: { ko: "색상 변환", en: "Color Converter" },
     desc: { ko: "HEX ↔ RGB ↔ HSL", en: "HEX ↔ RGB ↔ HSL" },
+  },
+  {
+    id: "color-names",
+    href: "/color-names.html",
+    enHref: "/en/color-names.html",
+    group: "style",
+    label: { ko: "CSS 색상표", en: "CSS Color Names" },
+    desc: { ko: "색상 이름 148개 HEX·RGB 코드", en: "148 named colors with codes" },
   },
   {
     id: "contrast",
@@ -248,6 +288,17 @@ export const GUIDES: Record<Lang, Guide[]> = {
 export const findGuide = (href: string) => [...GUIDES.ko, ...GUIDES.en].find((g) => g.href === href);
 
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+  {
+    version: "v3.6.0",
+    date: "2026.11.15",
+    items: [
+      { ko: "픽셀 ↔ cm 변환기 추가: DPI를 정해 px를 cm·mm·인치로, 가로 × 세로 크기 변환, 여권·증명사진 픽셀 크기표", en: "New PX to CM converter: pixels to cm, mm and inches at any DPI, width × height sizes and ID photo sizes in pixels" },
+      { ko: "용지 사이즈 표 추가: A4·A3·B5 등 용지 크기를 mm·인치·해상도별 픽셀로 정리", en: "New paper sizes chart: A4, A3, Letter and more in mm, inches and pixels by resolution" },
+      { ko: "PT ↔ PX 변환기와 폰트 크기 변환표 추가", en: "New PT to PX converter with a font size chart" },
+      { ko: "기기별 해상도·뷰포트 크기 표 추가: 아이폰·갤럭시·픽셀·아이패드·맥북, 브레이크포인트와 모니터 해상도", en: "New device screen sizes chart: iPhone, Galaxy, Pixel, iPad and MacBook viewports, breakpoints and monitor resolutions" },
+      { ko: "CSS 색상표 추가: 색상 이름 148개의 HEX·RGB·HSL 코드, 이름·코드 검색과 복사", en: "New CSS color names chart: HEX, RGB and HSL for all 148 named colors, with search and copy" },
+    ],
+  },
   {
     version: "v3.5.0",
     date: "2026.10.30",

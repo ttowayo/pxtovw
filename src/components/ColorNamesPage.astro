@@ -1,0 +1,403 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE_URL, type Lang } from "../data/site";
+import { COLOR_COUNT, COLOR_GROUPS, type NamedColor } from "../data/colors";
+import { contrast, parseHex, rgbToHsl } from "../lib/color";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ko = lang === "ko";
+const p = ko ? "" : "/en";
+const path = `${p}/color-names.html`;
+
+const rgbOf = (c: NamedColor) => parseHex(c.hex)!;
+const rgbText = (c: NamedColor) => `rgb(${rgbOf(c).join(", ")})`;
+const hslText = (c: NamedColor) => {
+  const [h, s, l] = rgbToHsl(rgbOf(c));
+  return `hsl(${h}, ${s}%, ${l}%)`;
+};
+/** 색 이름 견본 위에 올릴 글자색 (검정·흰색 중 대비가 큰 쪽) */
+const inkOf = (c: NamedColor) => (contrast(rgbOf(c), [0, 0, 0]) >= contrast(rgbOf(c), [255, 255, 255]) ? "#111827" : "#ffffff");
+
+const all = COLOR_GROUPS.flatMap((g) => g.colors);
+const named = all.filter((x) => x.ko);
+const find = (name: string) => all.find((x) => x.name === name)!;
+
+const c = {
+  ko: {
+    title: `CSS 색상표 | 색상 이름 ${COLOR_COUNT}개 HEX·RGB·HSL 색상 코드표`,
+    description: `CSS·HTML에서 쓸 수 있는 색상 이름 ${COLOR_COUNT}개를 계열별로 정리한 색상표입니다. 색상 이름, HEX 코드, RGB, HSL 값을 클릭 한 번으로 복사하고, 하늘색·남색·베이지 같은 색 이름으로 검색할 수 있습니다.`,
+    keywords: "css 색상표, 색상 코드표, html 색상표, 색상표, 색상 코드, 색상 이름, hex 색상표, rgb 색상표, css color name, 하늘색 색상 코드, 남색 색상 코드, 베이지 색상 코드",
+    eyebrow: "CSS Color Names",
+    h1: "CSS 색상표 (색상 이름 · 색상 코드)",
+    lead: `CSS와 HTML에서 이름으로 쓸 수 있는 색 ${COLOR_COUNT}개의 HEX·RGB·HSL 코드입니다. 값을 클릭하면 복사됩니다.`,
+    home: "PX to VW 변환기",
+    search: "색 이름·코드 검색",
+    searchPh: "예: 하늘색, navy, #FF6347",
+    empty: "찾는 색이 없습니다. 영문 이름이나 HEX 코드로 검색해 보세요.",
+    colColor: "색",
+    colName: "색상 이름",
+    colKo: "우리말",
+    copied: "복사했습니다",
+    popular: "자주 찾는 색상 코드",
+    popularSub: "우리말 이름으로 많이 찾는 색의 코드입니다. 누르면 HEX 코드가 복사됩니다.",
+    howTitle: "색상 코드 읽는 법",
+    how: [
+      ["색상 이름", "tomato, skyblue처럼 영어 단어로 쓰는 색입니다. 대소문자를 구분하지 않으며, 외우기 쉽지만 고를 수 있는 색이 정해져 있습니다."],
+      ["HEX", "#FF6347처럼 # 뒤에 빨강·초록·파랑을 각각 16진수 두 자리(00~FF)로 적습니다. #F00처럼 세 자리로 줄여 쓸 수 있고, 여덟 자리(#FF634780)로 쓰면 마지막 두 자리가 투명도입니다."],
+      ["RGB", "rgb(255, 99, 71)처럼 빨강·초록·파랑을 0~255로 적습니다. 투명도는 rgb(255 99 71 / 50%)처럼 덧붙입니다."],
+      ["HSL", "hsl(9, 100%, 64%)처럼 색상(0~360도)·채도·밝기로 적습니다. 밝기 값만 바꿔 같은 색의 밝고 어두운 단계를 만들기 쉽습니다."],
+    ],
+    codeTitle: "CSS에서 색상 이름 쓰는 법",
+    faqTitle: "자주 묻는 질문",
+    faq: [
+      { q: "CSS 색상 이름은 모두 몇 개인가요?", a: `${COLOR_COUNT}개입니다. gray와 grey처럼 철자만 다른 이름 7쌍, 값이 같은 aqua와 cyan, fuchsia와 magenta가 포함되어 있어 실제로 서로 다른 색은 139가지입니다. 이 밖에 transparent(투명)와 currentColor(현재 글자색) 키워드가 있습니다.` },
+      { q: "하늘색 색상 코드는 무엇인가요?", a: `CSS 색상 이름 skyblue는 ${find("skyblue").hex}, ${rgbText(find("skyblue"))}입니다. 더 연한 하늘색은 lightskyblue(${find("lightskyblue").hex}), 진한 하늘색은 deepskyblue(${find("deepskyblue").hex})를 씁니다.` },
+      { q: "남색 색상 코드는 무엇인가요?", a: `navy는 ${find("navy").hex}, ${rgbText(find("navy"))}입니다. 더 어두운 남색은 midnightblue(${find("midnightblue").hex})입니다.` },
+      { q: "gray와 grey는 다른 색인가요?", a: "같은 색입니다. CSS는 미국식(gray)과 영국식(grey) 철자를 모두 받아들이며 darkgray·darkgrey, lightgray·lightgrey 등 7쌍이 서로 같습니다." },
+      { q: "darkgray가 gray보다 밝은 이유는 무엇인가요?", a: `색상 이름이 서로 다른 두 목록(HTML 기본 16색과 X11 색 이름)을 합쳐 만들어졌기 때문입니다. gray(${find("gray").hex})는 HTML에서, darkgray(${find("darkgray").hex})는 X11에서 왔고, 그 결과 darkgray가 gray보다 밝습니다.` },
+      { q: "CSS의 khaki는 왜 국방색이 아닌가요?", a: `CSS의 khaki(${find("khaki").hex})는 밝은 모래색입니다. 우리가 흔히 카키라고 부르는 어두운 녹갈색은 olivedrab(${find("olivedrab").hex})나 darkolivegreen(${find("darkolivegreen").hex})에 가깝습니다.` },
+    ],
+    related: "함께 쓰는 도구",
+    links: [
+      { href: "/color-converter.html", title: "색상 변환기", desc: "HEX ↔ RGB ↔ HSL 변환" },
+      { href: "/contrast-checker.html", title: "명도 대비 검사기", desc: "WCAG 대비 검사·색상 대비표" },
+      { href: "/gradient-generator.html", title: "그라데이션 생성기", desc: "CSS 그라데이션 만들기" },
+    ],
+  },
+  en: {
+    title: `CSS Color Names | All ${COLOR_COUNT} Named Colors with HEX, RGB and HSL`,
+    description: `All ${COLOR_COUNT} CSS and HTML color names grouped by hue, with HEX, RGB and HSL codes. Click any value to copy it, or search by name or hex code.`,
+    keywords: "css color names, html color names, css colors, named colors, color names with hex, css color chart, html color codes, css color list",
+    eyebrow: "CSS Color Names",
+    h1: "CSS Color Names Chart",
+    lead: `HEX, RGB and HSL codes for all ${COLOR_COUNT} colors you can use by name in CSS and HTML. Click a value to copy it.`,
+    home: "PX to VW Converter",
+    search: "Search by name or code",
+    searchPh: "e.g. navy, tomato, #FF6347",
+    empty: "No matching color. Try an English color name or a HEX code.",
+    colColor: "Color",
+    colName: "Name",
+    colKo: "",
+    copied: "Copied",
+    popular: "",
+    popularSub: "",
+    howTitle: "How to read color codes",
+    how: [
+      ["Color name", "An English keyword such as tomato or skyblue. Names are case-insensitive and easy to remember, but the palette is fixed."],
+      ["HEX", "Red, green and blue as two hexadecimal digits each (00–FF) after a #, as in #FF6347. It can be shortened to three digits (#F00), and an eight-digit value (#FF634780) adds alpha in the last two digits."],
+      ["RGB", "Red, green and blue from 0 to 255, as in rgb(255, 99, 71). Add alpha with rgb(255 99 71 / 50%)."],
+      ["HSL", "Hue (0–360 degrees), saturation and lightness, as in hsl(9, 100%, 64%). Changing only the lightness gives lighter and darker steps of the same color."],
+    ],
+    codeTitle: "Using color names in CSS",
+    faqTitle: "Frequently asked questions",
+    faq: [
+      { q: "How many CSS color names are there?", a: `There are ${COLOR_COUNT}. That includes 7 gray/grey spelling pairs and two pairs with the same value (aqua and cyan, fuchsia and magenta), so there are 139 distinct colors. The keywords transparent and currentColor are separate.` },
+      { q: "Are gray and grey different colors?", a: "No. CSS accepts both the American (gray) and British (grey) spelling, and all 7 pairs such as darkgray/darkgrey and lightgray/lightgrey are identical." },
+      { q: "Why is darkgray lighter than gray?", a: `The named colors merge two lists: the 16 basic HTML colors and the X11 color names. gray (${find("gray").hex}) comes from HTML and darkgray (${find("darkgray").hex}) from X11, which leaves darkgray lighter than gray.` },
+      { q: "Are CSS color names case-sensitive?", a: "No. Tomato, tomato and TOMATO are the same. Lowercase is the convention." },
+      { q: "Should I use color names in production CSS?", a: "They are fine for prototypes, demos and obvious values like white, black and transparent. For a design system, define your own HEX or HSL values as CSS variables so shades stay consistent." },
+    ],
+    related: "Related tools",
+    links: [
+      { href: "/color-converter.html", title: "Color Converter", desc: "HEX ↔ RGB ↔ HSL" },
+      { href: "/contrast-checker.html", title: "Contrast Checker", desc: "WCAG contrast check" },
+      { href: "/gradient-generator.html", title: "Gradient Generator", desc: "CSS gradient builder" },
+    ],
+  },
+}[lang];
+
+const CSS_EXAMPLE = `.title {
+  color: navy;
+  background-color: aliceblue;
+  border: 1px solid lightsteelblue;
+}
+
+/* ${ko ? "같은 색을 코드로 쓴 경우" : "The same colors as codes"} */
+.title {
+  color: ${find("navy").hex};
+  background-color: ${find("aliceblue").hex};
+  border: 1px solid ${find("lightsteelblue").hex};
+}`;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: c.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + (ko ? "/" : "/en/") },
+      { "@type": "ListItem", position: 2, name: c.h1, item: SITE_URL + path },
+    ],
+  },
+];
+---
+
+<Base
+  lang={lang}
+  path={path}
+  title={c.title}
+  description={c.description}
+  keywords={c.keywords}
+  alternate={{ ko: "/color-names.html", en: "/en/color-names.html" }}
+  jsonLd={jsonLd}
+  active="color-names"
+>
+  <div class="page-hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.h1}</h1>
+    <p>{c.lead}</p>
+  </div>
+
+  <div class="doc" data-colors>
+    <section class="card doc-block cn-search">
+      <label class="vt-label" for="cn-q">{c.search}</label>
+      <input id="cn-q" class="field" type="search" placeholder={c.searchPh} autocomplete="off" />
+      <div class="chip-row">
+        {COLOR_GROUPS.map((g) => <a class="chip" href={`#${g.id}`}>{g[lang]}</a>)}
+      </div>
+      <p class="cn-empty" id="cn-empty" hidden>{c.empty}</p>
+    </section>
+
+    {
+      ko && (
+        <section class="card doc-block" data-static>
+          <h2>{c.popular}</h2>
+          <p>{c.popularSub}</p>
+          <div class="cn-popular">
+            {named.map((color) => (
+              <button type="button" class="cn-pop" data-copy={color.hex} style={`--c: ${color.hex}; --ink: ${inkOf(color)}`}>
+                <b>{color.ko}</b>
+                <span>{color.hex}</span>
+                <span>{color.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      COLOR_GROUPS.map((g) => (
+        <section class="card doc-block" id={g.id} data-group>
+          <h2>{g[lang]}</h2>
+          <div class="table-scroll">
+            <table class="cv-table ar-table cn-table">
+              <thead>
+                <tr>
+                  <th scope="col">{c.colColor}</th>
+                  <th scope="col">{c.colName}</th>
+                  {ko && <th scope="col">{c.colKo}</th>}
+                  <th scope="col">HEX</th>
+                  <th scope="col">RGB</th>
+                  <th scope="col">HSL</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.colors.map((color) => (
+                  <tr data-key={`${color.name} ${color.alias ?? ""} ${color.hex} ${color.ko ?? ""}`.toLowerCase()}>
+                    <td>
+                      <span class="cn-swatch" style={`background: ${color.hex}`} />
+                    </td>
+                    <th scope="row">
+                      <button type="button" class="cn-copy" data-copy={color.name}>
+                        {color.name}
+                      </button>
+                      {color.alias && <small> / {color.alias}</small>}
+                    </th>
+                    {ko && <td>{color.ko ?? ""}</td>}
+                    <td>
+                      <button type="button" class="cn-copy cn-code" data-copy={color.hex}>
+                        {color.hex}
+                      </button>
+                    </td>
+                    <td>
+                      <button type="button" class="cn-copy cn-code" data-copy={rgbText(color)}>
+                        {rgbText(color)}
+                      </button>
+                    </td>
+                    <td>
+                      <button type="button" class="cn-copy cn-code" data-copy={hslText(color)}>
+                        {hslText(color)}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))
+    }
+
+    <section class="card doc-block" data-static>
+      <h2>{c.howTitle}</h2>
+      <ul>
+        {
+          c.how.map(([term, text]) => (
+            <li>
+              <strong>{term}</strong>: {text}
+            </li>
+          ))
+        }
+      </ul>
+      <h3>{c.codeTitle}</h3>
+      <pre class="code">{CSS_EXAMPLE}</pre>
+    </section>
+
+    <section class="card doc-block faq" data-static>
+      <h2>{c.faqTitle}</h2>
+      {
+        c.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block" data-static>
+      <h2>{c.related}</h2>
+      <div class="link-grid">
+        {
+          c.links.map((l) => (
+            <a class="link-card" href={l.href}>
+              <strong>{l.title}</strong>
+              <span>{l.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+    <div class="toast" id="cn-toast" role="status" data-label={c.copied}></div>
+  </div>
+</Base>
+
+<style is:global>
+  .cn-search {
+    display: grid;
+    gap: 12px;
+  }
+  .cn-search .field {
+    width: 100%;
+    height: 48px;
+    font-size: 16px;
+  }
+  .cn-empty {
+    margin: 0;
+    color: var(--muted);
+  }
+  .cn-popular {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+  }
+  .cn-pop {
+    display: grid;
+    gap: 2px;
+    padding: 14px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--c);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .cn-pop b {
+    font-size: 15px;
+  }
+  .cn-pop span {
+    font-family: var(--mono);
+  }
+  .cn-pop:hover {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .cn-swatch {
+    display: block;
+    width: 44px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+  }
+  .table-scroll .cv-table.cn-table {
+    min-width: 640px;
+  }
+  .cv-table.cn-table td:first-child {
+    width: 60px;
+  }
+  .cv-table.cn-table small {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .cn-copy {
+    padding: 2px 6px;
+    margin: -2px -6px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cn-copy.cn-code {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .cn-copy:hover {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  [data-colors] [hidden] {
+    display: none !important;
+  }
+  [data-colors] section[id] {
+    scroll-margin-top: 80px;
+  }
+</style>
+
+<script>
+  import { copyText } from "../lib/client";
+
+  const root = document.querySelector<HTMLElement>("[data-colors]");
+  if (root) {
+    const toast = document.getElementById("cn-toast");
+    const input = document.getElementById("cn-q") as HTMLInputElement;
+    const empty = document.getElementById("cn-empty")!;
+
+    root.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-copy]");
+      if (btn) copyText(btn.dataset.copy || "", toast);
+    });
+
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase().replace(/\s+/g, "");
+      let total = 0;
+      root.querySelectorAll<HTMLElement>("[data-group]").forEach((group) => {
+        let shown = 0;
+        group.querySelectorAll<HTMLElement>("tr[data-key]").forEach((row) => {
+          const hit = !q || row.dataset.key!.replace(/\s+/g, "").includes(q) || row.dataset.key!.includes(q.replace(/^#/, ""));
+          row.hidden = !hit;
+          if (hit) shown++;
+        });
+        group.hidden = shown === 0;
+        total += shown;
+      });
+      // 검색 중에는 설명 영역을 접어 결과가 바로 보이게
+      root.querySelectorAll<HTMLElement>("[data-static]").forEach((el) => (el.hidden = !!q));
+      empty.hidden = total > 0;
+    });
+  }
+</script>

@@ -45,6 +45,9 @@ const jsonLd = [
 ];
 
 const unitTools = TOOLS.filter((t) => t.group === "units" && t.id !== "vw");
+// 표·참고 자료 성격의 페이지 (검색으로 많이 찾는 것부터)
+const REFERENCE_IDS = ["screens", "paper", "color-names", "aspect-ratio", "contrast"];
+const referenceTools = REFERENCE_IDS.map((id) => TOOLS.find((t) => t.id === id)).filter((t) => !!t);
 ---
 
 <Base
@@ -79,6 +82,21 @@ const unitTools = TOOLS.filter((t) => t.group === "units" && t.id !== "vw");
       <div class="link-grid">
         {
           unitTools.map((t) => (
+            <a class="link-card" href={t.href}>
+              <strong>{t.label.ko}</strong>
+              <span>{t.desc.ko}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>디자인·퍼블리싱 참고표</h2>
+      <p>작업 중에 자주 찾아보는 크기와 색상 코드를 표로 정리했습니다.</p>
+      <div class="link-grid">
+        {
+          referenceTools.map((t) => (
             <a class="link-card" href={t.href}>
               <strong>{t.label.ko}</strong>
               <span>{t.desc.ko}</span>

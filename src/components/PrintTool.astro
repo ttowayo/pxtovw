@@ -1,0 +1,311 @@
+---
+import type { Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const UNITS = ["px", "cm", "mm", "in", "pt"] as const;
+const DPI_PRESETS = [72, 96, 150, 300, 600];
+
+const t = {
+  ko: {
+    dpi: "해상도",
+    dpiHint: "1인치에 들어가는 픽셀 수. 화면은 96, 인쇄는 300이 표준입니다",
+    dpiPresets: "자주 쓰는 해상도",
+    decimals: "소수점",
+    title: "픽셀 ↔ cm · mm · 인치",
+    sub: "어느 칸에 입력해도 나머지 단위가 바로 계산됩니다.",
+    copy: "복사",
+    clear: "지우기",
+    copied: "복사했습니다",
+    sizeTitle: "가로 × 세로 크기 변환",
+    sizeSub: "사진·이미지 크기를 한 번에 바꿉니다. 예: 3.5 × 4.5cm 여권 사진은 300DPI에서 413 × 531px",
+    width: "가로",
+    height: "세로",
+    unit: "입력 단위",
+    units: { px: "픽셀", cm: "센티미터", mm: "밀리미터", in: "인치", pt: "포인트" },
+  },
+  en: {
+    dpi: "Resolution",
+    dpiHint: "Pixels per inch. 96 for screens, 300 for print",
+    dpiPresets: "Common resolutions",
+    decimals: "Decimals",
+    title: "Pixels ↔ cm · mm · inches",
+    sub: "Type into any field and the other units update instantly.",
+    copy: "Copy",
+    clear: "Clear",
+    copied: "Copied",
+    sizeTitle: "Width × height",
+    sizeSub: "Convert an image size in one go. Example: a 3.5 × 4.5 cm passport photo is 413 × 531 px at 300 DPI",
+    width: "Width",
+    height: "Height",
+    unit: "Input unit",
+    units: { px: "pixels", cm: "centimeters", mm: "millimeters", in: "inches", pt: "points" },
+  },
+}[lang];
+---
+
+<section class="vt" data-pt>
+  <div class="card vt-settings">
+    <div class="vt-base">
+      <label class="vt-label" for="pt-dpi">{t.dpi}</label>
+      <input id="pt-dpi" class="field" type="number" inputmode="decimal" min="1" step="any" value="96" title={t.dpiHint} />
+      <span class="vt-label" aria-hidden="true">DPI</span>
+    </div>
+    <div class="vt-presets" role="group" aria-label={t.dpiPresets}>
+      {DPI_PRESETS.map((d) => <button type="button" class="chip" data-preset={d} aria-pressed={d === 96 ? "true" : "false"}>{d}</button>)}
+    </div>
+    <div class="vt-opts">
+      <label class="check">
+        {t.decimals}
+        <select id="pt-dec" class="field">
+          {[0, 1, 2, 3, 4].map((d) => <option value={d} selected={d === 2}>{d}</option>)}
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="card vt-section">
+    <h2 class="section-title">{t.title}</h2>
+    <p class="section-sub">{t.sub}</p>
+    <div class="pt-grid">
+      {
+        UNITS.map((u) => (
+          <div class="ut-cell">
+            <div class="ut-cell-head">
+              <label for={`pt-${u}`}>
+                <b>{u}</b> <span>{t.units[u]}</span>
+              </label>
+              <button type="button" class="ut-copy" data-copy={u}>
+                {t.copy}
+              </button>
+            </div>
+            <div class="vt-input">
+              <input id={`pt-${u}`} class="field" type="number" inputmode="decimal" step="any" data-unit={u} placeholder={u === "px" ? "1920" : "0"} autofocus={u === "px"} />
+              <span class="unit">{u}</span>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <p class="vt-formula" id="pt-formula"></p>
+    <div class="vt-actions">
+      <button type="button" class="btn" id="pt-clear">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="card vt-section">
+    <h2 class="section-title">{t.sizeTitle}</h2>
+    <p class="section-sub">{t.sizeSub}</p>
+    <div class="pt-size">
+      <input id="pt-sw" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="3.5" aria-label={t.width} />
+      <span aria-hidden="true">×</span>
+      <input id="pt-sh" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="4.5" aria-label={t.height} />
+      <select id="pt-su" class="field" aria-label={t.unit}>
+        {UNITS.filter((u) => u !== "pt").map((u) => <option value={u} selected={u === "cm"}>{u}</option>)}
+      </select>
+    </div>
+    <div class="vt-results pt-size-out">
+      {
+        UNITS.filter((u) => u !== "pt").map((u) => (
+          <button type="button" class="vt-result is-compact" data-size-out={u}>
+            <span class="vt-result-label">{u}</span>
+            <span class="vt-result-value is-empty">0 × 0</span>
+            <span class="vt-result-copy">{t.copy}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <div class="toast" id="pt-toast" role="status" data-label={t.copied}></div>
+</section>
+
+<style is:global>
+  .pt-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pt-grid .ut-cell-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .pt-grid .ut-cell-head label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .pt-grid .ut-cell-head b {
+    font-size: 15px;
+    color: var(--text);
+  }
+  .pt-grid .ut-copy {
+    border: 0;
+    background: none;
+    padding: 2px 4px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .pt-grid .ut-copy:hover {
+    color: var(--accent-ink);
+  }
+  .pt-grid .vt-input input {
+    padding-right: 44px;
+    font-size: 20px;
+  }
+  .pt-size {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 84px;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .pt-size .field {
+    width: 100%;
+    height: 56px;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .pt-size select.field {
+    padding: 0 8px;
+    font-size: 16px;
+  }
+  .pt-size-out {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: 860px) {
+    .pt-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 520px) {
+    .pt-size-out {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  import { fmt } from "../lib/vw";
+  import { convert, type PrintUnit } from "../lib/print";
+  import { byId, copyText, loadPrefs, num, savePrefs, setResult, syncPresets } from "../lib/client";
+
+  const root = document.querySelector<HTMLElement>("[data-pt]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const dpiEl = byId<HTMLInputElement>("pt-dpi");
+    const decEl = byId<HTMLSelectElement>("pt-dec");
+    const swEl = byId<HTMLInputElement>("pt-sw");
+    const shEl = byId<HTMLInputElement>("pt-sh");
+    const suEl = byId<HTMLSelectElement>("pt-su");
+    const toast = byId("pt-toast");
+    const fields = [...root.querySelectorAll<HTMLInputElement>("[data-unit]")];
+    const formula = byId("pt-formula");
+
+    const KEY = "pxtovw.print";
+    const saved = loadPrefs(KEY);
+    const query = new URLSearchParams(location.search);
+    if (saved.dpi) dpiEl.value = saved.dpi;
+    if (saved.dec) decEl.value = saved.dec;
+    if (query.get("dpi")) dpiEl.value = query.get("dpi")!;
+
+    // 마지막으로 입력한 칸과 값. DPI를 바꾸면 이 값을 기준으로 다시 계산
+    let source: { unit: PrintUnit; value: number } | null = null;
+
+    const dpi = () => {
+      const d = num(dpiEl);
+      return d && d > 0 ? d : null;
+    };
+    const dec = () => +decEl.value;
+    /** px는 소수점 설정과 관계없이 최대 2자리까지만 */
+    const show = (v: number, unit: PrintUnit) => fmt(v, unit === "px" ? Math.min(dec(), 2) : dec());
+
+    function render() {
+      const d = dpi();
+      syncPresets(root, d ?? 0);
+      if (d) savePrefs(KEY, { dpi: dpiEl.value, dec: decEl.value });
+
+      for (const f of fields) {
+        const unit = f.dataset.unit as PrintUnit;
+        if (source && unit === source.unit) continue;
+        f.value = source && d ? show(convert(source.value, source.unit, unit, d), unit) : "";
+      }
+      formula.textContent =
+        source && d && source.unit !== "px"
+          ? `${source.value}${source.unit} → ${show(convert(source.value, source.unit, "in", d), "in")}in × ${d} DPI = ${show(convert(source.value, source.unit, "px", d), "px")}px`
+          : source && d
+            ? `${source.value}px ÷ ${d} DPI = ${show(source.value / d, "in")}in = ${show(convert(source.value, "px", "cm", d), "cm")}cm`
+            : "";
+      renderSize();
+    }
+
+    function renderSize() {
+      const d = dpi();
+      const w = num(swEl);
+      const h = num(shEl);
+      const from = suEl.value as PrintUnit;
+      const ok = !!d && w !== null && h !== null && w >= 0 && h >= 0;
+      root.querySelectorAll<HTMLElement>("[data-size-out]").forEach((btn) => {
+        const unit = btn.dataset.sizeOut as PrintUnit;
+        const text = ok
+          ? unit === "px"
+            ? `${Math.round(convert(w!, from, "px", d!))} × ${Math.round(convert(h!, from, "px", d!))}px`
+            : `${show(convert(w!, from, unit, d!), unit)} × ${show(convert(h!, from, unit, d!), unit)}${unit}`
+          : null;
+        setResult(btn, text, "0 × 0");
+        btn.hidden = unit === from;
+      });
+    }
+
+    fields.forEach((f) =>
+      f.addEventListener("input", () => {
+        const v = num(f);
+        source = v === null ? null : { unit: f.dataset.unit as PrintUnit, value: v };
+        render();
+      }),
+    );
+    [dpiEl, decEl].forEach((el) => el.addEventListener("input", render));
+    [swEl, shEl, suEl].forEach((el) => el.addEventListener("input", renderSize));
+    root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((p) =>
+      p.addEventListener("click", () => {
+        dpiEl.value = p.dataset.preset!;
+        render();
+      }),
+    );
+    root.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const f = byId<HTMLInputElement>(`pt-${b.dataset.copy}`);
+        if (f.value) copyText(f.value + b.dataset.copy, toast);
+      }),
+    );
+    root.querySelectorAll<HTMLElement>("[data-size-out]").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.value || "", toast)));
+    byId("pt-clear").addEventListener("click", () => {
+      source = null;
+      fields.forEach((f) => (f.value = ""));
+      render();
+      fields[0].focus();
+    });
+
+    // 주소의 ?px=1920, ?cm=21 같은 값으로 시작
+    for (const f of fields) {
+      const q = query.get(f.dataset.unit!);
+      if (q !== null && Number.isFinite(parseFloat(q))) {
+        f.value = q;
+        source = { unit: f.dataset.unit as PrintUnit, value: parseFloat(q) };
+        break;
+      }
+    }
+    render();
+  }
+</script>
