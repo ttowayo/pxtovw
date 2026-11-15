@@ -120,6 +120,14 @@ export const TOOLS: Tool[] = [
     desc: { ko: "16:9 등 비율·크기 계산", en: "16:9, 4:3 size calculator" },
   },
   {
+    id: "screens",
+    href: "/screen-sizes.html",
+    enHref: "/en/screen-sizes.html",
+    group: "layout",
+    label: { ko: "기기별 해상도 표", en: "Device Screen Sizes" },
+    desc: { ko: "아이폰·갤럭시 뷰포트 크기", en: "iPhone, Galaxy, iPad viewports" },
+  },
+  {
     id: "paper",
     href: "/paper-size.html",
     enHref: "/en/paper-size.html",
@@ -287,6 +295,7 @@ export const CHANGELOG: { version: string; date: string; items: { ko: string; en
       { ko: "픽셀 ↔ cm 변환기 추가: DPI를 정해 px를 cm·mm·인치로, 가로 × 세로 크기 변환, 여권·증명사진 픽셀 크기표", en: "New PX to CM converter: pixels to cm, mm and inches at any DPI, width × height sizes and ID photo sizes in pixels" },
       { ko: "용지 사이즈 표 추가: A4·A3·B5 등 용지 크기를 mm·인치·해상도별 픽셀로 정리", en: "New paper sizes chart: A4, A3, Letter and more in mm, inches and pixels by resolution" },
       { ko: "PT ↔ PX 변환기와 폰트 크기 변환표 추가", en: "New PT to PX converter with a font size chart" },
+      { ko: "기기별 해상도·뷰포트 크기 표 추가: 아이폰·갤럭시·픽셀·아이패드·맥북, 브레이크포인트와 모니터 해상도", en: "New device screen sizes chart: iPhone, Galaxy, Pixel, iPad and MacBook viewports, breakpoints and monitor resolutions" },
       { ko: "CSS 색상표 추가: 색상 이름 148개의 HEX·RGB·HSL 코드, 이름·코드 검색과 복사", en: "New CSS color names chart: HEX, RGB and HSL for all 148 named colors, with search and copy" },
     ],
   },

@@ -1,0 +1,415 @@
+---
+import Base from "../layouts/Base.astro";
+import { BASES, SITE_URL, basePath, basePathEn, type Lang } from "../data/site";
+import { DEVICE_GROUPS, DEVICES_CHECKED, MONITORS, type Device } from "../data/devices";
+import { simplify } from "../lib/ratio";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ko = lang === "ko";
+const p = ko ? "" : "/en";
+const path = `${p}/screen-sizes.html`;
+
+const baseWidths = new Set(BASES.map((b) => b.width));
+/** 그 너비의 PX → VW 변환표가 있으면 표로, 없으면 변환기에 기준 너비를 넣어 연결 */
+const vwHref = (w: number) => (baseWidths.has(w) ? (ko ? basePath(w) : basePathEn(w)) : `${ko ? "/" : "/en/"}?base=${w}`);
+const size = ([w, h]: [number, number]) => `${w} × ${h}`;
+
+// 휴대폰 뷰포트 너비별 기기 수 (많이 쓰는 기준 너비를 한눈에)
+const phones = DEVICE_GROUPS.filter((g) => g.kind === "phone").flatMap((g) => g.devices);
+const widthCount = new Map<number, Device[]>();
+for (const d of phones) widthCount.set(d.css[0], [...(widthCount.get(d.css[0]) ?? []), d]);
+// 펼친 폴더블 화면(500px 이상)은 태블릿에 가까워 제외
+const widths = [...widthCount.entries()].filter(([w]) => w < 500).sort((a, b) => a[0] - b[0]);
+/** 묶음 이름의 첫 기종만 짧게 (예: "iPhone 18 Pro 외") */
+const shortName = (list: Device[]) => {
+  const names = list.flatMap((d) => ((!ko && d.nameEn) || d.name).split(" · "));
+  return names[0] + (names.length > 1 ? (ko ? " 외" : " +" + (names.length - 1)) : "");
+};
+
+const TAILWIND: [string, number][] = [
+  ["sm", 640],
+  ["md", 768],
+  ["lg", 1024],
+  ["xl", 1280],
+  ["2xl", 1536],
+];
+const BOOTSTRAP: [string, number][] = [
+  ["sm", 576],
+  ["md", 768],
+  ["lg", 992],
+  ["xl", 1200],
+  ["xxl", 1400],
+];
+
+const c = {
+  ko: {
+    title: "기기별 해상도·뷰포트 크기 표 | 아이폰·갤럭시·아이패드 화면 크기 (CSS px)",
+    description:
+      "아이폰, 갤럭시, 아이패드, 픽셀의 화면 해상도와 CSS 뷰포트 크기, 기기 픽셀 비율(DPR)을 표로 정리했습니다. 반응형 웹 시안의 기준 너비와 브레이크포인트를 정할 때 바로 찾아보세요.",
+    keywords: "아이폰 해상도, 아이폰 뷰포트, 갤럭시 해상도, 갤럭시 뷰포트, 아이패드 해상도, 모바일 해상도, 기기별 해상도, 뷰포트 크기, 반응형 브레이크포인트, 모니터 해상도 표, 모바일 화면 크기 px",
+    eyebrow: "Device viewport sizes",
+    h1: "기기별 해상도 · 뷰포트 크기 표",
+    lead: "반응형 웹 작업에 필요한 기기별 화면 해상도와 CSS 뷰포트 크기입니다. 미디어 쿼리와 vw는 해상도가 아니라 뷰포트 크기를 기준으로 계산됩니다.",
+    home: "PX to VW 변환기",
+    widthTitle: "휴대폰 뷰포트 너비 한눈에 보기",
+    widthSub: "아래 표의 휴대폰을 CSS 뷰포트 너비별로 묶었습니다. 너비를 누르면 그 너비 기준의 PX → VW 변환으로 이동합니다.",
+    colDevice: "기기",
+    colYear: "출시",
+    colInch: "화면",
+    colPhys: "해상도 (px)",
+    colCss: "뷰포트 (CSS px)",
+    colVw: "VW 변환",
+    vwLink: (w: number) => `${w}px 기준`,
+    checked: `표의 값은 세로 방향 기준이며 ${DEVICES_CHECKED}에 확인했습니다. 안드로이드 기기는 출고 기본 설정 기준으로, 화면 확대/축소나 해상도 설정을 바꾸면 뷰포트 크기가 달라집니다.`,
+    whyTitle: "해상도와 뷰포트 크기는 왜 다른가요?",
+    why: [
+      "해상도는 화면에 실제로 박혀 있는 물리 픽셀의 수이고, 뷰포트 크기는 브라우저가 CSS를 계산할 때 쓰는 논리 픽셀(CSS px)의 수입니다. 둘의 비율이 기기 픽셀 비율(DPR, devicePixelRatio)입니다.",
+      "DPR이 3인 휴대폰은 CSS 1px을 물리 픽셀 3 × 3개로 그립니다. 그래서 해상도가 1179 × 2556인 화면도 CSS에서는 393 × 852로 다뤄집니다.",
+      "미디어 쿼리(min-width 등), vw·vh 단위, 시안의 기준 너비는 모두 뷰포트 크기를 따릅니다. 해상도는 이미지를 2배·3배 크기로 준비할 때만 신경 쓰면 됩니다.",
+    ],
+    formulas: ["뷰포트 크기 (CSS px) = 해상도 (px) ÷ DPR", "준비할 이미지 크기 = 표시 크기 (CSS px) × DPR"],
+    baseTitle: "모바일 시안은 몇 px 기준으로 만들까요?",
+    baseList: [
+      "안드로이드 비중이 큰 국내 서비스는 360px 기준이 가장 안전합니다. 가장 좁은 주류 화면에 맞춰 두면 더 넓은 기기에서는 여백만 늘어납니다.",
+      "아이폰 기준 시안은 375px(구형·SE), 390~393px(일반 모델), 402px(최신 일반·Pro)을 많이 씁니다.",
+      "어느 기준으로 만들든 가장 좁은 320~360px과 가장 넓은 430~440px에서 한 번씩 확인하세요.",
+      "시안의 px 값은 기준 너비로 나눠 vw로 바꾸면 모든 기기에서 같은 비율로 보입니다.",
+    ],
+    bpTitle: "자주 쓰는 반응형 브레이크포인트",
+    bpSub: "프레임워크 기본값입니다. 모두 '이 너비 이상'일 때 적용되는 min-width 기준입니다.",
+    bpCols: ["이름", "Tailwind CSS", "Bootstrap 5"],
+    bpNote: "직접 정한다면 휴대폰(~767px), 태블릿(768px~), 데스크톱(1024px 또는 1280px~) 세 구간으로 시작해 내용이 깨지는 지점에 분기점을 추가하는 방식이 관리하기 쉽습니다.",
+    monTitle: "모니터 해상도 표",
+    monSub: "데스크톱 시안 너비를 정할 때 참고하는 표준 해상도입니다.",
+    monCols: ["이름", "해상도 (px)", "비율"],
+    monNote: "윈도우는 화면 배율(125%, 150%)을 쓰는 경우가 많아 실제 뷰포트는 더 작습니다. 1920 × 1080 모니터를 125% 배율로 쓰면 뷰포트 너비는 1536px입니다.",
+    faqTitle: "자주 묻는 질문",
+    related: "함께 쓰는 도구",
+    links: [
+      { href: "/", title: "PX to VW 변환기", desc: "시안 px를 vw로 실시간 변환" },
+      { href: "/clamp-generator.html", title: "Clamp 생성기", desc: "화면 너비에 따라 변하는 글자 크기" },
+      { href: "/aspect-ratio.html", title: "화면 비율 계산기", desc: "해상도로 비율 찾기" },
+      { href: "/blog-responsive-design.html", title: "반응형 웹 디자인 기초", desc: "뷰포트·미디어 쿼리·컨테이너 쿼리" },
+    ],
+  },
+  en: {
+    title: "Device Screen Sizes | iPhone, Galaxy and iPad Viewport Sizes (CSS px)",
+    description:
+      "Screen resolution, CSS viewport size and device pixel ratio (DPR) for iPhone, Samsung Galaxy, iPad and Pixel devices. Look up base widths and breakpoints for responsive design.",
+    keywords: "iphone viewport size, iphone screen size css, galaxy viewport size, ipad viewport size, device viewport sizes, screen resolution chart, device pixel ratio, responsive breakpoints, mobile screen sizes",
+    eyebrow: "Device viewport sizes",
+    h1: "Device Screen and Viewport Sizes",
+    lead: "Screen resolution and CSS viewport size by device for responsive work. Media queries and vw are based on the viewport size, not the resolution.",
+    home: "PX to VW Converter",
+    widthTitle: "Phone viewport widths at a glance",
+    widthSub: "The phones below grouped by CSS viewport width. Follow a width to convert px to vw for that base.",
+    colDevice: "Device",
+    colYear: "Year",
+    colInch: "Screen",
+    colPhys: "Resolution (px)",
+    colCss: "Viewport (CSS px)",
+    colVw: "VW",
+    vwLink: (w: number) => `${w}px base`,
+    checked: `Values are for portrait orientation, checked in ${DEVICES_CHECKED}. Android values are for factory default settings; changing display zoom or screen resolution changes the viewport size.`,
+    whyTitle: "Why are resolution and viewport size different?",
+    why: [
+      "Resolution is the number of physical pixels in the panel. Viewport size is the number of logical pixels (CSS px) the browser lays pages out in. The ratio between them is the device pixel ratio (DPR, devicePixelRatio).",
+      "A phone with a DPR of 3 draws each CSS pixel with 3 × 3 physical pixels, so a 1179 × 2556 screen is treated as 393 × 852 in CSS.",
+      "Media queries (min-width and so on), vw and vh units and your mockup base width all follow the viewport size. Resolution only matters when preparing 2x and 3x images.",
+    ],
+    formulas: ["viewport size (CSS px) = resolution (px) ÷ DPR", "image size to export = displayed size (CSS px) × DPR"],
+    baseTitle: "Which width should a mobile mockup use?",
+    baseList: [
+      "360px is the safest base when Android matters: design for the narrowest mainstream screen and wider phones just get more room.",
+      "iPhone-first mockups commonly use 375px (older models and SE), 390–393px (standard models) and 402px (recent standard and Pro models).",
+      "Whatever base you choose, check the layout at the narrowest (320–360px) and widest (430–440px) phones.",
+      "Dividing mockup px values by the base width gives vw values that keep the same proportions on every device.",
+    ],
+    bpTitle: "Common responsive breakpoints",
+    bpSub: "Framework defaults. All are min-width values that apply at that width and up.",
+    bpCols: ["Name", "Tailwind CSS", "Bootstrap 5"],
+    bpNote: "If you define your own, start with three ranges — phone (up to 767px), tablet (768px and up) and desktop (1024px or 1280px and up) — and add breakpoints only where the content breaks.",
+    monTitle: "Monitor resolutions",
+    monSub: "Standard resolutions to consider when choosing a desktop mockup width.",
+    monCols: ["Name", "Resolution (px)", "Ratio"],
+    monNote: "Windows often runs at 125% or 150% scaling, which makes the viewport smaller: a 1920 × 1080 monitor at 125% has a 1536px wide viewport.",
+    faqTitle: "Frequently asked questions",
+    related: "Related tools",
+    links: [
+      { href: "/en/", title: "PX to VW Converter", desc: "Pixels to viewport width, live" },
+      { href: "/en/clamp-generator.html", title: "Clamp Generator", desc: "Fluid font sizes with clamp()" },
+      { href: "/en/aspect-ratio.html", title: "Aspect Ratio Calculator", desc: "Find the ratio of a resolution" },
+      { href: "/en/blog-viewport-units.html", title: "Viewport units explained", desc: "vw, vh, svh, dvh and lvh" },
+    ],
+  },
+}[lang];
+
+/** 이름으로 기기를 찾아 FAQ 문장을 데이터에서 만든다 (표와 답이 어긋나지 않게) */
+const dev = (name: string) => DEVICE_GROUPS.flatMap((g) => g.devices).find((d) => d.name === name);
+const faqDevice = (name: string, label: { ko: string; en: string }) => {
+  const d = dev(name);
+  if (!d) return [];
+  return [
+    ko
+      ? { q: `${label.ko} 뷰포트 크기는 얼마인가요?`, a: `${label.ko}의 CSS 뷰포트 크기는 ${size(d.css)}px이고, 실제 해상도는 ${size(d.phys)}px, DPR은 ${d.dpr}입니다. 미디어 쿼리와 vw 계산에는 뷰포트 너비 ${d.css[0]}px을 씁니다.` }
+      : { q: `What is the viewport size of the ${label.en}?`, a: `The ${label.en} has a CSS viewport of ${size(d.css)} px, a physical resolution of ${size(d.phys)} px and a DPR of ${d.dpr}. Use the ${d.css[0]}px viewport width for media queries and vw math.` },
+  ];
+};
+
+const faq = [
+  ...DEVICE_GROUPS.filter((g) => g.faq).flatMap((g) => faqDevice(g.faq!.device, g.faq!.label)),
+  ko
+    ? { q: "미디어 쿼리는 해상도와 뷰포트 중 무엇을 기준으로 하나요?", a: "뷰포트 크기(CSS px)입니다. @media (min-width: 768px)은 물리 픽셀이 아니라 CSS 픽셀로 768px 이상일 때 적용됩니다. 해상도가 1179px인 휴대폰도 뷰포트 너비가 393px이므로 모바일 스타일이 적용됩니다." }
+    : { q: "Do media queries use resolution or viewport size?", a: "Viewport size in CSS px. @media (min-width: 768px) applies at 768 CSS pixels and up, not physical pixels. A phone with a 1179px wide panel still gets mobile styles because its viewport is 393px wide." },
+  ko
+    ? { q: "DPR(기기 픽셀 비율)은 무엇인가요?", a: "CSS 1px을 그리는 데 쓰는 물리 픽셀의 수입니다. DPR 2는 가로·세로 2개씩 4개, DPR 3은 9개의 물리 픽셀로 CSS 1px을 표현합니다. 자바스크립트의 window.devicePixelRatio로 확인할 수 있습니다." }
+    : { q: "What is DPR (device pixel ratio)?", a: "The number of physical pixels used per CSS pixel in each direction. At DPR 2 one CSS pixel is drawn with 4 physical pixels, at DPR 3 with 9. You can read it from window.devicePixelRatio in JavaScript." },
+  ko
+    ? { q: "내 기기의 뷰포트 크기는 어떻게 확인하나요?", a: "브라우저 개발자 도구 콘솔에서 window.innerWidth와 window.innerHeight를 입력하면 현재 뷰포트 크기가, screen.width와 screen.height를 입력하면 화면 전체의 CSS 크기가 나옵니다." }
+    : { q: "How do I check the viewport size of my own device?", a: "In the browser console, window.innerWidth and window.innerHeight give the current viewport size, and screen.width and screen.height give the CSS size of the whole screen." },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + (ko ? "/" : "/en/") },
+      { "@type": "ListItem", position: 2, name: c.h1, item: SITE_URL + path },
+    ],
+  },
+];
+---
+
+<Base
+  lang={lang}
+  path={path}
+  title={c.title}
+  description={c.description}
+  keywords={c.keywords}
+  alternate={{ ko: "/screen-sizes.html", en: "/en/screen-sizes.html" }}
+  jsonLd={jsonLd}
+  active="screens"
+>
+  <div class="page-hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.h1}</h1>
+    <p>{c.lead}</p>
+  </div>
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>{c.widthTitle}</h2>
+      <p>{c.widthSub}</p>
+      <div class="ss-widths">
+        {
+          widths.map(([w, list]) => (
+            <a class="ss-width" href={vwHref(w)}>
+              <strong>{w}px</strong>
+              <span>{shortName(list)}</span>
+            </a>
+          ))
+        }
+      </div>
+      <div class="chip-row">
+        {DEVICE_GROUPS.map((g) => <a class="chip" href={`#${g.id}`}>{g.title[lang]}</a>)}
+      </div>
+    </section>
+
+    {
+      DEVICE_GROUPS.map((g) => (
+        <section class="card doc-block" id={g.id}>
+          <h2>{g.heading[lang]}</h2>
+          {g.note && <p>{g.note[lang]}</p>}
+          <div class="table-scroll">
+            <table class="cv-table ar-table ss-table">
+              <thead>
+                <tr>
+                  <th scope="col">{c.colDevice}</th>
+                  <th scope="col">{c.colYear}</th>
+                  <th scope="col">{c.colInch}</th>
+                  <th scope="col">{c.colCss}</th>
+                  <th scope="col">{c.colPhys}</th>
+                  <th scope="col">DPR</th>
+                  <th scope="col">{c.colVw}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.devices.map((d) => (
+                  <tr>
+                    <th scope="row">{(!ko && d.nameEn) || d.name}</th>
+                    <td>{d.year}</td>
+                    <td>{d.inch}″</td>
+                    <td class="ss-css">{size(d.css)}</td>
+                    <td>{size(d.phys)}</td>
+                    <td>{d.dpr}</td>
+                    <td>
+                      <a href={vwHref(d.css[0])}>{c.vwLink(d.css[0])}</a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))
+    }
+
+    <section class="card doc-block">
+      <p class="ss-note">{c.checked}</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.whyTitle}</h2>
+      {c.why.map((text) => <p>{text}</p>)}
+      <pre class="code">{c.formulas.join("\n")}</pre>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.baseTitle}</h2>
+      <ul>
+        {c.baseList.map((text) => <li>{text}</li>)}
+      </ul>
+      <div class="chip-row">
+        {BASES.filter((b) => b.kind === "mobile").map((b) => <a class="chip" href={vwHref(b.width)}>{b.width}px</a>)}
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.bpTitle}</h2>
+      <p>{c.bpSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>{c.bpCols.map((col) => <th scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              TAILWIND.map(([name, w], i) => (
+                <tr>
+                  <th scope="row">
+                    {name}
+                    {BOOTSTRAP[i][0] !== name && ` / ${BOOTSTRAP[i][0]}`}
+                  </th>
+                  <td>{w}px</td>
+                  <td>{BOOTSTRAP[i][1]}px</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>{c.bpNote}</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.monTitle}</h2>
+      <p>{c.monSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>{c.monCols.map((col) => <th scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              MONITORS.map((m) => (
+                <tr>
+                  <th scope="row">{m.name}</th>
+                  <td>{size([m.w, m.h])}</td>
+                  <td>{m.ratio ?? simplify(m.w, m.h).join(":")}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>{c.monNote}</p>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>{c.faqTitle}</h2>
+      {
+        faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.related}</h2>
+      <div class="link-grid">
+        {
+          c.links.map((l) => (
+            <a class="link-card" href={l.href}>
+              <strong>{l.title}</strong>
+              <span>{l.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style is:global>
+  .ss-widths {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .ss-width {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    text-decoration: none;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .doc-block a.ss-width {
+    color: var(--muted);
+  }
+  .ss-width strong {
+    font-size: 18px;
+    color: var(--accent-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .ss-width:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .table-scroll .cv-table.ss-table {
+    min-width: 720px;
+  }
+  .cv-table.ss-table th,
+  .cv-table.ss-table td {
+    white-space: nowrap;
+  }
+  .cv-table.ss-table td.ss-css {
+    font-weight: 700;
+    color: var(--accent-ink);
+  }
+  .ss-note {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .doc section[id] {
+    scroll-margin-top: 80px;
+  }
+</style>
