@@ -1,0 +1,370 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE_URL, type Lang } from "../data/site";
+import { fmt } from "../lib/vw";
+import { ptToPx, pxToPt } from "../lib/print";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ko = lang === "ko";
+const p = ko ? "" : "/en";
+const path = `${p}/pt-to-px.html`;
+
+const PT_VALUES = [6, 7, 8, 9, 10, 10.5, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 48, 54, 60, 72, 96];
+const PX_VALUES = [10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 48, 56, 64, 72, 96];
+
+const c = {
+  ko: {
+    title: "PT PX 변환기 | pt to px 폰트 크기 변환표 (포인트 ↔ 픽셀)",
+    description:
+      "pt를 px로, px를 pt로 바로 변환합니다. 10pt는 13.33px, 12pt는 16px. 한글·워드 글자 크기(pt)를 웹 px·rem·%로 옮기는 폰트 크기 변환표와 계산 공식을 함께 제공합니다.",
+    keywords: "pt px 변환, pt to px, px to pt, 포인트 픽셀 변환, 폰트 크기 변환, 10pt px, 12pt px, 글자 크기 pt px, pt rem 변환, 폰트 사이즈 변환표",
+    eyebrow: "pt to px · px to pt",
+    h1: "PT ↔ PX 변환기",
+    lead: "문서의 글자 크기(pt)를 웹의 px·rem으로, px를 pt로 바로 바꿉니다. 결과를 클릭하면 복사됩니다.",
+    appDesc: "폰트 크기 pt를 px·rem·%로, px를 pt로 변환하는 도구입니다.",
+    home: "PX to VW 변환기",
+    root: "루트 폰트",
+    rootHint: "rem·% 계산 기준. html의 font-size (브라우저 기본값 16px)",
+    toPx: "PT → PX",
+    toPxSub: "한글·워드·인쇄물의 포인트를 픽셀로",
+    toPt: "PX → PT",
+    toPtSub: "웹·시안의 픽셀을 포인트로",
+    copy: "복사",
+    copied: "복사했습니다",
+    ptTable: "pt → px 폰트 크기 변환표",
+    ptTableSub: "자주 쓰는 포인트 크기를 px·rem·%로 바꾼 표입니다. rem과 %는 루트 폰트 16px 기준입니다.",
+    pxTable: "px → pt 변환표",
+    pxTableSub: "웹에서 자주 쓰는 px 크기를 pt와 rem으로 바꾼 표입니다.",
+    formula: "pt px 변환 공식",
+    formulaBody: [
+      "pt(포인트)는 인쇄에서 온 단위로 1pt = 1/72인치입니다. CSS는 1인치를 96px로 계산하므로 1pt = 96 ÷ 72 = 1.3333px, 1px = 0.75pt가 됩니다.",
+    ],
+    formulas: ["px = pt × 96 ÷ 72 = pt × 1.3333", "pt = px × 72 ÷ 96 = px × 0.75", "rem = px ÷ 16"],
+    formulaExample: "예: 한글·워드 기본 크기인 10pt는 10 × 1.3333 = 13.33px, 웹 기본 크기인 16px는 16 × 0.75 = 12pt입니다.",
+    tipsTitle: "단위를 옮길 때 주의할 점",
+    tips: [
+      "웹 본문에는 pt 대신 px나 rem을 쓰세요. pt는 인쇄용 스타일(@media print)이나 이메일 템플릿처럼 문서 프로그램과 크기를 맞춰야 할 때 씁니다.",
+      "포토샵 문서 해상도가 72 PPI이면 1pt = 1px로 표시됩니다. 300 PPI 문서에서는 같은 10pt가 약 41.67px이므로, 웹 시안은 72 PPI 문서에서 px 단위로 작업하는 것이 안전합니다.",
+      "iOS의 pt와 안드로이드의 dp는 인쇄 포인트가 아니라 화면 배율을 뺀 논리 픽셀입니다. 모바일 웹에서는 1pt(iOS) = 1dp(안드로이드) = 1 CSS px로 보면 됩니다.",
+      "한글(HWP) 문서의 10pt 본문을 웹에서 비슷한 크기로 보여 주려면 13~14px, 12pt는 16px로 잡으면 됩니다.",
+    ],
+    faqTitle: "자주 묻는 질문",
+    faq: [
+      { q: "10pt는 몇 px인가요?", a: "10pt는 13.33px입니다. px = pt × 1.3333으로 계산하며, rem으로는 0.833rem(루트 16px 기준)입니다." },
+      { q: "12pt는 몇 px인가요?", a: "12pt는 정확히 16px로, 브라우저의 기본 글자 크기와 같습니다. rem으로는 1rem입니다." },
+      { q: "16px는 몇 pt인가요?", a: "16px는 12pt입니다. pt = px × 0.75로 계산합니다. 14px는 10.5pt, 18px는 13.5pt, 24px는 18pt입니다." },
+      { q: "pt와 px 중 무엇을 써야 하나요?", a: "화면에 보이는 웹 페이지는 px나 rem을, 인쇄물과 문서는 pt를 씁니다. 웹에서 접근성을 고려하면 사용자의 글꼴 설정을 따르는 rem이 가장 좋습니다." },
+      { q: "포토샵에서 pt와 px 숫자가 같게 나오는 이유는 무엇인가요?", a: "문서 해상도가 72 PPI이기 때문입니다. 1pt는 1/72인치이므로 1인치에 72픽셀이 들어가는 문서에서는 1pt = 1px가 됩니다. CSS는 96 PPI 기준이라 1pt = 1.3333px입니다." },
+    ],
+    related: "함께 쓰는 도구",
+    links: [
+      { href: "/px-to-rem.html", title: "PX ↔ REM 변환기", desc: "루트 폰트 기준 rem 변환" },
+      { href: "/px-to-cm.html", title: "픽셀 ↔ cm 변환기", desc: "DPI로 px를 cm·mm·인치로" },
+      { href: "/line-height.html", title: "행간 계산기", desc: "피그마 px 행간 → 비율·%·em" },
+      { href: "/letter-spacing.html", title: "자간 변환기", desc: "피그마 %·포토샵 자간 → CSS" },
+    ],
+  },
+  en: {
+    title: "PT to PX Converter | Points ↔ Pixels Font Size Chart",
+    description: "Convert pt to px and px to pt instantly. 10pt is 13.33px and 12pt is 16px. Includes a font size chart from points to px, rem and %, plus the formula.",
+    keywords: "pt to px, px to pt, points to pixels, pt to px converter, font size converter, 12pt in px, 10pt to px, pt to rem, font size chart",
+    eyebrow: "pt to px · px to pt",
+    h1: "PT to PX Converter",
+    lead: "Turn document font sizes in points into px and rem for the web, or pixels back into points. Click a result to copy it.",
+    appDesc: "Converts font sizes from pt to px, rem and %, and from px to pt.",
+    home: "PX to VW Converter",
+    root: "Root font",
+    rootHint: "Used for rem and %: the html font-size (16px by default)",
+    toPx: "PT → PX",
+    toPxSub: "Points from Word, print or PDF to pixels",
+    toPt: "PX → PT",
+    toPtSub: "Pixels from the web or a mockup to points",
+    copy: "Copy",
+    copied: "Copied",
+    ptTable: "pt to px font size chart",
+    ptTableSub: "Common point sizes in px, rem and %. rem and % assume a 16px root font.",
+    pxTable: "px to pt chart",
+    pxTableSub: "Common web pixel sizes in points and rem.",
+    formula: "pt to px formula",
+    formulaBody: ["A point comes from print: 1pt = 1/72 inch. CSS defines 1 inch as 96px, so 1pt = 96 ÷ 72 = 1.3333px and 1px = 0.75pt."],
+    formulas: ["px = pt × 96 ÷ 72 = pt × 1.3333", "pt = px × 72 ÷ 96 = px × 0.75", "rem = px ÷ 16"],
+    formulaExample: "Example: 10pt is 10 × 1.3333 = 13.33px, and the browser default of 16px is 16 × 0.75 = 12pt.",
+    tipsTitle: "Things to watch when converting",
+    tips: [
+      "Use px or rem for web text, not pt. Keep pt for print stylesheets (@media print) and email templates that must match a word processor.",
+      "In a 72 PPI Photoshop document 1pt shows as 1px. In a 300 PPI document the same 10pt is about 41.67px, so design web mockups in pixels in a 72 PPI document.",
+      "iOS points and Android dp are not print points; they are logical pixels with the screen scale removed. On the mobile web, 1pt (iOS) = 1dp (Android) = 1 CSS px.",
+    ],
+    faqTitle: "Frequently asked questions",
+    faq: [
+      { q: "How many pixels is 10pt?", a: "10pt is 13.33px (px = pt × 1.3333), or 0.833rem with a 16px root font." },
+      { q: "How many pixels is 12pt?", a: "12pt is exactly 16px, the default font size in browsers, or 1rem." },
+      { q: "How many points is 16px?", a: "16px is 12pt (pt = px × 0.75). 14px is 10.5pt, 18px is 13.5pt and 24px is 18pt." },
+      { q: "Should I use pt or px in CSS?", a: "Use px or rem for anything shown on screen and pt for print. For accessibility, rem is the best choice because it follows the user's font size setting." },
+      { q: "Why do pt and px show the same number in Photoshop?", a: "Because the document is 72 PPI. A point is 1/72 inch, so with 72 pixels per inch 1pt = 1px. CSS uses 96 pixels per inch, which makes 1pt = 1.3333px." },
+    ],
+    related: "Related tools",
+    links: [
+      { href: "/en/px-to-rem.html", title: "PX ↔ REM Converter", desc: "Root font-size based rem" },
+      { href: "/en/px-to-cm.html", title: "PX to CM Converter", desc: "Pixels to cm, mm and inches by DPI" },
+      { href: "/en/line-height.html", title: "Line Height Calculator", desc: "px line height → unitless" },
+      { href: "/en/letter-spacing.html", title: "Letter Spacing Converter", desc: "Figma % / Photoshop tracking → CSS" },
+    ],
+  },
+}[lang];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: c.h1,
+    url: SITE_URL + path,
+    description: c.appDesc,
+    applicationCategory: "DesignApplication",
+    operatingSystem: "All",
+    offers: { "@type": "Offer", price: "0", priceCurrency: ko ? "KRW" : "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: c.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + (ko ? "/" : "/en/") },
+      { "@type": "ListItem", position: 2, name: c.h1, item: SITE_URL + path },
+    ],
+  },
+];
+
+const OUTS = ["px", "rem", "pct"] as const;
+const OUTS_PT = ["pt", "rem", "pct"] as const;
+const LABEL: Record<string, string> = { px: "px", pt: "pt", rem: "rem", pct: "%" };
+---
+
+<Base
+  lang={lang}
+  path={path}
+  title={c.title}
+  description={c.description}
+  keywords={c.keywords}
+  alternate={{ ko: "/pt-to-px.html", en: "/en/pt-to-px.html" }}
+  jsonLd={jsonLd}
+  active="pt-px"
+>
+  <div class="page-hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.h1}</h1>
+    <p>{c.lead}</p>
+  </div>
+
+  <section class="vt" data-ptpx>
+    <div class="card vt-settings">
+      <div class="vt-base">
+        <label class="vt-label" for="pp-root">{c.root}</label>
+        <input id="pp-root" class="field" type="number" inputmode="decimal" min="1" step="any" value="16" title={c.rootHint} />
+        <span class="vt-label" aria-hidden="true">px</span>
+      </div>
+    </div>
+    <div class="vt-pair">
+      <div class="card vt-card">
+        <div class="vt-card-head"><h2><label for="pp-pt">{c.toPx}</label></h2></div>
+        <p class="vt-card-sub">{c.toPxSub}</p>
+        <div class="vt-input">
+          <input id="pp-pt" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="10" autofocus />
+          <span class="unit">pt</span>
+        </div>
+        <div class="vt-results">
+          {
+            OUTS.map((u) => (
+              <button type="button" class="vt-result is-compact" data-out={`pt-${u}`}>
+                <span class="vt-result-label">{LABEL[u]}</span>
+                <span class="vt-result-value is-empty">0{LABEL[u]}</span>
+                <span class="vt-result-copy">{c.copy}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="card vt-card">
+        <div class="vt-card-head"><h2><label for="pp-px">{c.toPt}</label></h2></div>
+        <p class="vt-card-sub">{c.toPtSub}</p>
+        <div class="vt-input">
+          <input id="pp-px" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="16" />
+          <span class="unit">px</span>
+        </div>
+        <div class="vt-results">
+          {
+            OUTS_PT.map((u) => (
+              <button type="button" class="vt-result is-compact" data-out={`px-${u}`}>
+                <span class="vt-result-label">{LABEL[u]}</span>
+                <span class="vt-result-value is-empty">0{LABEL[u]}</span>
+                <span class="vt-result-copy">{c.copy}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="pp-toast" role="status" data-label={c.copied}></div>
+  </section>
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>{c.ptTable}</h2>
+      <p>{c.ptTableSub}</p>
+      <div class="cv-tables">
+        {
+          [0, 1, 2].map((col) => {
+            const size = Math.ceil(PT_VALUES.length / 3);
+            return (
+              <table class="cv-table">
+                <thead>
+                  <tr>
+                    <th scope="col">pt</th>
+                    <th scope="col">px</th>
+                    <th scope="col">rem</th>
+                    <th scope="col">%</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {PT_VALUES.slice(col * size, (col + 1) * size).map((pt) => (
+                    <tr>
+                      <td>{pt}pt</td>
+                      <td>{fmt(ptToPx(pt), 2)}px</td>
+                      <td>{fmt(ptToPx(pt) / 16, 3)}rem</td>
+                      <td>{fmt((ptToPx(pt) / 16) * 100, 1)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.pxTable}</h2>
+      <p>{c.pxTableSub}</p>
+      <div class="cv-tables">
+        {
+          [0, 1, 2].map((col) => {
+            const size = Math.ceil(PX_VALUES.length / 3);
+            return (
+              <table class="cv-table">
+                <thead>
+                  <tr>
+                    <th scope="col">px</th>
+                    <th scope="col">pt</th>
+                    <th scope="col">rem</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {PX_VALUES.slice(col * size, (col + 1) * size).map((px) => (
+                    <tr>
+                      <td>{px}px</td>
+                      <td>{fmt(pxToPt(px), 2)}pt</td>
+                      <td>{fmt(px / 16, 4)}rem</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.formula}</h2>
+      {c.formulaBody.map((text) => <p>{text}</p>)}
+      <pre class="code">{c.formulas.join("\n")}</pre>
+      <p>{c.formulaExample}</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.tipsTitle}</h2>
+      <ul>
+        {c.tips.map((text) => <li>{text}</li>)}
+      </ul>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>{c.faqTitle}</h2>
+      {
+        c.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.related}</h2>
+      <div class="link-grid">
+        {
+          c.links.map((l) => (
+            <a class="link-card" href={l.href}>
+              <strong>{l.title}</strong>
+              <span>{l.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { fmt } from "../lib/vw";
+  import { ptToPx, pxToPt } from "../lib/print";
+  import { byId, copyText, loadPrefs, num, savePrefs, setResult } from "../lib/client";
+
+  const root = document.querySelector<HTMLElement>("[data-ptpx]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const rootEl = byId<HTMLInputElement>("pp-root");
+    const ptEl = byId<HTMLInputElement>("pp-pt");
+    const pxEl = byId<HTMLInputElement>("pp-px");
+    const toast = byId("pp-toast");
+    const out = (key: string) => root.querySelector<HTMLElement>(`[data-out="${key}"]`)!;
+
+    const KEY = "pxtovw.ptpx";
+    const saved = loadPrefs(KEY);
+    if (saved.root) rootEl.value = saved.root;
+    const query = new URLSearchParams(location.search);
+    if (query.get("pt")) ptEl.value = query.get("pt")!;
+    if (query.get("px")) pxEl.value = query.get("px")!;
+
+    function render() {
+      const base = num(rootEl);
+      const ok = base !== null && base > 0;
+      if (ok) savePrefs(KEY, { root: rootEl.value });
+
+      const pt = num(ptEl);
+      const px = pt === null ? null : ptToPx(pt);
+      setResult(out("pt-px"), px === null ? null : fmt(px, 2) + "px", "0px");
+      setResult(out("pt-rem"), px === null || !ok ? null : fmt(px / base!, 4) + "rem", "0rem");
+      setResult(out("pt-pct"), px === null || !ok ? null : fmt((px / base!) * 100, 2) + "%", "0%");
+
+      const px2 = num(pxEl);
+      setResult(out("px-pt"), px2 === null ? null : fmt(pxToPt(px2), 2) + "pt", "0pt");
+      setResult(out("px-rem"), px2 === null || !ok ? null : fmt(px2 / base!, 4) + "rem", "0rem");
+      setResult(out("px-pct"), px2 === null || !ok ? null : fmt((px2 / base!) * 100, 2) + "%", "0%");
+    }
+
+    [rootEl, ptEl, pxEl].forEach((el) => el.addEventListener("input", render));
+    root.querySelectorAll<HTMLElement>(".vt-result").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.value || "", toast)));
+    render();
+  }
+</script>

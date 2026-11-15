@@ -1,0 +1,316 @@
+---
+import Base from "../layouts/Base.astro";
+import PrintTool from "./PrintTool.astro";
+import { SITE_URL, type Lang } from "../data/site";
+import { fmt } from "../lib/vw";
+import { DPIS, ID_PHOTOS, convert, mmToPx } from "../lib/print";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ko = lang === "ko";
+const p = ko ? "" : "/en";
+const path = `${p}/px-to-cm.html`;
+
+const PX_VALUES = [1, 10, 50, 100, 200, 300, 400, 500, 600, 800, 1000, 1080, 1200, 1280, 1920, 2480, 3508, 3840];
+const CM_VALUES = [0.1, 0.5, 1, 2, 2.5, 3, 3.5, 4, 4.5, 5, 7, 10, 15, 20, 21, 29.7, 30, 50, 100];
+
+const c = {
+  ko: {
+    title: "픽셀 cm 변환기 | px ↔ cm·mm·인치 변환, DPI별 변환표",
+    description:
+      "픽셀(px)을 cm·mm·인치로, cm를 픽셀로 바로 변환합니다. 72·96·150·300 DPI별 px cm 변환표, 여권·증명사진 픽셀 크기, 가로 × 세로 크기 변환까지 한 페이지에서.",
+    keywords: "픽셀 cm 변환, px cm 변환, 픽셀 센티미터 변환, px to cm, cm to px, 픽셀 mm 변환, 픽셀 인치 변환, 1cm 픽셀, dpi 계산, 여권사진 픽셀, 증명사진 픽셀 크기",
+    eyebrow: "px to cm · cm to px",
+    h1: "픽셀 ↔ cm 변환기",
+    lead: "px 값을 넣으면 cm·mm·인치로, cm를 넣으면 픽셀로 바로 바뀝니다. 해상도(DPI)만 맞추면 화면용·인쇄용 모두 계산됩니다.",
+    appName: "픽셀 cm 변환기",
+    appDesc: "픽셀을 cm·mm·인치로, cm를 픽셀로 변환하는 도구입니다. DPI를 지정할 수 있고 가로 × 세로 크기를 한 번에 바꿉니다.",
+    home: "PX to VW 변환기",
+    pxTable: "픽셀 → cm 변환표",
+    pxTableSub: "px 값이 해상도별로 몇 cm인지 정리한 표입니다. 화면(CSS) 기준은 96 DPI, 인쇄 기준은 300 DPI를 보세요.",
+    cmTable: "cm → 픽셀 변환표",
+    cmTableSub: "cm 값을 해상도별 픽셀로 바꾼 표입니다. 픽셀은 소수점 첫째 자리에서 반올림했습니다.",
+    photoTable: "여권·증명사진 픽셀 크기",
+    photoTableSub: "국내에서 자주 쓰는 사진 규격을 픽셀로 바꾼 표입니다. 인화·출력용은 300 DPI가 기준입니다.",
+    photoNote: "온라인 신청용 사진은 기관마다 파일 크기·용량 조건이 따로 있으니 신청 화면의 안내를 함께 확인하세요.",
+    colPhoto: "규격",
+    colSize: "크기 (가로 × 세로)",
+    formula: "픽셀 cm 변환 공식",
+    formulaBody: [
+      "픽셀은 길이가 정해진 단위가 아니라 점의 개수입니다. 그래서 1인치에 점을 몇 개 찍는지를 뜻하는 해상도(DPI 또는 PPI)를 알아야 cm로 바꿀 수 있습니다. 1인치는 2.54cm입니다.",
+    ],
+    formulas: ["cm = px ÷ DPI × 2.54", "px = cm ÷ 2.54 × DPI", "mm = px ÷ DPI × 25.4", "inch = px ÷ DPI"],
+    formulaExample: "예: 1920px은 96 DPI에서 1920 ÷ 96 × 2.54 = 50.8cm, 300 DPI에서 1920 ÷ 300 × 2.54 = 16.26cm입니다.",
+    dpiTitle: "어떤 DPI로 계산해야 하나요?",
+    dpiRows: [
+      ["96", "웹·화면 (CSS 기준)", "CSS에서 1인치는 96px로 정해져 있습니다. CSS의 cm·mm·in 단위가 이 값으로 계산됩니다."],
+      ["72", "옛 맥·포토샵 기본값, PDF 포인트", "1pt가 1px인 해상도입니다. PDF와 인쇄 포인트 크기를 px로 볼 때 씁니다."],
+      ["150", "큰 포스터·현수막, 가정용 출력", "멀리서 보는 인쇄물이나 빠른 시안 출력에 씁니다."],
+      ["300", "인쇄 표준", "명함·전단·책자·사진 인화처럼 가까이에서 보는 인쇄물의 기준입니다."],
+      ["600", "고해상도 인쇄·스캔", "작은 글자나 선화, 문서 스캔에 씁니다."],
+    ],
+    dpiCols: ["DPI", "용도", "설명"],
+    faqTitle: "자주 묻는 질문",
+    faq: [
+      { q: "1cm는 몇 픽셀인가요?", a: "해상도에 따라 다릅니다. 화면 기준인 96 DPI에서는 37.8px, 인쇄 기준인 300 DPI에서는 118.11px, 72 DPI에서는 28.35px입니다. 공식은 px = cm ÷ 2.54 × DPI입니다." },
+      { q: "1픽셀은 몇 cm인가요?", a: "96 DPI에서 1px은 약 0.0265cm(0.265mm), 300 DPI에서 약 0.0085cm(0.085mm)입니다. 공식은 cm = px ÷ DPI × 2.54입니다." },
+      { q: "여권 사진은 몇 픽셀인가요?", a: "여권 사진 규격은 가로 3.5cm, 세로 4.5cm입니다. 300 DPI로 계산하면 413 × 531px입니다. 위 계산기의 가로 × 세로 크기 변환에 3.5와 4.5를 넣으면 다른 해상도 값도 바로 볼 수 있습니다." },
+      { q: "DPI와 PPI는 무엇이 다른가요?", a: "PPI는 화면이나 이미지 1인치 안의 픽셀 수, DPI는 프린터가 1인치에 찍는 잉크 점의 수입니다. 엄밀히는 다르지만 이미지 크기를 계산할 때는 같은 뜻으로 섞어 쓰며, 포토샵의 해상도 값(픽셀/인치)이 이 값입니다." },
+      { q: "CSS에서 cm 단위를 쓰면 실제 1cm로 보이나요?", a: "꼭 그렇지는 않습니다. CSS는 1in = 96px, 1cm ≈ 37.8px로 계산할 뿐이고 실제 화면의 크기는 기기의 픽셀 밀도에 따라 달라집니다. 인쇄할 때(@media print)는 실제 길이와 거의 일치합니다." },
+    ],
+    related: "함께 쓰는 도구",
+    links: [
+      { href: "/paper-size.html", title: "용지 사이즈 표", desc: "A4·A3·B5 크기를 mm·cm·픽셀로" },
+      { href: "/pt-to-px.html", title: "PT ↔ PX 변환기", desc: "폰트 크기 포인트를 픽셀로" },
+      { href: "/aspect-ratio.html", title: "화면 비율 계산기", desc: "16:9 등 비율·크기 계산" },
+      { href: "/css-unit-converter.html", title: "CSS 단위 변환기", desc: "px ↔ vw·rem·em·%·pt 한 번에" },
+    ],
+  },
+  en: {
+    title: "PX to CM Converter | Pixels ↔ cm, mm, inches with DPI",
+    description:
+      "Convert pixels to cm, mm and inches, or cm to pixels, at any DPI. Includes px to cm charts for 72, 96, 150 and 300 DPI, ID photo sizes in pixels and a width × height converter.",
+    keywords: "px to cm, cm to px, pixels to cm, pixels to mm, pixels to inches, px to mm, px to inches, dpi calculator, 1 cm in pixels",
+    eyebrow: "px to cm · cm to px",
+    h1: "PX to CM Converter",
+    lead: "Type pixels to get cm, mm and inches, or type centimeters to get pixels. Set the resolution (DPI) for screen or print.",
+    appName: "PX to CM Converter",
+    appDesc: "Converts pixels to cm, mm and inches and back at any DPI, including width × height sizes.",
+    home: "PX to VW Converter",
+    pxTable: "Pixels to cm chart",
+    pxTableSub: "How many centimeters a pixel value is at each resolution. Use 96 DPI for screens (CSS) and 300 DPI for print.",
+    cmTable: "Cm to pixels chart",
+    cmTableSub: "Centimeters converted to pixels at each resolution, rounded to whole pixels.",
+    photoTable: "ID photo sizes in pixels",
+    photoTableSub: "Common Korean and US ID photo formats converted to pixels. 300 DPI is the standard for printing.",
+    photoNote: "Online applications often add their own file size limits, so check the requirements on the application page as well.",
+    colPhoto: "Format",
+    colSize: "Size (W × H)",
+    formula: "Pixel to cm formula",
+    formulaBody: [
+      "A pixel is a count of dots, not a fixed length, so you need the resolution (DPI or PPI, dots per inch) to turn it into centimeters. One inch is 2.54 cm.",
+    ],
+    formulas: ["cm = px ÷ DPI × 2.54", "px = cm ÷ 2.54 × DPI", "mm = px ÷ DPI × 25.4", "inch = px ÷ DPI"],
+    formulaExample: "Example: 1920px is 1920 ÷ 96 × 2.54 = 50.8 cm at 96 DPI and 1920 ÷ 300 × 2.54 = 16.26 cm at 300 DPI.",
+    dpiTitle: "Which DPI should I use?",
+    dpiRows: [
+      ["96", "Web and screens (CSS)", "CSS defines 1 inch as 96px. The CSS cm, mm and in units are all based on it."],
+      ["72", "Classic Mac / Photoshop default, PDF points", "The resolution where 1pt equals 1px. Used when reading PDF and print point sizes as pixels."],
+      ["150", "Large posters and banners, home printing", "For prints viewed from a distance and quick proofs."],
+      ["300", "Print standard", "For business cards, flyers, books and photo prints viewed up close."],
+      ["600", "High-resolution print and scans", "For small type, line art and document scans."],
+    ],
+    dpiCols: ["DPI", "Use", "Notes"],
+    faqTitle: "Frequently asked questions",
+    faq: [
+      { q: "How many pixels is 1 cm?", a: "It depends on the resolution: 37.8px at 96 DPI (screens), 118.11px at 300 DPI (print) and 28.35px at 72 DPI. The formula is px = cm ÷ 2.54 × DPI." },
+      { q: "How many cm is 1 pixel?", a: "About 0.0265 cm (0.265 mm) at 96 DPI and about 0.0085 cm (0.085 mm) at 300 DPI. The formula is cm = px ÷ DPI × 2.54." },
+      { q: "How do I convert an image size from cm to pixels?", a: "Use the width × height converter above: enter both sides in cm and set the DPI. A 10 × 15 cm photo at 300 DPI is 1181 × 1772px." },
+      { q: "What is the difference between DPI and PPI?", a: "PPI is the number of pixels per inch of a screen or image; DPI is the number of ink dots a printer places per inch. They are different things, but for image size math they are used interchangeably, and Photoshop's resolution field (pixels/inch) is this value." },
+      { q: "Does 1cm in CSS show as a real centimeter?", a: "Not necessarily. CSS simply maps 1in to 96px and 1cm to about 37.8px; the physical size depends on the pixel density of the device. In print (@media print) it matches the real length closely." },
+    ],
+    related: "Related tools",
+    links: [
+      { href: "/en/paper-size.html", title: "Paper Sizes Chart", desc: "A4, A3, Letter in mm, inches and pixels" },
+      { href: "/en/pt-to-px.html", title: "PT to PX Converter", desc: "Font points to pixels" },
+      { href: "/en/aspect-ratio.html", title: "Aspect Ratio Calculator", desc: "16:9, 4:3 size calculator" },
+      { href: "/en/css-unit-converter.html", title: "CSS Unit Converter", desc: "px ↔ vw, rem, em, %, pt at once" },
+    ],
+  },
+}[lang];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: c.appName,
+    url: SITE_URL + path,
+    description: c.appDesc,
+    applicationCategory: "DesignApplication",
+    operatingSystem: "All",
+    offers: { "@type": "Offer", price: "0", priceCurrency: ko ? "KRW" : "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: c.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + (ko ? "/" : "/en/") },
+      { "@type": "ListItem", position: 2, name: c.h1, item: SITE_URL + path },
+    ],
+  },
+];
+---
+
+<Base
+  lang={lang}
+  path={path}
+  title={c.title}
+  description={c.description}
+  keywords={c.keywords}
+  alternate={{ ko: "/px-to-cm.html", en: "/en/px-to-cm.html" }}
+  jsonLd={jsonLd}
+  active="px-cm"
+>
+  <div class="page-hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.h1}</h1>
+    <p>{c.lead}</p>
+  </div>
+
+  <PrintTool lang={lang} />
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>{c.pxTable}</h2>
+      <p>{c.pxTableSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>
+              <th scope="col">px</th>
+              {DPIS.map((d) => <th scope="col">{d} DPI</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              PX_VALUES.map((px) => (
+                <tr>
+                  <th scope="row">{px}px</th>
+                  {DPIS.map((d) => (
+                    <td>{fmt(convert(px, "px", "cm", d), px < 100 ? 4 : 2)}cm</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.cmTable}</h2>
+      <p>{c.cmTableSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>
+              <th scope="col">cm</th>
+              {DPIS.map((d) => <th scope="col">{d} DPI</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CM_VALUES.map((cm) => (
+                <tr>
+                  <th scope="row">{cm}cm</th>
+                  {DPIS.map((d) => (
+                    <td>{mmToPx(cm * 10, d)}px</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.photoTable}</h2>
+      <p>{c.photoTableSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>
+              <th scope="col">{c.colPhoto}</th>
+              <th scope="col">{c.colSize}</th>
+              <th scope="col">300 DPI</th>
+              <th scope="col">600 DPI</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ID_PHOTOS.map((photo) => (
+                <tr>
+                  <th scope="row">{photo.name[lang]}</th>
+                  <td>
+                    {fmt(photo.w / 10, 2)} × {fmt(photo.h / 10, 2)}cm
+                  </td>
+                  <td>
+                    {mmToPx(photo.w, 300)} × {mmToPx(photo.h, 300)}px
+                  </td>
+                  <td>
+                    {mmToPx(photo.w, 600)} × {mmToPx(photo.h, 600)}px
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>{c.photoNote}</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.formula}</h2>
+      {c.formulaBody.map((text) => <p>{text}</p>)}
+      <pre class="code">{c.formulas.join("\n")}</pre>
+      <p>{c.formulaExample}</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.dpiTitle}</h2>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>{c.dpiCols.map((col) => <th scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              c.dpiRows.map(([dpi, use, note]) => (
+                <tr>
+                  <th scope="row">{dpi}</th>
+                  <td>{use}</td>
+                  <td>{note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>{c.faqTitle}</h2>
+      {
+        c.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.related}</h2>
+      <div class="link-grid">
+        {
+          c.links.map((l) => (
+            <a class="link-card" href={l.href}>
+              <strong>{l.title}</strong>
+              <span>{l.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>

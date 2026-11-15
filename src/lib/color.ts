@@ -71,3 +71,20 @@ export function nearestPassing(fg: Rgb, bg: Rgb, target: number): Rgb | null {
   }
   return best?.rgb ?? null;
 }
+
+/** [r, g, b] → [h(0~360), s(0~100), l(0~100)] 정수 */
+export function rgbToHsl([r, g, b]: Rgb): [number, number, number] {
+  const R = r / 255;
+  const G = g / 255;
+  const B = b / 255;
+  const max = Math.max(R, G, B);
+  const min = Math.min(R, G, B);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return [0, 0, Math.round(l * 100)];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
+  h = Math.round(h * 60);
+  if (h < 0) h += 360;
+  return [h % 360, Math.round(s * 100), Math.round(l * 100)];
+}

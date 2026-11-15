@@ -45,6 +45,9 @@ const jsonLd = [
 ];
 
 const unitTools = TOOLS.filter((t) => t.group === "units" && t.id !== "vw");
+// Reference charts (most searched first)
+const REFERENCE_IDS = ["screens", "paper", "color-names", "aspect-ratio"];
+const referenceTools = REFERENCE_IDS.map((id) => TOOLS.find((t) => t.id === id)).filter((t) => !!t);
 ---
 
 <Base
@@ -79,6 +82,21 @@ const unitTools = TOOLS.filter((t) => t.group === "units" && t.id !== "vw");
       <div class="link-grid">
         {
           unitTools.map((t) => (
+            <a class="link-card" href={toolHref(t, "en")}>
+              <strong>{t.label.en}</strong>
+              <span>{t.desc.en}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>Reference charts</h2>
+      <p>Sizes and color codes you look up while designing and building pages.</p>
+      <div class="link-grid">
+        {
+          referenceTools.map((t) => (
             <a class="link-card" href={toolHref(t, "en")}>
               <strong>{t.label.en}</strong>
               <span>{t.desc.en}</span>
