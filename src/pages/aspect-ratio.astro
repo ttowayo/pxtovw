@@ -78,8 +78,8 @@ const jsonLd = [
 <Base
   lang="ko"
   path="/aspect-ratio.html"
-  title="Aspect Ratio 계산기 · 화면 비율 계산기 | 16:9·4:3 비율표와 CSS aspect-ratio"
-  description="가로나 세로 크기를 넣으면 16:9, 4:3, 21:9 등 비율에 맞는 크기를 바로 계산합니다. 해상도로 비율 찾기, 주요 화면 비율표, 가로별 세로 크기표, CSS aspect-ratio 사용법과 padding-top 값까지."
+  title="Aspect Ratio(화면 비율) 뜻과 계산기 | 16:9·4:3 비율표와 CSS aspect-ratio"
+  description="Aspect ratio는 가로와 세로의 비율입니다(16:9 ≈ 1.78:1). 가로나 세로 크기를 넣으면 비율에 맞는 크기를 바로 계산하고, 해상도로 비율을 찾고, CSS aspect-ratio 코드를 만드세요. 주요 비율표와 padding-top 값까지."
   keywords="aspect ratio, aspect ratio 계산기, 화면 비율 계산기, 비율 계산기, 16:9 비율, 16 9 해상도, 4:3 비율, 21:9 비율, css aspect-ratio, 이미지 비율 계산, 해상도 비율 계산"
   alternate={{ ko: "/aspect-ratio.html", en: "/en/aspect-ratio.html" }}
   jsonLd={jsonLd}
@@ -94,6 +94,19 @@ const jsonLd = [
   <AspectRatioTool lang="ko" />
 
   <div class="doc">
+    <section class="card doc-block">
+      <h2>Aspect Ratio(화면 비율)란?</h2>
+      <p>
+        <strong>Aspect ratio(화면 비율)</strong>는 이미지·영상·화면의 <strong>가로 길이와 세로 길이의 비율</strong>입니다. <code>가로 : 세로</code>로 표기하며, 16:9는 가로가 세로의 약 1.78배라는 뜻입니다.
+      </p>
+      <ul>
+        <li><strong>계산법</strong>: 가로와 세로를 최대공약수로 나눕니다. 1920 × 1080은 120으로 나눠 <strong>16:9</strong>, 1024 × 768은 256으로 나눠 <strong>4:3</strong>입니다.</li>
+        <li><strong>소수 비율</strong>: 1366 × 768처럼 딱 떨어지지 않는 해상도는 683:384가 되지만, 1.779:1로 16:9(1.778:1)에 가까워 통상 16:9로 부릅니다.</li>
+        <li><strong>왜 중요한가</strong>: 사진·영상·모니터·디자인 시안의 비율이 다르면 같은 크기로 늘려도 모양이 달라집니다. 비율을 맞춰야 찌그러짐 없이 표시됩니다.</li>
+      </ul>
+      <p>자주 쓰는 비율은 16:9(유튜브·모니터), 4:3(옛 화면·프레젠테이션), 1:1(인스타그램 피드), 9:16(릴스·쇼츠 세로 영상), 21:9(울트라와이드)입니다.</p>
+    </section>
+
     <section class="card doc-block">
       <h2>주요 화면 비율표</h2>
       <div class="table-scroll">

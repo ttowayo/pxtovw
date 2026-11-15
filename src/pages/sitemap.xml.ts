@@ -3,6 +3,7 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { BASES, GUIDES, SITE_URL, basePath, basePathEn } from "../data/site";
+import { PAPER_DETAIL_IDS } from "../lib/print";
 
 // src/pages의 모든 페이지를 모아 sitemap.xml 생성 (기존 URL과 동일한 /sitemap.xml 유지)
 // lastmod는 페이지 파일과 그 페이지가 import하는 본문·도구 컴포넌트 파일의 마지막 git 커밋 날짜
@@ -94,6 +95,8 @@ export const GET: APIRoute = () => {
     .map((f) => ({ path: toPath(f), file: f }))
     .concat(BASES.map((b) => ({ path: basePath(b.width), file: "./px-to-vw/[base].astro" })))
     .concat(BASES.map((b) => ({ path: basePathEn(b.width), file: "./en/px-to-vw/[base].astro" })))
+    .concat(PAPER_DETAIL_IDS.map((id) => ({ path: `/paper-size/${id}.html`, file: "./paper-size/[size].astro" })))
+    .concat(PAPER_DETAIL_IDS.map((id) => ({ path: `/en/paper-size/${id}.html`, file: "./en/paper-size/[size].astro" })))
     .filter((e) => !HIDDEN.has(e.path))
     .sort((a, b) => (a.path === "/" ? -1 : b.path === "/" ? 1 : a.path.localeCompare(b.path)));
 

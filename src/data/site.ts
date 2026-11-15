@@ -1,7 +1,7 @@
 export type Lang = "ko" | "en";
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.6.0";
+export const VERSION = "v3.7.0";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -96,6 +96,14 @@ export const TOOLS: Tool[] = [
     group: "units",
     label: { ko: "PT ↔ PX", en: "PT ↔ PX" },
     desc: { ko: "폰트 크기 포인트 ↔ 픽셀", en: "Font points to pixels" },
+  },
+  {
+    id: "dp-sp",
+    href: "/dp-sp.html",
+    enHref: "/en/dp-sp.html",
+    group: "units",
+    label: { ko: "DP·SP ↔ PX", en: "DP·SP ↔ PX" },
+    desc: { ko: "안드로이드 dp·sp를 밀도별 픽셀로", en: "Android dp·sp to pixels by density" },
   },
   {
     id: "flexbox",
@@ -279,15 +287,27 @@ export const GUIDES: Record<Lang, Guide[]> = {
     { href: "/blog-css-best-practices.html", title: "반응형 CSS 단위 모범 사례", desc: "rem·em·vw·clamp 실무 규칙 10가지", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: REM_TOOL },
   ],
   en: [
+    { href: "/en/how-to-use.html", title: "How to Use the PX to VW Converter", desc: "Base width, batch CSS conversion and SCSS functions", category: "start", date: "2025-07-13", updated: "2026-10-14", tool: { href: "/en/", label: "PX to VW Converter" } },
     { href: "/en/blog-when-not-to-use-vw.html", title: "When NOT to use vw", desc: "6 cases where viewport units backfire", category: "vw", date: "2025-07-20", updated: "2026-10-15", tool: { href: "/en/", label: "PX to VW Converter" } },
     { href: "/en/blog-clamp-vs-vw.html", title: "clamp() vs vw", desc: "Slope, intercept and why to mix in rem", category: "vw", date: "2025-07-21", updated: "2026-10-15", tool: { href: "/en/clamp-generator.html", label: "CSS Clamp Generator" } },
     { href: "/en/blog-viewport-units.html", title: "Viewport units explained", desc: "vw, vh, vmin, vmax and svh vs dvh vs lvh", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: { href: "/en/", label: "PX to VW Converter" } },
+    { href: "/en/blog-css-units.html", title: "CSS Units Guide", desc: "px, rem, em, %, vw, vh, svh, ch and cqi — what each is relative to", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: { href: "/en/px-to-rem.html", label: "PX ↔ REM Converter" } },
   ],
 };
 
 export const findGuide = (href: string) => [...GUIDES.ko, ...GUIDES.en].find((g) => g.href === href);
 
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+  {
+    version: "v3.7.0",
+    date: "2026.11.22",
+    items: [
+      { ko: "DP·SP ↔ px 변환기 추가: 안드로이드 밀도 버킷별 dp·sp를 픽셀로 변환하고 px → dp·sp 역변환 (영문판 포함)", en: "New DP·SP to PX converter: Android dp and sp to pixels by density bucket with px → dp·sp reverse (English version too)" },
+      { ko: "용지 사이즈 개별 페이지 12개 추가: A4·A3·A5·B5·B4·Letter의 픽셀 크기·도련·용도·FAQ (영문판 포함)", en: "New per-size paper pages: A4, A3, A5, B5, B4 and Letter with pixel sizes, bleed, uses and FAQ (English versions too)" },
+      { ko: "영문 가이드 2편 추가: 사용 가이드와 CSS 단위 가이드", en: "Two new English guides: How to Use and the CSS units guide" },
+      { ko: "비율 계산기·PX→REM 변환기의 제목과 첫 화면을 검색 의도에 맞게 다듬어 클릭률 개선", en: "Tuned the Aspect Ratio and PX to REM pages' titles and first screens for better search click-through" },
+    ],
+  },
   {
     version: "v3.6.0",
     date: "2026.11.15",

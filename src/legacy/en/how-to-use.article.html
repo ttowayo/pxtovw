@@ -1,0 +1,78 @@
+<p>The PX to VW converter turns pixel values from a design mockup into vw units that scale with the viewport width. This guide walks through every feature in screen order. If you're new, reading steps 1–3 is enough to start.</p>
+
+<h2>1. Set the base width</h2>
+<p>First, enter your mockup's (artboard's) width in <strong>Base width</strong>. In Figma, it's the W value shown in the right panel when you select a frame.</p>
+<ul>
+  <li>Common widths are one click away on the preset buttons (360, 375, 390, 768, 1024, 1280, 1440, 1920).</li>
+  <li>Desktop mockups usually use 1920 or 1440; mobile mockups use 360, 375 or 390.</li>
+  <li>Your base width is saved in the browser and stays the same on your next visit.</li>
+</ul>
+<aside class="callout callout-tip"><p class="callout-title">Not sure which width?</p><p>Use the width of the whole frame, not the content area (e.g. 1200px). The base is the full screen width (e.g. 1440px).</p></aside>
+
+<h2>2. Convert a single value</h2>
+<p>Type a px value into <strong>PX → VW</strong> and the result appears instantly — no button needed.</p>
+<ul>
+  <li><strong>Click a result to copy</strong> it. A "Copied" toast appears briefly at the bottom.</li>
+  <li>The calculation is shown under the result (e.g. <code>24 ÷ 1920 × 100 = 1.25vw</code>).</li>
+  <li>To go the other way, use <strong>VW → PX</strong>. Turn on "Round to integer" for whole pixels.</li>
+</ul>
+<pre class="code"><code>vw = px ÷ base width × 100
+Example: 96px in a 1920px mockup → 96 ÷ 1920 × 100 = 5vw</code></pre>
+
+<h2>3. Decimal and unit settings</h2>
+<ul>
+  <li><strong>Decimals</strong>: 0–5 places. Two or three is plenty in practice; trailing zeros are removed automatically (5.00vw → 5vw).</li>
+  <li><strong>Include unit</strong>: turn it off to copy just the number — handy for SCSS functions.</li>
+</ul>
+
+<h2>4. Common values table</h2>
+<p>The <strong>Common values</strong> table under the converter lists vw values for 1px–280px at your current base width. Click a cell to copy the vw value. Full per-width tables are on pages like <a href="/en/px-to-vw/1920.html">1920px</a>, <a href="/en/px-to-vw/1440.html">1440px</a>, <a href="/en/px-to-vw/375.html">375px</a> and <a href="/en/px-to-vw/360.html">360px</a>.</p>
+
+<h2>5. Convert a whole CSS file at once</h2>
+<p>Paste CSS into <strong>Batch CSS converter</strong> and every px value converts immediately. Use the segmented buttons at the top right to switch between <strong>px → vw</strong> and <strong>vw → px</strong>.</p>
+<pre class="code"><code>/* Input (1920px base) */
+.title {
+  font-size: 48px;
+  margin-bottom: 24px;
+  border: 1px solid #ddd;
+}
+
+/* Output */
+.title {
+  font-size: 2.5vw;
+  margin-bottom: 1.25vw;
+  border: 1px solid #ddd;
+}</code></pre>
+<p>Three options cover common cases:</p>
+<ul>
+  <li><strong>Keep ≤1px as px</strong> (on by default): thin 1px borders become invisible or blurry in vw on some screens, so they're left alone.</li>
+  <li><strong>Comment original values</strong>: leaves notes like <code>font-size: 2.5vw; /* 48px */</code> for later review.</li>
+  <li><strong>Keep converted declarations only</strong>: removes unrelated declarations like colors and keeps only what changed — useful when producing a separate responsive stylesheet.</li>
+</ul>
+<aside class="callout callout-success"><p class="callout-title">@media conditions are skipped automatically</p><p>The 768px in <code>@media (max-width: 768px)</code> is a viewport condition and must not become vw — the batch converter leaves it untouched. Numbers inside class names like <code>icon-24px</code> are safe too.</p></aside>
+
+<h2>6. Calculate directly in SCSS or CSS</h2>
+<p>If you'd rather compute inside your code, copy a function from <strong>Calculate in SCSS or CSS</strong> at the bottom — your current base width is already filled in.</p>
+<pre class="code"><code>@use "sass:math";
+
+$design-width: 1920;
+
+@function vw($px, $base: $design-width) {
+  @return math.div($px, $base) * 100vw;
+}
+
+.title { font-size: vw(48); } // → 2.5vw</code></pre>
+
+<h2>7. Saved settings and shareable links</h2>
+<ul>
+  <li>Base width, decimals, batch options and your last pasted CSS are stored in the browser. Nothing is sent to a server.</li>
+  <li><strong>Copy link</strong> copies a URL with the current base width and input (e.g. <code>?base=1440&amp;px=24</code>) — handy for sharing exact results with teammates.</li>
+</ul>
+
+<h2>8. Tools that pair well</h2>
+<ul>
+  <li><a href="/en/clamp-generator.html">CSS Clamp Generator</a>: vw-only font sizes can get too small on narrow screens. Set minimum and maximum sizes.</li>
+  <li><a href="/en/px-to-rem.html">PX ↔ REM Converter</a>: rem responds to browser zoom and is better for accessibility.</li>
+  <li><a href="/en/letter-spacing.html">Letter Spacing Converter</a> and <a href="/en/line-height.html">Line Height Calculator</a>: turn Figma letter-spacing % and line-height px into CSS values.</li>
+</ul>
+<aside class="callout callout-warning"><p class="callout-title">Don't convert everything to vw</p><p>Borders, small gaps and body text often shouldn't scale with screen width. See <a href="/en/blog-when-not-to-use-vw.html">When NOT to use vw</a> for details.</p></aside>

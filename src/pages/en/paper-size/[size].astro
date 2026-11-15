@@ -1,0 +1,12 @@
+---
+import Page from "../../../components/PaperSizeDetail.astro";
+import { PAPER_DETAIL_IDS, findPaper } from "../../../lib/print";
+
+export function getStaticPaths() {
+  return PAPER_DETAIL_IDS.map((id) => ({ params: { size: id }, props: { paper: findPaper(id)! } }));
+}
+
+const { paper } = Astro.props;
+---
+
+<Page lang="en" paper={paper} />

@@ -9,6 +9,17 @@ import info from "../legacy/px-to-rem.info.html?raw";
 <Base lang="ko" path="/px-to-rem.html" rawHead={head} active="rem" alternate={{"ko":"/px-to-rem.html","en":"/en/px-to-rem.html"}} h1="PX to REM 변환기" lead="루트 폰트 크기를 기준으로 px와 rem을 입력하는 즉시 변환합니다.">
   <FontUnitTool lang="ko" unit="rem" />
   <div class="doc">
+    <section class="card doc-block">
+      <h2>px to rem 계산법</h2>
+      <p>
+        <strong>rem = px ÷ 루트 폰트 크기</strong>입니다. 브라우저 기본값은 html의 <code>font-size: 16px</code>이므로 1rem = 16px이고,
+        24px는 24 ÷ 16 = <strong>1.5rem</strong>, 14px는 <strong>0.875rem</strong>이 됩니다. 반대로 <strong>px = rem × 16</strong>입니다.
+      </p>
+      <p>
+        자주 쓰는 값: 12px = 0.75rem · 14px = 0.875rem · 16px = 1rem · 18px = 1.125rem · 20px = 1.25rem · 24px = 1.5rem · 32px = 2rem · 48px = 3rem.
+        html에 <code>font-size: 62.5%</code>를 쓰는 프로젝트는 1rem = 10px이므로 px를 10으로 나누면 됩니다(24px = 2.4rem).
+      </p>
+    </section>
     <RemTable lang="ko" />
     <Fragment set:html={info} />
   </div>
