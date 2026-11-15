@@ -12,6 +12,15 @@ const DENSITIES = [
 const round = (n, d = 1000) => Math.round(n * d) / d;
 const trimNum = (n) => String(round(n)).replace(/\.?0+$/, "");
 
+// UI가 닫혀 있으면 postMessage가 throw하므로 항상 감싼다
+function post(msg) {
+  try {
+    figma.ui.postMessage(msg);
+  } catch {
+    // UI 없음 — 무시
+  }
+}
+
 function selectionSize() {
   const sel = figma.currentPage.selection[0];
   if (sel && "width" in sel && sel.width > 0) return Math.round(sel.width);
@@ -52,29 +61,22 @@ figma.ui.onmessage = async (msg) => {
   try {
     switch (msg.type) {
       case "ready": {
-        const w = selectionSize();
-        figma.ui.postMessage({ type: "setBase", width: w });
-        break;
-      }
-      case "selection-changed": {
-        const w = selectionSize();
-        figma.ui.postMessage({ type: "setBase", width: w });
+        post({ type: "setBase", width: selectionSize() });
         break;
       }
       case "px-to-vw": {
         const px = Number(msg.px);
         const base = Number(msg.base);
         if (!isFinite(px) || !isFinite(base) || base <= 0) {
-          figma.ui.postMessage({ type: "error", message: "px와 기준 너비를 올바르게 입력하세요." });
+          post({ type: "error", message: "px와 기준 너비를 올바르게 입력하세요." });
           return;
         }
         const vw = (px / base) * 100;
-        figma.ui.postMessage({
+        post({
           type: "result",
           kind: "vw",
           text: trimNum(vw) + "vw",
           detail: `${px}px ÷ ${base}px × 100`,
-          pxText: `${trimNum(px)}px`,
         });
         break;
       }
@@ -82,16 +84,15 @@ figma.ui.onmessage = async (msg) => {
         const vw = Number(msg.vw);
         const base = Number(msg.base);
         if (!isFinite(vw) || !isFinite(base) || base <= 0) {
-          figma.ui.postMessage({ type: "error", message: "vw와 기준 너비를 올바르게 입력하세요." });
+          post({ type: "error", message: "vw와 기준 너비를 올바르게 입력하세요." });
           return;
         }
         const px = (vw * base) / 100;
-        figma.ui.postMessage({
+        post({
           type: "result",
           kind: "vw",
           text: trimNum(px) + "px",
           detail: `${vw}vw × ${base}px ÷ 100`,
-          pxText: null,
         });
         break;
       }
@@ -99,17 +100,16 @@ figma.ui.onmessage = async (msg) => {
         const dp = Number(msg.dp);
         const scale = Number(msg.scale);
         if (!isFinite(dp) || dp < 0 || !isFinite(scale) || scale <= 0) {
-          figma.ui.postMessage({ type: "error", message: "dp와 밀도를 올바르게 입력하세요." });
+          post({ type: "error", message: "dp와 밀도를 올바르게 입력하세요." });
           return;
         }
         const px = dp * scale;
         const bucket = DENSITIES.find((d) => d.scale === scale);
-        figma.ui.postMessage({
+        post({
           type: "result",
           kind: "dp",
           text: trimNum(px) + "px",
           detail: `${dp}dp × ${scale} (${bucket ? bucket.key : "custom"})`,
-          pxText: null,
         });
         break;
       }
@@ -117,24 +117,23 @@ figma.ui.onmessage = async (msg) => {
         const px = Number(msg.px);
         const scale = Number(msg.scale);
         if (!isFinite(px) || px < 0 || !isFinite(scale) || scale <= 0) {
-          figma.ui.postMessage({ type: "error", message: "px와 밀도를 올바르게 입력하세요." });
+          post({ type: "error", message: "px와 밀도를 올바르게 입력하세요." });
           return;
         }
         const dp = px / scale;
         const bucket = DENSITIES.find((d) => d.scale === scale);
-        figma.ui.postMessage({
+        post({
           type: "result",
           kind: "dp",
           text: trimNum(dp) + "dp",
           detail: `${px}px ÷ ${scale} (${bucket ? bucket.key : "custom"})`,
-          pxText: null,
         });
         break;
       }
       case "insert": {
         const text = msg.text;
         if (!text) {
-          figma.ui.postMessage({ type: "error", message: "삽입할 결과가 없습니다." });
+          post({ type: "error", message: "삽입할 결과가 없습니다." });
           return;
         }
         const sel = figma.currentPage.selection[0];
@@ -144,7 +143,6 @@ figma.ui.onmessage = async (msg) => {
         break;
       }
       case "copy": {
-        // UI에서 navigator.clipboard 사용 — 여기선 알림만
         figma.notify("클립보드에 복사했습니다");
         break;
       }
@@ -152,10 +150,10 @@ figma.ui.onmessage = async (msg) => {
         break;
     }
   } catch (e) {
-    figma.ui.postMessage({ type: "error", message: "오류: " + (e && e.message ? e.message : String(e)) });
+    post({ type: "error", message: "오류: " + (e && e.message ? e.message : String(e)) });
   }
 };
 
 figma.on("selectionchange", () => {
-  figma.ui.postMessage({ type: "selection-changed" });
+  post({ type: "selection-changed" });
 });
