@@ -6,105 +6,190 @@
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 16px;
+    margin: 0; padding: 14px;
     font: 13px/1.5 -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
     color: var(--figma-color-text);
     background: var(--figma-color-bg);
   }
-  h1 { font-size: 15px; margin: 0 0 12px; }
-  label { display: block; font-size: 12px; opacity: .75; margin: 10px 0 4px; }
-  input {
+  h1 { font-size: 14px; margin: 0 0 10px; font-weight: 700; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tab {
+    flex: 1; padding: 7px 0; border: 1px solid var(--figma-color-border);
+    border-radius: 7px; background: transparent; color: inherit;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .tab.active { background: var(--figma-color-bg-brand, #0d99ff); color: #fff; border-color: transparent; }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  label { display: block; font-size: 11px; opacity: .7; margin: 10px 0 4px; }
+  input, select {
     width: 100%; padding: 8px 10px; font-size: 14px;
-    border: 1px solid var(--figma-color-border);
-    border-radius: 6px; background: var(--figma-color-bg);
-    color: var(--figma-color-text);
+    border: 1px solid var(--figma-color-border); border-radius: 6px;
+    background: var(--figma-color-bg); color: var(--figma-color-text);
   }
   .row { display: flex; gap: 8px; }
   .row > div { flex: 1; }
   .out {
-    margin-top: 16px; padding: 14px;
-    border-radius: 8px;
+    margin-top: 14px; padding: 12px;
+    border-radius: 8px; text-align: center;
     background: var(--figma-color-bg-secondary, rgba(127,127,127,.08));
-    text-align: center;
   }
-  .out .big { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .out .sub { font-size: 12px; opacity: .7; margin-top: 2px; }
-  button {
-    margin-top: 12px; width: 100%; padding: 9px;
-    border: 0; border-radius: 8px; font-size: 13px; font-weight: 600;
-    background: var(--figma-color-bg-brand, #0d99ff); color: #fff; cursor: pointer;
+  .out .big { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 28px; }
+  .out .sub { font-size: 11px; opacity: .65; margin-top: 3px; min-height: 15px; word-break: break-all; }
+  .out.err .big { font-size: 13px; font-weight: 500; color: #e5484d; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; }
+  button.act {
+    flex: 1; padding: 9px; border: 0; border-radius: 8px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    background: var(--figma-color-bg-brand, #0d99ff); color: #fff;
   }
-  .hint { margin-top: 14px; font-size: 11px; opacity: .6; }
+  button.act.ghost {
+    background: transparent; color: var(--figma-color-text);
+    border: 1px solid var(--figma-color-border);
+  }
+  .hint { margin-top: 12px; font-size: 10px; opacity: .55; }
 </style>
 </head>
 <body>
-<h1>PX ↔ VW 변환</h1>
-<div class="row">
-  <div>
-    <label for="px">픽셀 (px)</label>
-    <input id="px" type="number" inputmode="decimal" placeholder="192" />
-  </div>
-  <div>
-    <label for="base">기준 너비 (px)</label>
-    <input id="base" type="number" inputmode="decimal" placeholder="1440" />
-  </div>
+<h1>PX ↔ VW / DP ↔ PX</h1>
+<div class="tabs">
+  <button class="tab active" data-pane="vw">PX ↔ VW</button>
+  <button class="tab" data-pane="dp">DP ↔ PX</button>
 </div>
-<label for="vw">vw → px</label>
-<div class="row">
-  <div>
-    <input id="vw" type="number" inputmode="decimal" placeholder="13.33" />
-  </div>
-  <div>
-    <input id="pct" type="number" inputmode="decimal" placeholder="% (선택)" disabled />
-  </div>
-</div>
-<div class="out">
-  <div class="big" id="result">—</div>
-  <div class="sub" id="resultSub"></div>
-</div>
-<button id="copyBtn">결과 복사</button>
-<div class="hint">Figma 프레임을 선택하면 그 너비가 기준값으로 사용됩니다. 더 많은 도구: pxtovw.co.kr</div>
-<script>
-const pxEl = document.getElementById("px");
-const baseEl = document.getElementById("base");
-const vwEl = document.getElementById("vw");
-const resultEl = document.getElementById("result");
-const resultSubEl = document.getElementById("resultSub");
-let lastText = "";
 
-function send() {
-  const px = parseFloat(pxEl.value);
-  const base = parseFloat(baseEl.value);
-  if (pxEl.value !== "" && baseEl.value !== "" && !isNaN(px) && !isNaN(base)) {
-    parent.postMessage({ pluginMessage: { type: "convert", px, base } }, "*");
-  }
+<!-- PX ↔ VW pane -->
+<div class="pane active" id="pane-vw">
+  <div class="row">
+    <div>
+      <label for="px">픽셀 (px)</label>
+      <input id="px" type="number" inputmode="decimal" placeholder="192" />
+    </div>
+    <div>
+      <label for="base">기준 너비 (px)</label>
+      <input id="base" type="number" inputmode="decimal" placeholder="선택 시 자동" />
+    </div>
+  </div>
+  <label for="vw">vw → px</label>
+  <div class="row">
+    <div>
+      <input id="vw" type="number" inputmode="decimal" placeholder="13.33" />
+    </div>
+  </div>
+  <div class="out" id="outVw">
+    <div class="big" id="resVw">—</div>
+    <div class="sub" id="resVwSub"></div>
+  </div>
+  <div class="actions">
+    <button class="act" id="copyVw">복사</button>
+    <button class="act ghost" id="insertVw">캔버스에 삽입</button>
+  </div>
+</div>
+
+<!-- DP ↔ PX pane -->
+<div class="pane" id="pane-dp">
+  <div class="row">
+    <div>
+      <label for="dp">dp</label>
+      <input id="dp" type="number" inputmode="decimal" placeholder="48" />
+    </div>
+    <div>
+      <label for="density">밀도</label>
+      <select id="density">
+        <option value="1">mdpi (1x)</option>
+        <option value="1.5">hdpi (1.5x)</option>
+        <option value="2" selected>xhdpi (2x)</option>
+        <option value="3">xxhdpi (3x)</option>
+        <option value="4">xxxhdpi (4x)</option>
+      </select>
+    </div>
+  </div>
+  <label for="px2">px → dp</label>
+  <div class="row">
+    <div>
+      <input id="px2" type="number" inputmode="decimal" placeholder="96" />
+    </div>
+  </div>
+  <div class="out" id="outDp">
+    <div class="big" id="resDp">—</div>
+    <div class="sub" id="resDpSub"></div>
+  </div>
+  <div class="actions">
+    <button class="act" id="copyDp">복사</button>
+    <button class="act ghost" id="insertDp">캔버스에 삽입</button>
+  </div>
+</div>
+
+<div class="hint">프레임을 선택하면 그 너비가 기준값으로 자동 입력됩니다. 더 많은 도구: pxtovw.co.kr</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const pxEl = $("px"), baseEl = $("base"), vwEl = $("vw");
+const dpEl = $("dp"), densityEl = $("density"), px2El = $("px2");
+const resVw = $("resVw"), resVwSub = $("resVwSub"), outVw = $("outVw");
+const resDp = $("resDp"), resDpSub = $("resDpSub"), outDp = $("outDp");
+let lastVw = "", lastDp = "";
+
+function num(v) { const n = parseFloat(v); return isNaN(n) ? null : n; }
+function setResult(bigEl, subEl, outEl, text, sub, err) {
+  outEl.classList.toggle("err", !!err);
+  bigEl.textContent = err ? "오류" : text;
+  subEl.textContent = err ? sub : sub;
 }
-function sendReverse() {
-  const vw = parseFloat(vwEl.value);
-  const base = parseFloat(baseEl.value);
-  if (vwEl.value !== "" && baseEl.value !== "" && !isNaN(vw) && !isNaN(base)) {
-    const px = (vw * base) / 100;
-    lastText = Math.round(px * 100) / 100 + "px";
-    resultEl.textContent = lastText;
-    resultSubEl.textContent = vw + "vw · base " + base + "px";
-  }
-}
-pxEl.addEventListener("input", send);
-baseEl.addEventListener("input", send);
-vwEl.addEventListener("input", sendReverse);
-document.getElementById("copyBtn").addEventListener("click", () => {
-  if (lastText) navigator.clipboard.writeText(lastText).then(() => parent.postMessage({ pluginMessage: { type: "copy" } }, "*"));
+function send(msg) { parent.postMessage({ pluginMessage: msg }, "*"); }
+
+// 탭 전환
+document.querySelectorAll(".tab").forEach((t) => {
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
+    document.querySelectorAll(".pane").forEach((x) => x.classList.toggle("active", x.id === "pane-" + t.dataset.pane));
+  });
 });
-parent.postMessage({ pluginMessage: { type: "ready" } }, "*");
+
+function calcVw() {
+  const px = num(pxEl.value), base = num(baseEl.value), vw = num(vwEl.value);
+  if (px !== null && base !== null && base > 0) {
+    send({ type: "px-to-vw", px, base });
+  } else if (vw !== null && base !== null && base > 0) {
+    send({ type: "vw-to-px", vw, base });
+  }
+}
+function calcDp() {
+  const dp = num(dpEl.value), px2 = num(px2El.value), scale = num(densityEl.value);
+  if (dp !== null && scale !== null) send({ type: "dp-to-px", dp, scale });
+  else if (px2 !== null && scale !== null) send({ type: "px-to-dp", px: px2, scale });
+}
+[pxEl, baseEl, vwEl].forEach((el) => el.addEventListener("input", calcVw));
+[dpEl, px2El, densityEl].forEach((el) => el.addEventListener("input", calcDp));
+
+function copy(text) {
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => send({ type: "copy" }));
+}
+$("copyVw").addEventListener("click", () => copy(lastVw));
+$("copyDp").addEventListener("click", () => copy(lastDp));
+$("insertVw").addEventListener("click", () => lastVw && send({ type: "insert", text: lastVw }));
+$("insertDp").addEventListener("click", () => lastDp && send({ type: "insert", text: lastDp }));
+
 window.onmessage = (e) => {
   const m = e.data.pluginMessage;
-  if (m && m.type === "setBase" && m.width) baseEl.value = m.width;
-  if (m && m.type === "result") {
-    lastText = m.vwText;
-    resultEl.textContent = m.vwText;
-    resultSubEl.textContent = m.px + "px · base " + m.base + "px";
+  if (!m) return;
+  if (m.type === "setBase" && m.width) { baseEl.value = m.width; calcVw(); }
+  if (m.type === "result") {
+    if (m.kind === "vw") {
+      lastVw = m.text;
+      setResult(resVw, resVwSub, outVw, m.text, m.detail, false);
+    } else {
+      lastDp = m.text;
+      setResult(resDp, resDpSub, outDp, m.text, m.detail, false);
+    }
+  }
+  if (m.type === "error") {
+    const isVw = document.getElementById("pane-vw").classList.contains("active");
+    const [big, sub, out] = isVw ? [resVw, resVwSub, outVw] : [resDp, resDpSub, outDp];
+    setResult(big, sub, out, "오류", m.message, true);
   }
 };
+send({ type: "ready" });
 </script>
 </body>
 </html>
