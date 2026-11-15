@@ -1,0 +1,24 @@
+{
+  "name": "pxtovw-units",
+  "version": "1.0.0",
+  "description": "Pixel ↔ vw/rem/%, pt/px, dp/sp, paper size and color contrast conversion utilities — the same math behind pxtovw.co.kr",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  },
+  "keywords": ["px", "vw", "rem", "dp", "sp", "aspect-ratio", "paper-size", "css-units", "converter"]
+}

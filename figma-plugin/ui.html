@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font: 13px/1.5 -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+    color: var(--figma-color-text);
+    background: var(--figma-color-bg);
+  }
+  h1 { font-size: 15px; margin: 0 0 12px; }
+  label { display: block; font-size: 12px; opacity: .75; margin: 10px 0 4px; }
+  input {
+    width: 100%; padding: 8px 10px; font-size: 14px;
+    border: 1px solid var(--figma-color-border);
+    border-radius: 6px; background: var(--figma-color-bg);
+    color: var(--figma-color-text);
+  }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  .out {
+    margin-top: 16px; padding: 14px;
+    border-radius: 8px;
+    background: var(--figma-color-bg-secondary, rgba(127,127,127,.08));
+    text-align: center;
+  }
+  .out .big { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .out .sub { font-size: 12px; opacity: .7; margin-top: 2px; }
+  button {
+    margin-top: 12px; width: 100%; padding: 9px;
+    border: 0; border-radius: 8px; font-size: 13px; font-weight: 600;
+    background: var(--figma-color-bg-brand, #0d99ff); color: #fff; cursor: pointer;
+  }
+  .hint { margin-top: 14px; font-size: 11px; opacity: .6; }
+</style>
+</head>
+<body>
+<h1>PX ↔ VW 변환</h1>
+<div class="row">
+  <div>
+    <label for="px">픽셀 (px)</label>
+    <input id="px" type="number" inputmode="decimal" placeholder="192" />
+  </div>
+  <div>
+    <label for="base">기준 너비 (px)</label>
+    <input id="base" type="number" inputmode="decimal" placeholder="1440" />
+  </div>
+</div>
+<label for="vw">vw → px</label>
+<div class="row">
+  <div>
+    <input id="vw" type="number" inputmode="decimal" placeholder="13.33" />
+  </div>
+  <div>
+    <input id="pct" type="number" inputmode="decimal" placeholder="% (선택)" disabled />
+  </div>
+</div>
+<div class="out">
+  <div class="big" id="result">—</div>
+  <div class="sub" id="resultSub"></div>
+</div>
+<button id="copyBtn">결과 복사</button>
+<div class="hint">Figma 프레임을 선택하면 그 너비가 기준값으로 사용됩니다. 더 많은 도구: pxtovw.co.kr</div>
+<script>
+const pxEl = document.getElementById("px");
+const baseEl = document.getElementById("base");
+const vwEl = document.getElementById("vw");
+const resultEl = document.getElementById("result");
+const resultSubEl = document.getElementById("resultSub");
+let lastText = "";
+
+function send() {
+  const px = parseFloat(pxEl.value);
+  const base = parseFloat(baseEl.value);
+  if (pxEl.value !== "" && baseEl.value !== "" && !isNaN(px) && !isNaN(base)) {
+    parent.postMessage({ pluginMessage: { type: "convert", px, base } }, "*");
+  }
+}
+function sendReverse() {
+  const vw = parseFloat(vwEl.value);
+  const base = parseFloat(baseEl.value);
+  if (vwEl.value !== "" && baseEl.value !== "" && !isNaN(vw) && !isNaN(base)) {
+    const px = (vw * base) / 100;
+    lastText = Math.round(px * 100) / 100 + "px";
+    resultEl.textContent = lastText;
+    resultSubEl.textContent = vw + "vw · base " + base + "px";
+  }
+}
+pxEl.addEventListener("input", send);
+baseEl.addEventListener("input", send);
+vwEl.addEventListener("input", sendReverse);
+document.getElementById("copyBtn").addEventListener("click", () => {
+  if (lastText) navigator.clipboard.writeText(lastText).then(() => parent.postMessage({ pluginMessage: { type: "copy" } }, "*"));
+});
+parent.postMessage({ pluginMessage: { type: "ready" } }, "*");
+window.onmessage = (e) => {
+  const m = e.data.pluginMessage;
+  if (m && m.type === "setBase" && m.width) baseEl.value = m.width;
+  if (m && m.type === "result") {
+    lastText = m.vwText;
+    resultEl.textContent = m.vwText;
+    resultSubEl.textContent = m.px + "px · base " + m.base + "px";
+  }
+};
+</script>
+</body>
+</html>

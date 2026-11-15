@@ -1,0 +1,402 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE_URL, type Lang } from "../data/site";
+import { fmt } from "../lib/vw";
+import { DENSITY_BUCKETS, dpToPx, pxToDp } from "../lib/density";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ko = lang === "ko";
+const p = ko ? "" : "/en";
+const path = `${p}/dp-sp.html`;
+
+const DP_VALUES = [4, 8, 12, 16, 20, 24, 32, 36, 40, 48, 56, 64, 72, 80, 96, 108, 120];
+const DEFAULT_DENSITY = "xhdpi";
+
+const c = {
+  ko: {
+    title: "DP·SP ↔ PX 변환기 | 안드로이드 dp를 픽셀로 (밀도별 계산표)",
+    description:
+      "안드로이드 dp·sp를 px로, px를 dp로 바로 변환합니다. mdpi·hdpi·xhdpi·xxhdpi·xxxhdpi 밀도 버킷별 dp → px 계산표와 공식(px = dp × dpi ÷ 160), sp와 dp의 차이까지 정리했습니다.",
+    keywords: "dp px 변환, dp to px, 안드로이드 dp, sp px 변환, dp 계산, density independent pixel, xxhdpi px, xhdpi dpi, dp sp 차이, 안드로이드 단위 변환",
+    eyebrow: "dp · sp ↔ px",
+    h1: "DP·SP ↔ PX 변환기",
+    lead: "안드로이드 시안의 dp 값을 고른 밀도 버킷의 물리 픽셀로 바꿉니다. 결과를 클릭하면 복사됩니다.",
+    appDesc: "안드로이드 dp·sp를 밀도 버킷별 픽셀로, 픽셀을 dp로 변환하는 도구입니다.",
+    home: "PX to VW 변환기",
+    density: "밀도 버킷",
+    densityHint: "기기가 속한 dpi 버킷. 모르면 대부분의 스마트폰은 xhdpi~xxhdpi입니다",
+    toPx: "DP·SP → PX",
+    toPxSub: "디자인의 dp 값을 물리 픽셀로",
+    toDp: "PX → DP·SP",
+    toDpSub: "물리 픽셀을 안드로이드 dp로",
+    copy: "복사",
+    copied: "복사했습니다",
+    dpTable: "밀도 버킷별 dp → px 표",
+    dpTableSub: "자주 쓰는 dp 값을 각 밀도 버킷의 픽셀 수로 바꾼 표입니다.",
+    colDp: "dp",
+    bucketTable: "밀도 버킷 기준표",
+    bucketSub: "안드로이드는 화면 밀도를 6개 버킷으로 나누고, mdpi(160dpi)를 기준 1x로 잡습니다.",
+    colBucket: "버킷",
+    colDpi: "dpi",
+    colScale: "배율",
+    colUse: "주로 쓰이는 곳",
+    formula: "dp px 변환 공식",
+    formulaBody: [
+      "dp(density-independent pixel)는 화면 밀도와 무관하게 같은 크기로 보이게 하는 안드로이드 단위입니다. mdpi(160dpi) 화면에서 1dp = 1px이고, 밀도가 높을수록 같은 dp가 더 많은 물리 픽셀을 차지합니다.",
+      "px = dp × dpi ÷ 160 = dp × 배율. 반대로 dp = px ÷ 배율입니다. 안드로이드 리소스는 이 배율에 맞춰 mdpi 원본에 hdpi는 1.5배, xhdpi는 2배 크기의 이미지를 둡니다.",
+    ],
+    formulas: ["px = dp × (dpi ÷ 160)", "dp = px ÷ (dpi ÷ 160)", "예: 48dp @ xxhdpi(480dpi) = 48 × 3 = 144px"],
+    formulaExample: "예: 안드로이드 버튼 권장 최소 터치 영역은 48dp입니다. xxhdpi(480dpi, 3x) 기기에서는 48 × 3 = 144px, xhdpi(320dpi, 2x) 기기에서는 96px로 그려집니다.",
+    spTitle: "sp와 dp의 차이",
+    spBody: [
+      "sp(scalable pixel)도 dp와 같은 크기로 시작하지만, 사용자가 시스템 글꼴 크기를 키우면 함께 커집니다. 그래서 <strong>글자 크기에는 sp, 아이콘·여백·선 두께에는 dp</strong>를 씁니다. 크기 변환 숫자 자체는 dp와 완전히 같으므로 이 도구에서는 같은 값으로 계산합니다.",
+      "웹의 CSS px와 안드로이드 dp는 개념이 거의 같습니다. 둘 다 밀도를 보정한 논리 픽셀이기 때문입니다. 다만 CSS px는 브라우저 기준이고 dp는 안드로이드 기준이라, 안드로이드 전용 시안의 dp를 웹 px로 옮길 때는 값 그대로 쓰면 됩니다.",
+    ],
+    tipsTitle: "실무에서 알아 둘 점",
+    tips: [
+      "피그마 안드로이드 프레임의 수치는 대부분 dp입니다. 시안이 360dp 폭이면 웹 기준 360px 폭과 같은 의미로 보면 됩니다.",
+      "iOS의 pt(point)와 안드로이드의 dp는 둘 다 밀도 보정 단위라 1pt ≈ 1dp입니다. 단 iOS pt는 인쇄 포인트(1/72인치)가 아니라 화면 논리 단위라는 점에 주의하세요. 인쇄용 pt ↔ px는 PT ↔ PX 변환기를 쓰세요.",
+      "물리 픽셀이 꼭 필요한 경우(스크린샷, 이미지 에셋 크기)만 px로 변환하고, 레이아웃 수치는 dp로 유지하는 것이 안드로이드 개발의 표준입니다.",
+    ],
+    faqTitle: "자주 묻는 질문",
+    faq: [
+      { q: "48dp는 몇 px인가요?", a: "밀도에 따라 다릅니다. mdpi(160dpi)에서는 48px, hdpi(240dpi)에서는 72px, xhdpi(320dpi)에서는 96px, xxhdpi(480dpi)에서는 144px, xxxhdpi(640dpi)에서는 192px입니다." },
+      { q: "dp와 px의 차이는 무엇인가요?", a: "px는 화면의 물리 픽셀 수이고, dp는 밀도를 보정한 논리 단위입니다. 같은 48dp라도 저밀도 기기에서는 48px, 고밀도 기기에서는 144px처럼 기기마다 물리 픽셀 수가 달라집니다." },
+      { q: "sp와 dp 중 무엇을 써야 하나요?", a: "글자 크기에는 sp, 나머지(아이콘, 여백, 선)에는 dp를 씁니다. sp는 사용자의 글꼴 크기 설정을 따라 커져 접근성이 좋고, dp는 설정과 무관하게 일정합니다." },
+      { q: "안드로이드 dp를 CSS px로 바꿔도 되나요?", a: "네, 값 그대로 쓰면 됩니다. CSS px도 밀도를 보정한 논리 픽셀이라 안드로이드 dp와 개념이 같습니다. 웹 반응형에서는 vw나 rem으로 한 번 더 바꾸는 것이 일반적입니다." },
+      { q: "xxhdpi는 dpi가 얼마인가요?", a: "480dpi이고 배율은 3x입니다. mdpi(160dpi)가 1x 기준이므로 px = dp × 3으로 계산합니다. 대표적으로 픽셀 4·갤럭시 S 시리즈의 고해상도 화면이 xxhdpi입니다." },
+    ],
+    related: "함께 쓰는 도구",
+    links: [
+      { href: "/pt-to-px.html", title: "PT ↔ PX 변환기", desc: "폰트 크기 포인트를 픽셀로" },
+      { href: "/px-to-cm.html", title: "픽셀 ↔ cm 변환기", desc: "DPI로 px를 cm·mm·인치로" },
+      { href: "/screen-sizes.html", title: "기기별 해상도 표", desc: "아이폰·갤럭시 뷰포트 크기" },
+      { href: "/px-to-vw/360.html", title: "360px 기준 변환표", desc: "안드로이드 대표 폭의 px → vw" },
+    ],
+  },
+  en: {
+    title: "DP·SP to PX Converter | Android dp to pixels by density",
+    description:
+      "Convert Android dp and sp to px, or px back to dp, at any density bucket. Includes a dp → px chart for mdpi, hdpi, xhdpi, xxhdpi and xxxhdpi, the formula (px = dp × dpi ÷ 160) and the difference between sp and dp.",
+    keywords: "dp to px, dp px converter, android dp, sp to px, density independent pixel, xxhdpi px, xhdpi dpi, dp vs px, android units converter, mdpi hdpi xhdpi",
+    eyebrow: "dp · sp ↔ px",
+    h1: "DP·SP to PX Converter",
+    lead: "Turn dp values from Android mockups into physical pixels at the density bucket you pick. Click a result to copy it.",
+    appDesc: "Converts Android dp and sp to pixels per density bucket, and pixels back to dp.",
+    home: "PX to VW Converter",
+    density: "Density bucket",
+    densityHint: "The dpi bucket of the device. Most phones are xhdpi to xxhdpi",
+    toPx: "DP·SP → PX",
+    toPxSub: "Design dp values to physical pixels",
+    toDp: "PX → DP·SP",
+    toDpSub: "Physical pixels to Android dp",
+    copy: "Copy",
+    copied: "Copied",
+    dpTable: "dp → px by density bucket",
+    dpTableSub: "Common dp values converted to pixels at each density bucket.",
+    colDp: "dp",
+    bucketTable: "Density bucket reference",
+    bucketSub: "Android groups screen densities into six buckets, with mdpi (160dpi) as the 1x baseline.",
+    colBucket: "Bucket",
+    colDpi: "dpi",
+    colScale: "Scale",
+    colUse: "Typical use",
+    formula: "dp to px formula",
+    formulaBody: [
+      "dp (density-independent pixel) keeps an element the same physical size on every screen. On an mdpi (160dpi) screen 1dp = 1px; denser screens need more physical pixels for the same dp.",
+      "px = dp × dpi ÷ 160 = dp × scale, and dp = px ÷ scale. Android places image assets at scaled sizes: 1.5× for hdpi, 2× for xhdpi and so on, all based on the mdpi original.",
+    ],
+    formulas: ["px = dp × (dpi ÷ 160)", "dp = px ÷ (dpi ÷ 160)", "Example: 48dp @ xxhdpi (480dpi) = 48 × 3 = 144px"],
+    formulaExample: "Example: the recommended minimum touch target is 48dp. On an xxhdpi device (480dpi, 3×) that is 48 × 3 = 144px; on xhdpi (320dpi, 2×) it is 96px.",
+    spTitle: "sp vs dp",
+    spBody: [
+      "sp (scalable pixel) starts at the same size as dp but grows when the user increases the system font size. Use <strong>sp for text and dp for icons, spacing and strokes</strong>. The numbers convert exactly like dp, so this tool treats them the same.",
+      "CSS px on the web is the same idea as Android dp: both are density-corrected logical pixels. You can copy dp values straight into CSS px; for responsive web layouts you would then convert to vw or rem as usual.",
+    ],
+    tipsTitle: "Things to know in practice",
+    tips: [
+      "Values in Figma's Android frames are almost always dp. A 360dp-wide frame matches a 360px-wide web viewport.",
+      "iOS points and Android dp are both density-corrected units, so 1pt ≈ 1dp — but iOS pt here is a screen unit, not the print point (1/72 inch). For print pt ↔ px use the PT to PX converter.",
+      "Convert to px only when you need physical pixels (screenshots, image assets). Keep layout values in dp, which is the Android standard.",
+    ],
+    faqTitle: "Frequently asked questions",
+    faq: [
+      { q: "How many pixels is 48dp?", a: "It depends on density: 48px on mdpi (160dpi), 72px on hdpi (240dpi), 96px on xhdpi (320dpi), 144px on xxhdpi (480dpi) and 192px on xxxhdpi (640dpi)." },
+      { q: "What is the difference between dp and px?", a: "px counts physical pixels; dp is a density-corrected logical unit. The same 48dp is 48px on a low-density screen but 144px on a high-density one." },
+      { q: "Should I use sp or dp?", a: "Use sp for text and dp for everything else (icons, spacing, strokes). sp follows the user's font size setting for accessibility; dp stays constant." },
+      { q: "Can I use Android dp values as CSS px?", a: "Yes — copy the number as-is. CSS px is also a density-corrected logical pixel, just like dp. On the web you would then convert to vw or rem for responsiveness." },
+      { q: "What is the dpi of xxhdpi?", a: "480dpi, a 3× scale from the mdpi (160dpi) baseline, so px = dp × 3. Flagship phones such as recent Pixel and Galaxy S models commonly use xxhdpi screens." },
+    ],
+    related: "Related tools",
+    links: [
+      { href: "/en/pt-to-px.html", title: "PT to PX Converter", desc: "Font points to pixels" },
+      { href: "/en/px-to-cm.html", title: "PX to CM Converter", desc: "Pixels to cm, mm and inches by DPI" },
+      { href: "/en/screen-sizes.html", title: "Device Screen Sizes", desc: "iPhone, Galaxy and iPad viewports" },
+      { href: "/en/px-to-vw/360.html", title: "360px VW Table", desc: "px → vw for the common Android width" },
+    ],
+  },
+}[lang];
+
+const bucketUse = {
+  ldpi: { ko: "구형·저사양 기기", en: "Old, low-end devices" },
+  mdpi: { ko: "기준 해상도 · 에뮬레이터", en: "Baseline, emulators" },
+  hdpi: { ko: "소형·웨어러블", en: "Small devices, wearables" },
+  xhdpi: { ko: "중급 스마트폰", en: "Mid-range phones" },
+  xxhdpi: { ko: "플래그십 스마트폰", en: "Flagship phones" },
+  xxxhdpi: { ko: "초고해상도 (신형 플래그십)", en: "Ultra-high-res (new flagships)" },
+};
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: c.h1,
+    url: SITE_URL + path,
+    description: c.appDesc,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "All",
+    offers: { "@type": "Offer", price: "0", priceCurrency: ko ? "KRW" : "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: c.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + (ko ? "/" : "/en/") },
+      { "@type": "ListItem", position: 2, name: c.h1, item: SITE_URL + path },
+    ],
+  },
+];
+---
+
+<Base
+  lang={lang}
+  path={path}
+  title={c.title}
+  description={c.description}
+  keywords={c.keywords}
+  alternate={{ ko: "/dp-sp.html", en: "/en/dp-sp.html" }}
+  jsonLd={jsonLd}
+  active="dp-sp"
+>
+  <div class="page-hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.h1}</h1>
+    <p>{c.lead}</p>
+  </div>
+
+  <section class="vt" data-dpsp data-default={DEFAULT_DENSITY}>
+    <div class="card vt-settings">
+      <div class="vt-base">
+        <span class="vt-label" id="dps-density-label">{c.density}</span>
+        <div class="vt-presets dps-densities" role="group" aria-labelledby="dps-density-label" aria-label={c.densityHint}>
+          {
+            DENSITY_BUCKETS.map((b) => (
+              <button type="button" class="chip" data-density={b.id} data-scale={b.scale} aria-pressed={b.id === DEFAULT_DENSITY ? "true" : "false"} title={`${b.dpi}dpi · ${b.scale}x`}>
+                {b.id}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+    <div class="vt-pair">
+      <div class="card vt-card">
+        <div class="vt-card-head"><h2><label for="dps-dp">{c.toPx}</label></h2></div>
+        <p class="vt-card-sub">{c.toPxSub}</p>
+        <div class="vt-input">
+          <input id="dps-dp" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="48" autofocus />
+          <span class="unit">dp</span>
+        </div>
+        <button type="button" class="vt-result" id="dps-dp-out" aria-live="polite">
+          <span class="vt-result-value is-empty">0px</span>
+          <span class="vt-result-copy">{c.copy}</span>
+        </button>
+        <p class="vt-formula" id="dps-dp-formula"></p>
+      </div>
+      <div class="card vt-card">
+        <div class="vt-card-head"><h2><label for="dps-px">{c.toDp}</label></h2></div>
+        <p class="vt-card-sub">{c.toDpSub}</p>
+        <div class="vt-input">
+          <input id="dps-px" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="144" />
+          <span class="unit">px</span>
+        </div>
+        <button type="button" class="vt-result" id="dps-px-out" aria-live="polite">
+          <span class="vt-result-value is-empty">0dp</span>
+          <span class="vt-result-copy">{c.copy}</span>
+        </button>
+        <p class="vt-formula" id="dps-px-formula"></p>
+      </div>
+    </div>
+    <div class="toast" id="dps-toast" role="status" data-label={c.copied}></div>
+  </section>
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>{c.dpTable}</h2>
+      <p>{c.dpTableSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>
+              <th scope="col">{c.colDp}</th>
+              {DENSITY_BUCKETS.map((b) => (
+                <th scope="col">
+                  {b.id} ({b.scale}x)
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              DP_VALUES.map((dp) => (
+                <tr>
+                  <th scope="row">{dp}dp</th>
+                  {DENSITY_BUCKETS.map((b) => (
+                    <td>{fmt(dpToPx(dp, b.scale), 1)}px</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.bucketTable}</h2>
+      <p>{c.bucketSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table">
+          <thead>
+            <tr>
+              <th scope="col">{c.colBucket}</th>
+              <th scope="col">{c.colDpi}</th>
+              <th scope="col">{c.colScale}</th>
+              <th scope="col">16dp → px</th>
+              <th scope="col">48dp → px</th>
+              <th scope="col">{c.colUse}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              DENSITY_BUCKETS.map((b) => (
+                <tr>
+                  <th scope="row">{b.id}</th>
+                  <td>{b.dpi}</td>
+                  <td>{b.scale}x</td>
+                  <td>{fmt(dpToPx(16, b.scale), 1)}px</td>
+                  <td>{fmt(dpToPx(48, b.scale), 1)}px</td>
+                  <td>{bucketUse[b.id as keyof typeof bucketUse][lang]}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.formula}</h2>
+      {c.formulaBody.map((text) => <p set:html={text} />)}
+      <pre class="code">{c.formulas.join("\n")}</pre>
+      <p>{c.formulaExample}</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.spTitle}</h2>
+      {c.spBody.map((text) => <p set:html={text} />)}
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.tipsTitle}</h2>
+      <ul>
+        {c.tips.map((text) => <li set:html={text} />)}
+      </ul>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>{c.faqTitle}</h2>
+      {
+        c.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.related}</h2>
+      <div class="link-grid">
+        {
+          c.links.map((l) => (
+            <a class="link-card" href={l.href}>
+              <strong>{l.title}</strong>
+              <span>{l.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { fmt } from "../lib/vw";
+  import { dpToPx, pxToDp } from "../lib/density";
+  import { byId, copyText, loadPrefs, num, savePrefs, setResult } from "../lib/client";
+
+  const root = document.querySelector<HTMLElement>("[data-dpsp]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const chips = root.querySelectorAll<HTMLButtonElement>("[data-density]");
+    const dpEl = byId<HTMLInputElement>("dps-dp");
+    const pxEl = byId<HTMLInputElement>("dps-px");
+    const toast = byId("dps-toast");
+    let scale = parseFloat(root.dataset.default || "2");
+
+    const KEY = "pxtovw.dpsp";
+    const saved = loadPrefs(KEY);
+    const query = new URLSearchParams(location.search);
+    if (saved.density) setDensity(saved.density);
+    if (query.get("density")) setDensity(query.get("density")!);
+    if (query.get("dp")) dpEl.value = query.get("dp")!;
+    if (query.get("px")) pxEl.value = query.get("px")!;
+
+    function setDensity(id: string) {
+      const chip = root.querySelector<HTMLButtonElement>(`[data-density="${id}"]`);
+      if (!chip) return;
+      scale = parseFloat(chip.dataset.scale || "1");
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+      render();
+    }
+
+    function render() {
+      savePrefs(KEY, { density: root.querySelector<HTMLElement>('[aria-pressed="true"]')?.dataset.density });
+
+      const dp = num(dpEl);
+      setResult(byId("dps-dp-out"), dp === null ? null : fmt(dpToPx(dp, scale), 1) + "px", "0px");
+      byId("dps-dp-formula").textContent = dp === null ? "" : `${dp} × ${scale} = ${fmt(dpToPx(dp, scale), 4)}px`;
+
+      const px = num(pxEl);
+      setResult(byId("dps-px-out"), px === null ? null : fmt(pxToDp(px, scale), 2) + "dp", "0dp");
+      byId("dps-px-formula").textContent = px === null ? "" : `${px} ÷ ${scale} = ${fmt(pxToDp(px, scale), 4)}dp`;
+    }
+
+    chips.forEach((chip) => chip.addEventListener("click", () => setDensity(chip.dataset.density!)));
+    [dpEl, pxEl].forEach((el) => el.addEventListener("input", render));
+    root.querySelectorAll<HTMLElement>(".vt-result").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.value || "", toast)));
+    render();
+  }
+</script>

@@ -79,6 +79,13 @@ export const OTHER_PAPERS: Paper[] = [
   { id: "photo-8x10", name: "사진 8 × 10", nameEn: "Photo 8 × 10", w: 203.2, h: 254, use: { ko: "대형 인화 사진 (8 × 10 in)", en: "Large photo print (8 × 10 in)" } },
 ];
 
+/** 개별 상세 페이지를 만드는 용지 (국내 기준 JIS B 시리즈 사용) */
+export const PAPER_DETAIL_IDS = ["a4", "a3", "a5", "b5", "b4", "letter"] as const;
+export type PaperDetailId = (typeof PAPER_DETAIL_IDS)[number];
+
+export const findPaper = (id: string): Paper | undefined =>
+  [...A_SERIES, ...B_SERIES_JIS, ...OTHER_PAPERS].find((p) => p.id === id);
+
 /** 국내 증명사진 규격 (가로 × 세로 mm) */
 export const ID_PHOTOS: { name: { ko: string; en: string }; w: number; h: number }[] = [
   { name: { ko: "여권 사진", en: "Korean passport photo" }, w: 35, h: 45 },

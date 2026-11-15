@@ -1,0 +1,321 @@
+<p>CSS units differ in what they are relative to: screen width, the user's font settings, or the parent element. This guide covers px, rem, em, % and vw·vh — what each is based on and how they differ — plus newer units like svh, dvh, ch, lh and cqi, and which unit fits line-height and letter-spacing, with examples.</p>
+
+      <h2>1. Absolute units</h2>
+
+      <h3>1.1 Pixels (px)</h3>
+      <p>px is the most common CSS length unit. Despite the name, it does not map 1:1 to physical device pixels. A CSS px is a "reference pixel" defined as 1/96 of an inch, so on high-density screens (device pixel ratio 2–3) one px is drawn as 2–3 device pixels. Zooming the browser scales px too, but unlike rem, increasing the browser's font size setting does not enlarge text sized in px — the biggest difference from rem.</p>
+
+      <pre class="code"><code>.element {
+  width: 100px;
+  height: 50px;
+  border: 1px solid #d0d0d0;
+}</code></pre>
+
+      <p><strong>Characteristics of px</strong></p>
+      <ul>
+        <li><strong>Fixed size</strong>: keeps the specified CSS pixel value regardless of screen width or font settings</li>
+        <li><strong>Predictable</strong>: mockup values copy over directly</li>
+        <li><strong>Ignores font settings</strong>: text in px does not grow when the user enlarges the browser font</li>
+        <li><strong>No response to screen size</strong>: can cause horizontal scroll on narrow screens</li>
+      </ul>
+
+      <aside class="callout callout-tip"><p class="callout-title">When to use px</p><p>Use px for values that must not change with user settings or screen size: borders, shadows, border-radius, max-width. Prefer rem for font sizes.</p></aside>
+
+      <p>Besides px, cm, mm, in, pt (1/72 inch) and pc are absolute units too, but they are rarely used on screen — they appear mainly in print styles (<code>@media print</code>).</p>
+
+      <h2>2. Relative units</h2>
+
+      <h3>2.1 Viewport units (vw, vh)</h3>
+      <p>Viewport units are relative to the browser viewport. 1vw is 1% of the viewport width, 1vh is 1% of the viewport height.</p>
+
+      <pre class="code"><code>.responsive-container {
+  width: 50vw;        /* 50% of the viewport width */
+  height: 30vh;       /* 30% of the viewport height */
+  font-size: 2vw;     /* 2% of the viewport width (use with care alone) */
+}</code></pre>
+
+      <p><strong>Characteristics of viewport units</strong></p>
+      <ul>
+        <li><strong>Proportional to width</strong>: grows by the same ratio as the screen gets wider</li>
+        <li><strong>Keeps mockup proportions</strong>: reproduces a base-width design at the same ratio on any screen</li>
+        <li><strong>Extreme values</strong>: can become too small or too large on very narrow or very wide screens</li>
+        <li><strong>Zoom problem</strong>: text sized only in vw does not grow when the browser is zoomed</li>
+      </ul>
+
+      <aside class="callout callout-warning"><p class="callout-title">Viewport unit cautions</p><p>Font sizes set only in vw produce extremes — 2vw is 6.4px on a 320px screen but 38.4px on a 1920px one — and text does not grow on zoom, which hurts accessibility. Mix vw with rem as <code>clamp(min, rem + vw, max)</code>. For example <code>clamp(1rem, 0.648rem + 1.502vw, 2rem)</code> gives 16px at 375px wide and 32px at 1440px. The <a href="/en/clamp-generator.html">clamp generator</a> calculates values for you, and <a href="/blog-vw-accessibility.html">VW units and web accessibility</a> covers this in depth.</p></aside>
+
+      <h3>2.2 Root-relative units (rem)</h3>
+      <p>rem is relative to the root element's (html) font size. With the browser default of 16px and no override, 1rem = 16px. If the user sets their browser font to 20px, 1rem becomes 20px too.</p>
+
+      <pre class="code"><code>html {
+  font-size: 100%;    /* browser default: usually 16px */
+}
+
+.element {
+  font-size: 1.5rem;  /* 24px (16px × 1.5) */
+  margin: 1rem;       /* 16px */
+  padding: 0.5rem;    /* 8px (16px × 0.5) */
+}</code></pre>
+
+      <p><strong>Characteristics of rem</strong></p>
+      <ul>
+        <li><strong>Accessibility</strong>: follows the user's browser font-size setting (as long as the root font is not fixed in px)</li>
+        <li><strong>Consistency</strong>: same reference everywhere, so nesting does not change the value</li>
+        <li><strong>Maintainability</strong>: unify spacing and type in rem and manage the whole scale at once</li>
+        <li><strong>Needs conversion</strong>: mockup px values must be divided by 16</li>
+      </ul>
+
+      <h3>2.3 Element-relative units (em)</h3>
+      <p>em is relative to font size. In the font-size property it refers to the <strong>parent's</strong> font size; in margin, padding, width and other properties it refers to the <strong>element's own</strong> font size. Multipliers stack as elements nest, so use it carefully. To convert using the parent as the base, use the <a href="/en/px-to-em.html">PX to EM converter</a>.</p>
+
+      <pre class="code"><code>.parent {
+  font-size: 16px;
+  padding: 1em;       /* 16px */
+}
+
+.child {
+  font-size: 1.5em;   /* 24px (parent 16px × 1.5) */
+  margin: 1em;        /* 24px (based on its own font size) */
+}
+
+/* A .child inside .child multiplies again: 16px → 24px → 36px → 54px */</code></pre>
+
+      <p><strong>Characteristics of em</strong></p>
+      <ul>
+        <li><strong>Context-dependent</strong>: font-size uses the parent's font size; other properties use the element's own</li>
+        <li><strong>Multipliers stack</strong>: nested em font sizes multiply and overshoot</li>
+        <li><strong>Proportional spacing</strong>: ideal for button padding that should grow with the text</li>
+        <li><strong>Hard to debug</strong>: you must trace every ancestor's font size to know the final value</li>
+      </ul>
+
+      <h3>2.4 Percent (%)</h3>
+      <p>What % refers to depends on the property. For width, left and right it is the containing block's width (the parent's content area in normal flow); for height, top and bottom it is the containing block's height — and if the parent has no definite height, height % behaves like auto. Both padding and margin percentages are calculated from the containing block's <strong>width</strong>, even top and bottom. font-size % uses the parent's font size, line-height % the element's own, and <code>transform: translate()</code> % the element's own size.</p>
+
+      <pre class="code"><code>.parent {
+  width: 500px;
+  height: 300px;
+}
+
+.child {
+  width: 50%;         /* 250px (500px × 0.5) */
+  height: 80%;        /* 240px (300px × 0.8) */
+  padding-top: 10%;   /* 50px: 10% of the WIDTH (500px), not the height */
+}</code></pre>
+
+      <h3>2.5 Other units worth knowing</h3>
+      <ul>
+        <li><strong>svh / lvh / dvh</strong>: viewport height that accounts for the mobile address bar — smallest (svh, bar shown), largest (lvh, bar hidden) and the value that tracks the current state (dvh). Width equivalents svw, lvw, dvw exist too. Prefer 100svh or 100dvh over 100vh for full-screen sections.</li>
+        <li><strong>vmin / vmax</strong>: 1% of the smaller (vmin) or larger (vmax) of the viewport's width and height.</li>
+        <li><strong>ch</strong>: the width of the digit "0" in the current font. Use it to limit line length, e.g. <code>max-width: 65ch</code>. Korean glyphs are wider than "0", so fewer characters fit in the same ch value.</li>
+        <li><strong>lh / rlh</strong>: the element's (lh) or root's (rlh) line-height. Handy for spacing that matches the text rhythm.</li>
+        <li><strong>cqi / cqw</strong>: container query units — 1% of the nearest query container's inline size (cqi) or width (cqw), not the viewport.</li>
+      </ul>
+
+      <pre class="code"><code>.hero {
+  min-height: 100svh;        /* never taller than the visible screen */
+}
+
+.article-body {
+  max-width: 65ch;           /* about 65 "0" widths */
+}
+
+.square {
+  width: 50vmin;             /* 50% of the shorter viewport side */
+  aspect-ratio: 1;
+}
+
+.stack &gt; * + * {
+  margin-block-start: 1lh;   /* one line-height of space */
+}
+
+.card-wrap {
+  container-type: inline-size;
+}
+
+.card-title {
+  /* 18px at 300px container width, 24px at 600px */
+  font-size: clamp(1rem, 0.75rem + 2cqi, 1.5rem);
+}</code></pre>
+
+      <p>Viewport units are covered in more depth in the <a href="/en/blog-viewport-units.html">viewport units guide</a>.</p>
+
+      <h3>2.6 Units for line-height and letter-spacing</h3>
+      <p>Write line-height <strong>unitless</strong>, like <code>1.5</code>. Values like <code>1.5em</code> or <code>150%</code> inherit the computed px value, so if a child's font grows, lines can overlap. A unitless value is recalculated against each element's own font size. For letter-spacing use em so it stays proportional to the font size — a mockup tracking of -2% is <code>-0.02em</code>.</p>
+
+      <pre class="code"><code>body {
+  font-size: 1rem;
+  line-height: 1.5;          /* 16px × 1.5 = 24px */
+}
+
+h1 {
+  font-size: 2rem;           /* 32px; inherited 1.5 recomputes to 48px line height */
+}
+
+.caption {
+  letter-spacing: -0.02em;   /* -0.32px at 16px; ratio holds at any font size */
+}</code></pre>
+
+      <p>The <a href="/en/line-height.html">line height calculator</a> and <a href="/en/letter-spacing.html">letter spacing converter</a> turn Figma values into CSS values directly.</p>
+
+      <h2>3. Unit comparison</h2>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Unit</th>
+            <th>Relative to</th>
+            <th>Pros</th>
+            <th>Cons</th>
+            <th>Use for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>px</strong></td>
+            <td>CSS reference pixel (1/96in)</td>
+            <td>Predictable, matches the mockup</td>
+            <td>Ignores font settings, no response to screen size</td>
+            <td>Borders, shadows, max-width</td>
+          </tr>
+          <tr>
+            <td><strong>vw</strong></td>
+            <td>Viewport width</td>
+            <td>Proportional to width</td>
+            <td>Breaks at extremes; 100vw includes the scrollbar</td>
+            <td>Layout spacing, the proportional part of clamp()</td>
+          </tr>
+          <tr>
+            <td><strong>vh</strong></td>
+            <td>Viewport height</td>
+            <td>Proportional to height</td>
+            <td>Affected by the mobile address bar</td>
+            <td>Full-screen layouts (prefer svh·dvh on mobile)</td>
+          </tr>
+          <tr>
+            <td><strong>rem</strong></td>
+            <td>Root font size</td>
+            <td>Accessible, consistent</td>
+            <td>Needs conversion from px</td>
+            <td>Font sizes, padding, spacing</td>
+          </tr>
+          <tr>
+            <td><strong>em</strong></td>
+            <td>Parent (font-size) or own font size</td>
+            <td>Proportional to font size</td>
+            <td>Multipliers stack when nested</td>
+            <td>Spacing that should grow with text: button padding, icons, media queries</td>
+          </tr>
+          <tr>
+            <td><strong>%</strong></td>
+            <td>Containing block (varies by property)</td>
+            <td>Fits the parent</td>
+            <td>The reference differs per property — confusing</td>
+            <td>Widths, fluid layouts</td>
+          </tr>
+          <tr>
+            <td><strong>svh·dvh</strong></td>
+            <td>Viewport height accounting for the address bar</td>
+            <td>Accurate screen height on mobile</td>
+            <td>dvh changes while scrolling</td>
+            <td>Full-screen sections, modals</td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <h2>4. Practical guide</h2>
+
+      <h3>4.1 Choosing units for responsive layouts</h3>
+
+      <pre class="code"><code>/* Mobile first */
+.container {
+  width: 100%;              /* full width on mobile */
+  max-width: 1200px;        /* cap on desktop */
+  margin-inline: auto;
+  padding: 1rem;            /* padding proportional to font size */
+}
+
+.card-list {
+  display: grid;
+  grid-template-columns: 1fr;   /* mobile: one column */
+  gap: 1rem;
+}
+
+.card {
+  padding: 1.5rem;
+  font-size: 1rem;
+}
+
+/* Tablet and up */
+@media (min-width: 48em) {      /* 768px */
+  .card-list { grid-template-columns: repeat(2, 1fr); }
+  .card { font-size: 1.125rem; }
+}
+
+/* Desktop */
+@media (min-width: 64em) {      /* 1024px */
+  .card-list { grid-template-columns: repeat(3, 1fr); }
+  .card { font-size: 1.25rem; }
+}</code></pre>
+
+      <h3>4.2 Accessible font sizing</h3>
+      <p>When the user enlarges their browser font, rem values grow with it. There is no media query that detects the font-size setting itself, so the surest approach is simply not to override the root font with px.</p>
+
+      <pre class="code"><code>/* Respect user settings: don't fix the root font in px */
+html {
+  font-size: 100%;  /* follows the browser default (usually 16px) and user changes */
+}
+
+/* Type scale (at a 16px root) */
+.text-xs { font-size: 0.75rem; }   /* 12px */
+.text-sm { font-size: 0.875rem; }  /* 14px */
+.text-base { font-size: 1rem; }    /* 16px */
+.text-lg { font-size: 1.125rem; }  /* 18px */
+.text-xl { font-size: 1.25rem; }   /* 20px */
+.text-2xl { font-size: 1.5rem; }   /* 24px */</code></pre>
+
+      <h2>5. Conversion formulas</h2>
+
+      <h3>5.1 px → vw</h3>
+      <pre class="code"><code>vw = (px ÷ base width) × 100
+
+Example: 100px at a 1440px base
+vw = (100 ÷ 1440) × 100 = 6.94vw</code></pre>
+
+      <h3>5.2 px → rem</h3>
+      <pre class="code"><code>rem = px ÷ root font size (16px by default)
+
+Example: 24px to rem
+rem = 24 ÷ 16 = 1.5rem</code></pre>
+
+      <h3>5.3 px → em</h3>
+      <pre class="code"><code>em = px ÷ reference font size (parent for font-size, own font size for other properties)
+
+Example: 12px padding on a button with 16px text
+em = 12 ÷ 16 = 0.75em
+
+Media queries are based on the browser default font size (16px)
+768px ÷ 16 = 48em</code></pre>
+
+      <aside class="callout callout-tip"><p class="callout-title">Use the converters</p><p>Set the base width and the <a href="/en/">PX to VW converter</a> turns mockup px into vw instantly. For rem use the <a href="/en/px-to-rem.html">PX to REM converter</a>, for em the <a href="/en/px-to-em.html">PX to EM converter</a>, and for values with min and max the <a href="/en/clamp-generator.html">clamp generator</a>.</p></aside>
+
+      <h2>6. Principles for choosing units</h2>
+
+      <ul>
+        <li><strong>Font sizes</strong>: use rem; keep the root font at <code>100%</code></li>
+        <li><strong>Fonts that vary with screen</strong>: mix rem and vw as <code>clamp(rem, rem + vw, rem)</code></li>
+        <li><strong>Padding and spacing</strong>: use rem (consistency)</li>
+        <li><strong>Spacing that should grow with text</strong>: use em (button padding, icon sizes)</li>
+        <li><strong>Line-height and letter-spacing</strong>: unitless line-height, em letter-spacing</li>
+        <li><strong>Layout widths</strong>: combine % with max-width; use 100% instead of 100vw for full width (avoids the scrollbar issue)</li>
+        <li><strong>Full-screen heights</strong>: 100svh or 100dvh instead of 100vh</li>
+        <li><strong>Body line length</strong>: limit with ch</li>
+        <li><strong>Sizes inside components</strong>: container queries and cqi</li>
+        <li><strong>Borders and shadows</strong>: use px (fixed size)</li>
+        <li><strong>Media queries</strong>: use em. The em in a media query is based on the browser default font size (usually 16px), not html's font-size, so 768px becomes 48em. When users enlarge their font, layout breakpoints move with it.</li>
+      </ul>
+
+      <p>Each principle with worked examples is collected in <a href="/blog-css-best-practices.html">responsive CSS unit best practices</a>.</p>
+
+      <h2>7. Summary</h2>
+
+      <p>In short: rem for fonts, em for spacing that must grow with text, % and max-width for layout widths, vw for values that should scale with the screen (preferably inside clamp()), and px for values that must not change, like borders. Convert mockup px values with the <a href="/en/">PX to VW converter</a>, the <a href="/en/px-to-rem.html">PX to REM converter</a> or the <a href="/en/clamp-generator.html">clamp generator</a>.</p>

@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { SITE_URL, type Lang } from "../data/site";
 import { fmt } from "../lib/vw";
-import { A_SERIES, B_SERIES_ISO, B_SERIES_JIS, DPIS, MM_PER_INCH, OTHER_PAPERS, mmToPx, type Paper } from "../lib/print";
+import { A_SERIES, B_SERIES_ISO, B_SERIES_JIS, DPIS, MM_PER_INCH, OTHER_PAPERS, PAPER_DETAIL_IDS, findPaper, mmToPx, type Paper } from "../lib/print";
 
 interface Props {
   lang: Lang;
@@ -81,6 +81,8 @@ const c = {
       { q: "포토샵에서 A4 캔버스는 어떻게 만드나요?", a: `새 문서에서 단위를 mm로 바꾸고 ${mm(a4)}, 해상도 300 픽셀/인치를 입력하면 됩니다. 픽셀로 직접 넣는다면 ${px(a4, 300)}px입니다. 인쇄소에 보낼 파일은 사방 ${BLEED}mm 재단 여백을 더해 ${mm(a4Bleed)}mm로 만듭니다.` },
       { q: "A4와 Letter는 무엇이 다른가요?", a: "Letter(215.9 × 279.4mm)는 미국·캐나다 표준 용지로, A4보다 폭이 약 6mm 넓고 길이가 약 18mm 짧습니다. 해외에서 받은 문서를 A4로 인쇄하면 여백이 달라지는 이유입니다." },
     ],
+    otherSizes: "용지별 상세 페이지",
+    otherSizesSub: "자주 찾는 규격의 픽셀 크기·용도·도련을 따로 정리했습니다.",
     related: "함께 쓰는 도구",
     links: [
       { href: "/px-to-cm.html", title: "픽셀 ↔ cm 변환기", desc: "원하는 크기와 DPI로 직접 계산" },
@@ -140,6 +142,8 @@ const c = {
       { q: "How do I set up an A4 canvas in Photoshop?", a: `Create a new document in millimeters with ${mm(a4)} and a resolution of 300 pixels/inch, or enter ${px(a4, 300)} px directly. Add ${BLEED} mm of bleed on each side (${mm(a4Bleed)} mm) for files going to a print shop.` },
       { q: "What is the difference between A4 and Letter?", a: "Letter (8.5 × 11 in, 215.9 × 279.4 mm) is the North American standard. It is about 6 mm wider and 18 mm shorter than A4, which is why margins shift when a Letter document is printed on A4." },
     ],
+    otherSizes: "Size detail pages",
+    otherSizesSub: "Pixel sizes, uses and bleed for the most-searched paper sizes.",
     related: "Related tools",
     links: [
       { href: "/en/px-to-cm.html", title: "PX to CM Converter", desc: "Any size at any DPI" },
@@ -288,6 +292,20 @@ const jsonLd = [
       <ul>
         {c.rules.map((text) => <li>{text}</li>)}
       </ul>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.otherSizes}</h2>
+      <p>{c.otherSizesSub}</p>
+      <div class="chip-row">
+        {
+          PAPER_DETAIL_IDS.map((id) => {
+            const tp = findPaper(id)!;
+            const tname = ko ? tp.name : (tp.nameEn ?? tp.name);
+            return <a class="chip" href={`${p}/paper-size/${id}.html`}>{tname}</a>;
+          })
+        }
+      </div>
     </section>
 
     <section class="card doc-block faq">

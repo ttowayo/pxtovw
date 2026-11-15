@@ -78,8 +78,8 @@ const jsonLd = [
 <Base
   lang="en"
   path="/en/aspect-ratio.html"
-  title="Aspect Ratio Calculator | 16:9 & 4:3 Size Chart and CSS aspect-ratio"
-  description="Enter a width or height and get the matching size for 16:9, 4:3, 21:9 or any ratio. Find the ratio of a resolution, browse common aspect ratios and size charts, and copy CSS aspect-ratio or padding-top code."
+  title="Aspect Ratio: Meaning, Formula & Calculator | 16:9 & 4:3 Size Chart"
+  description="Aspect ratio is the proportion of width to height (16:9 ≈ 1.78:1). Enter a width or height to get the matching size, find the ratio of any resolution, and copy CSS aspect-ratio or padding-top code."
   keywords="aspect ratio calculator, 16:9 calculator, 4:3 aspect ratio, 21:9, css aspect-ratio, resolution to aspect ratio, image size calculator, padding-top 56.25%"
   alternate={{ ko: "/aspect-ratio.html", en: "/en/aspect-ratio.html" }}
   jsonLd={jsonLd}
@@ -94,6 +94,19 @@ const jsonLd = [
   <AspectRatioTool lang="en" />
 
   <div class="doc">
+    <section class="card doc-block">
+      <h2>What is aspect ratio?</h2>
+      <p>
+        <strong>Aspect ratio</strong> is the <strong>proportion between an image, video or screen's width and height</strong>, written as <code>width : height</code>. A 16:9 screen is about 1.78 times wider than it is tall.
+      </p>
+      <ul>
+        <li><strong>How to calculate it</strong>: divide width and height by their greatest common divisor. 1920 × 1080 ÷ 120 = <strong>16:9</strong>; 1024 × 768 ÷ 256 = <strong>4:3</strong>.</li>
+        <li><strong>Odd resolutions</strong>: sizes like 1366 × 768 reduce to 683:384, but at 1.779:1 they are close enough to 16:9 (1.778:1) that we call them 16:9.</li>
+        <li><strong>Why it matters</strong>: photos, videos and screens have different ratios. Stretching one to another's ratio distorts the image, so match the ratio before sizing.</li>
+      </ul>
+      <p>The most common ratios are 16:9 (YouTube, monitors), 4:3 (older screens, slides), 1:1 (Instagram feed), 9:16 (Reels, Shorts) and 21:9 (ultrawide).</p>
+    </section>
+
     <section class="card doc-block">
       <h2>Common aspect ratios</h2>
       <div class="table-scroll">

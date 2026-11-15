@@ -1,0 +1,303 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE_URL, type Lang } from "../data/site";
+import { fmt } from "../lib/vw";
+import { DPIS, MM_PER_INCH, PAPER_DETAIL_IDS, findPaper, mmToPx, type Paper, type PaperDetailId } from "../lib/print";
+
+interface Props {
+  lang: Lang;
+  paper: Paper;
+}
+
+const { lang, paper } = Astro.props;
+const ko = lang === "ko";
+const p = ko ? "" : "/en";
+const path = `${p}/paper-size/${paper.id}.html`;
+
+const px = (d: number) => `${mmToPx(paper.w, d)} × ${mmToPx(paper.h, d)}`;
+const mm = (pt: Paper) => `${fmt(pt.w, 1)} × ${fmt(pt.h, 1)}`;
+const cm = (pt: Paper) => `${fmt(pt.w / 10, 2)} × ${fmt(pt.h / 10, 2)}`;
+const inch = (pt: Paper) => `${fmt(pt.w / MM_PER_INCH, 2)} × ${fmt(pt.h / MM_PER_INCH, 2)}`;
+
+const name = ko ? paper.name : (paper.nameEn ?? paper.name);
+const dimsMm = mm(paper);
+const dimsCm = cm(paper);
+const dimsInch = inch(paper);
+const bleedPaper: Paper = { ...paper, w: paper.w + 6, h: paper.h + 6 };
+const bleedMm = mm(bleedPaper);
+const px300 = px(300);
+const px96 = px(96);
+
+// 용지별 고유 설명 (검색 의도가 "이 규격이 뭐지/몇 px지" 이므로 구체적 수치와 용도를 앞에)
+const extra: Record<PaperDetailId, { ko: { intro: string; uses: string[]; note: string }; en: { intro: string; uses: string[]; note: string } }> = {
+  a4: {
+    ko: {
+      intro: "A4는 ISO 216 국제 표준의 가장 널리 쓰이는 용지 규격으로, 가로 210mm × 세로 297mm입니다. 복사용지, 문서 출력, 인쇄물의 사실상 표준이며 A 시리즈의 기준 크기입니다.",
+      uses: ["문서·계약서·보고서 출력", "이력서·각종 서식", "포토북·스티커 등 인쇄 상품", "시험지·교재의 일부"],
+      note: "A 시리즈는 반으로 자르면 다음 번호가 됩니다. A4를 반으로 자르면 A5 두 장, 두 장을 나란히 붙이면 A3가 됩니다.",
+    },
+    en: {
+      intro: "A4 is the most widely used paper size in the ISO 216 standard: 210 mm × 297 mm. It is the de facto standard for documents, printing and office paper worldwide.",
+      uses: ["Documents, contracts and reports", "Resumes and forms", "Photo books, stickers and print products", "Some exam papers and textbooks"],
+      note: "Halving an A sheet gives the next size down: half an A4 is an A5, and two A4 sheets side by side make an A3.",
+    },
+  },
+  a3: {
+    ko: {
+      intro: "A3는 A4 두 장을 나란히 붙인 크기(297 × 420mm)로, 도면·포스터·달력·대형 출력물에 씁니다. 인쇄소 원고지와 건축 도면의 표준 규격이기도 합니다.",
+      uses: ["건축·기계 도면", "포스터·전시 패널", "벽걸이 달력", "대형 브로슈어·스프레드"],
+      note: "일반 프린터로는 출력이 어렵고 인쇄소나 대형 프린터가 필요합니다. 화면에서 볼 때는 16:10 안팎의 가로형 비율이 많습니다.",
+    },
+    en: {
+      intro: "A3 is two A4 sheets side by side (297 × 420 mm), used for drawings, posters, calendars and large prints. It is the standard for architectural drawings and press proofs.",
+      uses: ["Architectural and engineering drawings", "Posters and exhibition panels", "Wall calendars", "Large brochures and spreads"],
+      note: "Most office printers cannot print A3 — you need a print shop or a large-format printer. On screen it is often close to a 16:10 landscape ratio.",
+    },
+  },
+  a5: {
+    ko: {
+      intro: "A5는 A4를 반으로 자른 크기(148 × 210mm)로, 책자·다이어리·전단지·수첩에 많이 씁니다. 잡지와 단행본의 일반적인 판형이기도 합니다.",
+      uses: ["소설·잡지 판형", "다이어리·수첩", "전단지·리플릿", "포토북 안쪽 페이지"],
+      note: "A4 출력물을 반으로 접어 책자처럼 만드는 '2단 접지' 인쇄의 표준 크기입니다.",
+    },
+    en: {
+      intro: "A5 is half an A4 sheet (148 × 210 mm), the standard size for booklets, diaries, flyers and pocket notebooks — and the usual trim size for magazines and paperbacks.",
+      uses: ["Novels and magazine trim size", "Diaries and notebooks", "Flyers and leaflets", "Photo book inner pages"],
+      note: "It is also the standard for '2-up' booklet printing, where an A4 sheet is folded in half.",
+    },
+  },
+  b5: {
+    ko: {
+      intro: "국내에서 B5로 파는 용지는 JIS 규격 크기(182 × 257mm)입니다. 노트·교재·잡지에 널리 쓰이지만, 해외 프로그램의 'ISO B5'(176 × 250mm)와는 크기가 다르므로 주의가 필요합니다.",
+      uses: ["노트·스프링 노트", "교재·참고서", "잡지·무크", "중고등학교 시험지 일부"],
+      note: "같은 B5라도 JIS는 182 × 257mm, ISO는 176 × 250mm입니다. 인쇄소나 해외 템플릿에 파일을 보낼 때 어느 규격인지 확인하세요.",
+    },
+    en: {
+      intro: "In Korea and Japan, 'B5' means the JIS size (182 × 257 mm). It differs from ISO B5 (176 × 250 mm) used elsewhere, so always check which standard your printer means.",
+      uses: ["Notebooks", "Textbooks and workbooks", "Magazines and mook books", "Some school exam papers"],
+      note: "JIS B5 is 182 × 257 mm while ISO B5 is 176 × 250 mm — about 6 mm wider and 7 mm taller. Confirm the standard before sending files to a print shop.",
+    },
+  },
+  b4: {
+    ko: {
+      intro: "국내 B4는 JIS 규격(257 × 364mm)으로, A3(297 × 420mm)와 A4 사이 크기입니다. 시험지·도면·신문 광고 지면에 주로 쓰입니다.",
+      uses: ["수능·모의고사 시험지", "신문 광고·지면", "중형 포스터·현수막 소형", "도면·설계 문서"],
+      note: "ISO B4(250 × 353mm)와도 크기가 다릅니다. 국내 인쇄 관행은 JIS 기준입니다.",
+    },
+    en: {
+      intro: "Korean JIS B4 (257 × 364 mm) sits between A3 and A4. It is used mainly for exam papers, newspaper ad placements and mid-size prints.",
+      uses: ["National exam and mock-test papers", "Newspaper advertisements", "Mid-size posters and banners", "Drawings and spec sheets"],
+      note: "ISO B4 (250 × 353 mm) is a different size — Korean printing follows the JIS standard.",
+    },
+  },
+  letter: {
+    ko: {
+      intro: "Letter는 미국·캐나다의 표준 용지(215.9 × 279.4mm, 8.5 × 11인치)입니다. 해외 문서·양식의 기본 규격이며, A4보다 폭이 넓고 길이가 짧습니다.",
+      uses: ["미국·캐나다 공식 문서", "영어권 이력서·cover letter", "해외 인쇄물·봉투 규격"],
+      note: "A4(210 × 297mm)와 직접 대응하지 않습니다. 미국 문서를 A4로 인쇄하면 좌우 여백이 달라지므로 프린터의 Letter/A4 설정을 확인하세요.",
+    },
+    en: {
+      intro: "Letter (215.9 × 279.4 mm, 8.5 × 11 in) is the standard paper size in the US and Canada. It is slightly wider and shorter than A4, so the two are not interchangeable.",
+      uses: ["US and Canadian official documents", "English resumes and cover letters", "North American print and envelope standards"],
+      note: "Printing a Letter document on A4 shifts the margins. Check the printer's Letter/A4 setting when handling US documents.",
+    },
+  },
+};
+
+const e = extra[paper.id as PaperDetailId] ?? extra.a4;
+const text = ko ? e.ko : e.en;
+
+const c = {
+  ko: {
+    home: "PX to VW 변환기",
+    parent: "용지 사이즈 표",
+    quick: "한눈에 보기",
+    bleed: "재단 여백(도련) 포함",
+    bleedNote: `인쇄소에 넘길 파일은 사방 3mm씩 더합니다. ${name} 기준 ${bleedMm}mm입니다.`,
+    pxTitle: "픽셀 크기 (해상도별)",
+    pxSub: "같은 용지라도 DPI에 따라 픽셀 수가 달라집니다. 인쇄용 파일은 300 DPI가 표준입니다.",
+    colDpi: "해상도",
+    useTitle: "주요 용도",
+    noteTitle: "알아 둘 점",
+    faqTitle: "자주 묻는 질문",
+    faq: [
+      { q: `${name} 사이즈는 몇 픽셀인가요?`, a: `해상도에 따라 다릅니다. ${px300} (300 DPI), ${px(150)} (150 DPI), ${px96} (96 DPI), ${px(72)} (72 DPI)입니다.` },
+      { q: `${name} 사이즈는 몇 mm, 몇 cm인가요?`, a: `${name}는 ${dimsMm}mm, ${dimsCm}cm, ${dimsInch}인치입니다.` },
+      { q: `포토샵에서 ${name} 캔버스는 어떻게 만드나요?`, a: `새 문서에서 단위를 mm로 바꾸고 ${dimsMm}, 해상도 300 픽셀/인치를 입력하면 됩니다. 픽셀로 직접 넣는다면 ${px300}px입니다. 인쇄소에 보낼 파일은 사방 3mm 재단 여백을 더합니다.` },
+      { q: `DPI가 높으면 픽셀 수가 늘어나는 이유는?`, a: "DPI는 1인치에 들어가는 픽셀 수입니다. 같은 물리 크기라도 해상도가 높을수록 더 많은 픽셀로 표현해야 해서 픽셀 수가 늘어납니다." },
+    ],
+    related: "함께 쓰는 도구",
+    links: [
+      { href: "/paper-size.html", title: "용지 사이즈 표 전체", desc: "A·B 시리즈와 Letter를 한눈에" },
+      { href: "/px-to-cm.html", title: "픽셀 ↔ cm 변환기", desc: "원하는 크기와 DPI로 직접 계산" },
+      { href: "/pt-to-px.html", title: "PT ↔ PX 변환기", desc: "폰트 크기 포인트를 픽셀로" },
+      { href: "/aspect-ratio.html", title: "화면 비율 계산기", desc: "16:9 등 비율·크기 계산" },
+    ],
+    otherSizes: "다른 용지 사이즈",
+    moreSizes: PAPER_DETAIL_IDS.filter((id) => id !== paper.id),
+  },
+  en: {
+    home: "PX to VW Converter",
+    parent: "Paper Sizes Chart",
+    quick: "At a glance",
+    bleed: "With bleed",
+    bleedNote: `Files sent to a print shop add 3 mm on every side. With bleed, ${name} is ${bleedMm} mm.`,
+    pxTitle: "Pixel dimensions by resolution",
+    pxSub: "The same sheet has different pixel counts at each DPI. 300 DPI is the standard for print.",
+    colDpi: "Resolution",
+    useTitle: "Typical uses",
+    noteTitle: "Good to know",
+    faqTitle: "Frequently asked questions",
+    faq: [
+      { q: `What is ${name} size in pixels?`, a: `It depends on resolution: ${px300} at 300 DPI, ${px(150)} at 150 DPI, ${px96} at 96 DPI and ${px(72)} at 72 DPI.` },
+      { q: `What are the dimensions of ${name}?`, a: `${name} is ${dimsMm} mm, ${dimsCm} cm or ${dimsInch} inches.` },
+      { q: `How do I set up a ${name} canvas in Photoshop?`, a: `Create a new document in millimeters with ${dimsMm} and a resolution of 300 pixels/inch, or enter ${px300} px directly. Add 3 mm of bleed on each side for print-shop files.` },
+      { q: `Why does a higher DPI mean more pixels?`, a: "DPI is the number of pixels per inch. The same physical size needs more pixels to describe it at a higher resolution." },
+    ],
+    related: "Related tools",
+    links: [
+      { href: "/en/paper-size.html", title: "Full paper sizes chart", desc: "A and B series plus Letter at a glance" },
+      { href: "/en/px-to-cm.html", title: "PX to CM Converter", desc: "Any size at any DPI" },
+      { href: "/en/pt-to-px.html", title: "PT to PX Converter", desc: "Font points to pixels" },
+      { href: "/en/aspect-ratio.html", title: "Aspect Ratio Calculator", desc: "16:9, 4:3 size calculator" },
+    ],
+    otherSizes: "Other paper sizes",
+    moreSizes: PAPER_DETAIL_IDS.filter((id) => id !== paper.id),
+  },
+}[lang];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: c.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + (ko ? "/" : "/en/") },
+      { "@type": "ListItem", position: 2, name: c.parent, item: SITE_URL + `${p}/paper-size.html` },
+      { "@type": "ListItem", position: 3, name: `${name} ${ko ? "사이즈" : "size"}`, item: SITE_URL + path },
+    ],
+  },
+];
+---
+
+<Base
+  lang={lang}
+  path={path}
+  title={ko ? `${name} 사이즈 픽셀·mm·cm | ${name} 크기와 ${px300}px (300 DPI)` : `${name} Size in Pixels & mm | ${name} Dimensions and ${px300}px at 300 DPI`}
+  description={ko ? `${name} 사이즈는 ${dimsMm}mm(${dimsCm}cm), 300 DPI에서 ${px300}px입니다. ${dimsInch}인치 규격의 픽셀 크기를 72·96·150·300 DPI별로 정리하고 도련 포함 크기와 주요 용도를 확인하세요.` : `${name} is ${dimsMm} mm (${dimsCm} cm) or ${dimsInch} in — ${px300} px at 300 DPI. Pixel dimensions at 72, 96, 150 and 300 DPI, bleed size and typical uses.`}
+  keywords={ko ? `${name.toLowerCase()} 사이즈, ${name.toLowerCase()} 픽셀, ${name.toLowerCase()} 크기, ${name.toLowerCase()} px, ${name.toLowerCase()} mm, 용지 사이즈, ${name.toLowerCase()} 300dpi` : `${name.toLowerCase()} size in pixels, ${name.toLowerCase()} dimensions, ${name.toLowerCase()} mm, ${name.toLowerCase()} px, paper size, ${name.toLowerCase()} 300 dpi`}
+  alternate={{ ko: `/paper-size/${paper.id}.html`, en: `/en/paper-size/${paper.id}.html` }}
+  jsonLd={jsonLd}
+  active="paper"
+>
+  <div class="page-hero">
+    <nav class="breadcrumb" aria-label="breadcrumb">
+      <a href={`${p}/`}>{c.home}</a> › <a href={`${p}/paper-size.html`}>{c.parent}</a> › {name}
+    </nav>
+    <p class="eyebrow">{ko ? "용지 규격 · 픽셀 크기" : "Paper size · pixel dimensions"}</p>
+    <h1>{ko ? `${name} 사이즈 (픽셀·mm·cm)` : `${name} Size (Pixels, mm, cm)`}</h1>
+    <p>{text.intro}</p>
+  </div>
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>{c.quick}</h2>
+      <div class="pp-quick">
+        <div class="pp-quick-item">
+          <strong>{name}</strong>
+          <span class="pp-quick-mm">{dimsMm} mm</span>
+          <span>{dimsCm} cm</span>
+          <span>{dimsInch} inch</span>
+        </div>
+        <div class="pp-quick-item">
+          <strong>300 DPI</strong>
+          <span>{px300} px</span>
+          <span>150 DPI · {px(150)} px</span>
+          <span>96 DPI · {px96} px</span>
+        </div>
+        <div class="pp-quick-item">
+          <strong>{c.bleed}</strong>
+          <span>{bleedMm} mm</span>
+          <span>300 DPI · {mmToPx(bleedPaper.w, 300)} × {mmToPx(bleedPaper.h, 300)} px</span>
+        </div>
+      </div>
+      <p>{c.bleedNote}</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.pxTitle}</h2>
+      <p>{c.pxSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table">
+          <thead>
+            <tr>
+              <th scope="col">{c.colDpi}</th>
+              <th scope="col">{ko ? "픽셀 (가로 × 세로)" : "Pixels (width × height)"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              DPIS.map((d) => (
+                <tr>
+                  <th scope="row">{d} DPI</th>
+                  <td>{px(d)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.useTitle}</h2>
+      <ul>
+        {text.uses.map((u) => <li>{u}</li>)}
+      </ul>
+      <h3>{c.noteTitle}</h3>
+      <p>{text.note}</p>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>{c.faqTitle}</h2>
+      {
+        c.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.related}</h2>
+      <div class="link-grid">
+        {
+          c.links.map((l) => (
+            <a class="link-card" href={l.href}>
+              <strong>{l.title}</strong>
+              <span>{l.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.otherSizes}</h2>
+      <div class="chip-row">
+        {c.moreSizes.map((id) => {
+          const tp = findPaper(id)!;
+          const tname = ko ? tp.name : (tp.nameEn ?? tp.name);
+          return <a class="chip" href={`${p}/paper-size/${id}.html`}>{tname}</a>;
+        })}
+        <a class="chip" href={`${p}/paper-size.html`}>{ko ? "전체 표" : "All sizes"}</a>
+      </div>
+    </section>
+  </div>
+</Base>

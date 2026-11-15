@@ -9,6 +9,17 @@ import info from "../../legacy/en/px-to-rem.info.html?raw";
 <Base lang="en" path="/en/px-to-rem.html" rawHead={head} active="rem" alternate={{"ko":"/px-to-rem.html","en":"/en/px-to-rem.html"}} h1="PX to REM Converter" lead="Convert between px and rem instantly, based on the root font size.">
   <FontUnitTool lang="en" unit="rem" />
   <div class="doc">
+    <section class="card doc-block">
+      <h2>How to convert px to rem</h2>
+      <p>
+        <strong>rem = px ÷ root font size</strong>. The browser default is <code>font-size: 16px</code> on the html element, so 1rem = 16px:
+        24px is 24 ÷ 16 = <strong>1.5rem</strong> and 14px is <strong>0.875rem</strong>. In reverse, <strong>px = rem × 16</strong>.
+      </p>
+      <p>
+        Common values: 12px = 0.75rem · 14px = 0.875rem · 16px = 1rem · 18px = 1.125rem · 20px = 1.25rem · 24px = 1.5rem · 32px = 2rem · 48px = 3rem.
+        Projects that set <code>font-size: 62.5%</code> on html have 1rem = 10px, so divide px by 10 instead (24px = 2.4rem).
+      </p>
+    </section>
     <RemTable lang="en" />
     <Fragment set:html={info} />
   </div>
