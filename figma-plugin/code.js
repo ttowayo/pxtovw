@@ -1,6 +1,8 @@
 // PX to VW / DP to PX — Figma plugin sandbox
 // https://pxtovw.co.kr
 
+figma.showUI(__html__, { width: 340, height: 460, themeColors: true });
+
 const DENSITIES = [
   { key: "mdpi", label: "mdpi (1x)", scale: 1 },
   { key: "hdpi", label: "hdpi (1.5x)", scale: 1.5 },
