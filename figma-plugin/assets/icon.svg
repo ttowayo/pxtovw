@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e6bff"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+
+  <!-- px: 고정 크기 블록 (시작점) -->
+  <rect x="22" y="52" width="24" height="24" rx="6" fill="#ffffff"/>
+
+  <!-- 오른쪽 끝까지 늘어나는 확장 화살 + 끝 틱 (전체 너비 = vw) -->
+  <path d="M52 64 H102 M92 56 L102 64 L92 72 M106 52 V76"
+        stroke="#ffffff" stroke-width="5.5" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

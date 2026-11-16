@@ -1,8 +1,15 @@
 {
-  "name": "px-to-vw",
+  "name": "PX to VW·REM·EM — CSS Unit Converter",
   "id": "1528370400000-pxtovw",
   "api": "1.0.0",
   "main": "code.js",
   "ui": "ui.html",
-  "editorType": ["figma"]
+  "editorType": ["figma", "dev"],
+  "capabilities": ["codegen"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] },
+  "codegenLanguages": [
+    { "label": "CSS · vw + rem", "value": "css-vwrem" },
+    { "label": "CSS · px", "value": "css-px" }
+  ]
 }
