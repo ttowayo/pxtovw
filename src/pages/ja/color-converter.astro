@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import { versionAssets } from "../../lib/assets";
+import head from "../../legacy/ja/color-converter.head.html?raw";
+import body from "../../legacy/ja/color-converter.body.html?raw";
+---
+
+<Base lang="ja" path="/ja/color-converter.html" rawHead={head} legacyCss active="color" h1="カラーコード変換(HEX ↔ RGB ↔ HSL)" lead="CSSのカラーコードを、HEX・RGB・HSLの形式間ですぐに変換できます。">
+  <Fragment set:html={versionAssets(body)} />
+</Base>

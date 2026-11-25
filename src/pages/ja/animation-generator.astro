@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import { versionAssets } from "../../lib/assets";
+import head from "../../legacy/ja/animation-generator.head.html?raw";
+import body from "../../legacy/ja/animation-generator.body.html?raw";
+---
+
+<Base lang="ja" path="/ja/animation-generator.html" rawHead={head} legacyCss active="animation" h1="CSS アニメーション作成ツール" lead="@keyframesアニメーションとcubic-bezierのイージングを、プレビューを見ながら視覚的に作成できます。">
+  <Fragment set:html={versionAssets(body)} />
+</Base>

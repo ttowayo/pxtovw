@@ -1,0 +1,239 @@
+<div class="container">
+      
+      <div class="main-box">
+        <div class="main">
+          <div class="clamp-container" style="max-width: 1400px">
+            <div class="clamp-header-desc">
+              <h2>CSS Animation & Keyframes Generator</h2>
+              <p>
+                キーフレームの視覚的な調整とプリセットで、動きのあるCSSアニメーションを作成できます。
+              </p>
+            </div>
+            <div class="anim-main-layout">
+              <!-- Left: Controls -->
+              <aside class="anim-controls">
+                <div class="control-card">
+                  <h3>⚙️ Animation Properties</h3>
+                  <div class="control-item">
+                    <label>Duration <span id="dur-val">1.0s</span></label>
+                    <input
+                      type="range"
+                      id="anim-duration"
+                      min="0.1"
+                      max="5"
+                      step="0.1"
+                      value="1"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Delay <span id="del-val">0s</span></label>
+                    <input
+                      type="range"
+                      id="anim-delay"
+                      min="0"
+                      max="3"
+                      step="0.1"
+                      value="0"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Timing Function</label>
+                    <select
+                      id="anim-timing"
+                      class="blog-select"
+                      style="width: 100%; height: auto"
+                    >
+                      <option value="ease">ease</option>
+                      <option value="linear">linear</option>
+                      <option value="ease-in">ease-in</option>
+                      <option value="ease-out">ease-out</option>
+                      <option value="ease-in-out">ease-in-out</option>
+                      <option value="cubic-bezier(0.68, -0.55, 0.265, 1.55)">
+                        Cubic-Bezier (Back)
+                      </option>
+                    </select>
+                  </div>
+                  <div class="control-item">
+                    <label>Iteration Count</label>
+                    <select
+                      id="anim-iteration"
+                      class="blog-select"
+                      style="width: 100%; height: auto"
+                    >
+                      <option value="infinite">infinite</option>
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="control-card">
+                  <h3>🎬 Keyframes (100%)</h3>
+                  <div class="control-item">
+                    <label>Translate X <span id="tx-val">0px</span></label>
+                    <input
+                      type="range"
+                      id="anim-tx"
+                      min="-200"
+                      max="200"
+                      value="0"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Translate Y <span id="ty-val">-50px</span></label>
+                    <input
+                      type="range"
+                      id="anim-ty"
+                      min="-200"
+                      max="200"
+                      value="-50"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Rotate <span id="rot-val">0deg</span></label>
+                    <input
+                      type="range"
+                      id="anim-rot"
+                      min="-360"
+                      max="360"
+                      value="0"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Scale <span id="scale-val">1.2</span></label>
+                    <input
+                      type="range"
+                      id="anim-scale"
+                      min="0"
+                      max="2"
+                      step="0.1"
+                      value="1.2"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Opacity <span id="op-val">1</span></label>
+                    <input
+                      type="range"
+                      id="anim-op"
+                      min="0"
+                      max="1"
+                      step="0.1"
+                      value="1"
+                    />
+                  </div>
+                </div>
+                <div class="control-card">
+                  <h3>⚡ Quick Presets</h3>
+                  <div class="preset-group">
+                    <button class="preset-btn" data-preset="shake">
+                      Shake
+                    </button>
+                    <button class="preset-btn" data-preset="pulse">
+                      Pulse
+                    </button>
+                    <button class="preset-btn" data-preset="bounce">
+                      Bounce
+                    </button>
+                    <button class="preset-btn" data-preset="heartbeat">
+                      Heartbeat
+                    </button>
+                  </div>
+                </div>
+              </aside>
+              <!-- Right: Preview & Code -->
+              <div class="anim-preview-section">
+                <div class="anim-canvas">
+                  <div id="preview-box">Box</div>
+                </div>
+                <div class="anim-code-card">
+                  <h3>💻 CSS Code</h3>
+                  <button
+                    type="button"
+                    class="copy-btn-large"
+                    id="copy-anim-code"
+                  >
+                    Copy Code
+                  </button>
+                  <code id="anim-code-display">
+                    /* ここにCSSコードが生成されます */
+                  </code>
+                </div>
+                <div class="clamp-guide-card" style="margin-top: 0">
+                  <h3 style="color: #2196f3; margin-top: 0">📖 使い方</h3>
+                  <ul style="font-size: 14px; line-height: 1.8; color: #555">
+                    <li>
+                      <strong>Properties:</strong> 再生時間(Duration)、遅延時間(Delay)、
+                      速度カーブ(Timing Function)、繰り返し回数を設定します。
+                    </li>
+                    <li>
+                      <strong>Keyframes:</strong> アニメーションの終点(100%の時点)で
+                      要素がとる最終状態をスライダーで調整します。(0%は初期状態に自動で設定されます。)
+                    </li>
+                    <li>
+                      <strong>Presets:</strong> よく使われる目を引くアニメーションを
+                      ワンクリックで読み込めます。
+                    </li>
+                    <li>
+                      <strong>Live:</strong> 変更はすべてすぐにプレビューボックスへ反映され、
+                      コードパネルから`@keyframes`を含むCSS全体をコピーできます。
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="tool-info-section">
+        <h2>CSSアニメーションガイド:Webページに動きを加えるテクニック</h2>
+        <p>
+          <strong>CSSアニメーション作成ツール</strong>を使えば、複雑なコードを手で書かなくても
+          Webページに動きを加えられます。要所に動きを入れることで静的なサイトに生き生きとした印象が生まれ、
+          ユーザーの視線を集めたり、ブランドの個性を印象づけたりできます。
+        </p>
+
+        <h3>1. CSSアニメーション(@keyframes)とは?</h3>
+        <p>
+          CSSアニメーションは、要素のスタイルをある状態から別の状態へ少しずつ変化させる仕組みです。
+          <code>@keyframes</code>ルールでアニメーションの開始(0%)・途中・終了(100%)時点のスタイルを定義すると、
+          その間の変化はブラウザが滑らかに補間して描画します。
+        </p>
+
+        <h3>2. 主なプロパティとタイミング関数</h3>
+        <ul>
+          <li>
+            <strong>Duration &amp; Delay</strong>:アニメーションの再生時間と、開始までの待ち時間を設定します。
+            速すぎると落ち着かない印象に、遅すぎるともたついた印象になるため、
+            一般的なUIの動きなら0.3s〜0.8sあたりから調整するのがおすすめです。
+          </li>
+          <li>
+            <strong>Timing Function(イージング)</strong>:アニメーション中の速度変化をコントロールします。
+            <code>ease-in-out</code>は始まりと終わりが緩やかになり、
+            <code>cubic-bezier()</code>で独自のカーブを指定すると、行き過ぎて戻る「Back」のような
+            個性のある動きを作れます。
+          </li>
+          <li>
+            <strong>Transforms</strong>:移動(translate)・回転(rotate)・拡大縮小(scale)はGPUアクセラレーションが効くため、
+            ブラウザのパフォーマンスに負担をかけずに滑らかなアニメーションを実現できる最適なプロパティです。
+          </li>
+        </ul>
+
+        <h3>3. マイクロインタラクションの重要性</h3>
+        <p>
+          優れたWebデザインはディテールで決まります。ボタンを押したときにわずかに揺れる効果(Shake)や、
+          強調したい要素がふんわり拡大する効果(Pulse)などのマイクロインタラクションを適切に配置すると、
+          インターフェースが操作に反応している感覚が伝わり、ユーザー体験(UX)が大きく向上します。
+        </p>
+
+        <h3>4. 実務で役立つヒント</h3>
+        <p>
+          アニメーションは「過ぎたるは猶及ばざるが如し」です。多くの要素が同時に動くと、
+          ユーザーはコンテンツに集中しにくくなります。重要なCTAボタンや、ページ読み込み時に表示される要素などに絞って
+          戦略的に使いましょう。このツールのプリセット(Bounce・Heartbeatなど)から始めれば、
+          プロらしいアニメーションをすぐに実装できます。
+        </p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/animation-generator.js"></script>

@@ -1,0 +1,355 @@
+<p>レスポンシブCSSで問題が起きる原因の多くは、単位の選び方にあります。フォントをpxで固定してユーザーの設定が無視される、vwだけで指定して拡大しても文字が大きくならない、100vhのせいでモバイルのアドレスバーの下にボタンが隠れる、といったものです。この記事では、rem・em・vw・clamp()を中心に、実務ですぐに使える単位のルール10個を例とともにまとめます。各単位の基本は<a href="/ja/blog-css-units.html">CSS単位の違いと使い分け</a>で先に確認できます。</p>
+
+      <h2>ひと目でわかる一覧</h2>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>ルール</th>
+            <th>推奨する単位・テクニック</th>
+            <th>関連ツール</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. ルートのフォントサイズを尊重する</td>
+            <td><code>html { font-size: 100%; }</code></td>
+            <td><a href="/ja/px-to-rem.html">PX ↔ REM 変換ツール</a></td>
+          </tr>
+          <tr>
+            <td>2. フォント・余白のトークンはrem</td>
+            <td>CSS変数 + rem</td>
+            <td><a href="/ja/px-to-rem.html">PX ↔ REM 変換ツール</a></td>
+          </tr>
+          <tr>
+            <td>3. 文字に合わせて広がる余白はem</td>
+            <td>ボタンのpadding、アイコンサイズにem</td>
+            <td><a href="/ja/px-to-em.html">PX ↔ EM 変換ツール</a></td>
+          </tr>
+          <tr>
+            <td>4. line-heightは単位なしで</td>
+            <td><code>line-height: 1.6</code></td>
+            <td><a href="/ja/line-height.html">行間計算ツール</a></td>
+          </tr>
+          <tr>
+            <td>5. letter-spacingはem</td>
+            <td><code>letter-spacing: -0.02em</code></td>
+            <td><a href="/ja/letter-spacing.html">文字間隔変換ツール</a></td>
+          </tr>
+          <tr>
+            <td>6. 可変フォントはclamp(rem + vw)</td>
+            <td><code>clamp(最小値, rem + vw, 最大値)</code></td>
+            <td><a href="/ja/clamp-generator.html">clamp ジェネレーター</a></td>
+          </tr>
+          <tr>
+            <td>7. メディアクエリはem</td>
+            <td>emのメディアクエリ、コンテナクエリとcqi</td>
+            <td><a href="/ja/px-to-em.html">PX ↔ EM 変換ツール</a></td>
+          </tr>
+          <tr>
+            <td>8. 100vh・100vwを避ける</td>
+            <td>svh・dvh、100%</td>
+            <td><a href="/ja/blog-viewport-units.html">ビューポート単位のガイド</a></td>
+          </tr>
+          <tr>
+            <td>9. 論理プロパティを使う</td>
+            <td><code>margin-inline</code>、<code>padding-block</code>、<code>inset</code></td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>10. @layerと圧縮</td>
+            <td><code>@layer</code>、公開前の圧縮</td>
+            <td><a href="/ja/css-tools.html">CSS圧縮・整形ツール</a></td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <h2>1. ルートのフォントサイズを尊重する</h2>
+
+      <p>ブラウザは、ユーザーが設定で選んだ標準のフォントサイズ（初期値16px）をhtml要素に適用します。<code>html { font-size: 16px; }</code>のようにpxで上書きすると、標準フォントを20pxに大きくしているユーザーでも1remが16pxに固定され、remを使う意味がなくなります。ブラウザの拡大（ズーム）はpxにも効きますが、フォントサイズの設定はpxを無視するという違いを覚えておきましょう。</p>
+
+      <pre class="code"><code>/* 避けたい例: ユーザーのフォント設定を上書きしてしまう */
+html {
+  font-size: 16px;
+}
+
+/* 推奨: ブラウザの初期値をそのまま使う */
+html {
+  font-size: 100%;  /* 初期設定なら1rem = 16px、ユーザーが20pxに変えれば1rem = 20px */
+}</code></pre>
+
+      <p>計算を楽にするために<code>html { font-size: 62.5%; }</code>（1rem = 10px）とする方法もあります。割合なのでユーザー設定には従いますが、フォントサイズを個別に指定していない要素や外部ウィジェットが10pxまで小さくなる問題が起きます。計算は<a href="/ja/px-to-rem.html">PX ↔ REM 変換ツール</a>に任せ、ルートは100%のままにしておくほうが安全です。</p>
+
+      <h2>2. フォント・余白のトークンはremで</h2>
+
+      <p>フォントサイズと余白をCSS変数（カスタムプロパティ）にremで定義しておくと、デザインの体系を1か所で管理でき、ユーザーのフォント設定に合わせて全体が同じ比率で大きくなります。逆に、ボーダーの太さのように大きくなってはいけない値はpxのままにするのが正解です。</p>
+
+      <pre class="code"><code>:root {
+  /* フォントサイズ(ルート16px基準) */
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-lg: 1.125rem;   /* 18px */
+  --font-size-xl: 1.5rem;     /* 24px */
+
+  /* 余白 */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-4: 1rem;     /* 16px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+
+  /* 変わってはいけない値はpx */
+  --border-width: 1px;
+  --radius: 8px;
+}
+
+.card {
+  padding: var(--space-6);
+  font-size: var(--font-size-base);
+  border: var(--border-width) solid #d0d0d0;
+  border-radius: var(--radius);
+}</code></pre>
+
+      <p>デザインカンプのpx値をremトークンに置き換えるときは、<a href="/ja/px-to-rem.html">PX ↔ REM 変換ツール</a>を使うと便利です。</p>
+
+      <h2>3. 文字に合わせて広がる余白はem</h2>
+
+      <p>ボタンのpadding、アイコンのサイズ、角丸の半径のように、文字サイズに比例させたい値はemで指定します。サイズ違い（小さいボタン・大きいボタン）を作るときに、font-sizeを1つ変えるだけで残りが自動的についてきます。ただし、font-size自体をemで入れ子にすると倍率が積み重なるため、font-sizeはrem、内側の余白はemと使い分けるのがおすすめです。</p>
+
+      <pre class="code"><code>.btn {
+  font-size: 1rem;           /* 16px */
+  padding: 0.75em 1.5em;     /* 12px 24px */
+  border-radius: 0.5em;      /* 8px */
+}
+
+.btn svg {
+  width: 1em;                /* アイコンが文字サイズと一緒に大きくなる */
+  height: 1em;
+}
+
+.btn--small {
+  font-size: 0.875rem;       /* 14px → paddingは10.5px 21pxに自動で縮小 */
+}
+
+.btn--large {
+  font-size: 1.25rem;        /* 20px → paddingは15px 30pxに自動で拡大 */
+}</code></pre>
+
+      <p>親要素のフォントサイズを基準にem値を計算するなら、<a href="/ja/px-to-em.html">PX ↔ EM 変換ツール</a>を使いましょう。</p>
+
+      <h2>4. line-heightは単位なしで</h2>
+
+      <p>line-heightにemや%を使うと、親要素で計算されたpx値がそのまま継承されます。そのため、本文より大きい見出しで行が重なることがあります。単位なしの数値は比率として継承され、要素ごとに自分のフォントサイズに合わせて計算し直されます。なお、日本語の本文は欧文より広めの行間のほうが読みやすいとされています。</p>
+
+      <pre class="code"><code>body {
+  font-size: 1rem;
+  line-height: 1.6;          /* 16px × 1.6 = 25.6px */
+}
+
+h2 {
+  font-size: 1.75rem;        /* 28px */
+  line-height: 1.3;          /* 28px × 1.3 = 36.4px */
+}
+
+/* 避けたい例: 計算済みの値がそのまま継承される */
+.article {
+  font-size: 1rem;
+  line-height: 1.6em;        /* 25.6pxに固定され、子のh2(28px)に個別指定しないと行が重なる */
+}</code></pre>
+
+      <p>デザインカンプの行間がpxで指定されているなら、行間 ÷ フォントサイズで比率を求めます。フォント16px・行間24pxなら24 ÷ 16 = 1.5です。<a href="/ja/line-height.html">行間計算ツール</a>を使えばFigmaの値をすぐに変換できます。</p>
+
+      <h2>5. letter-spacingはemで</h2>
+
+      <p>文字間隔をpxで指定すると、フォントサイズが変わっても間隔はそのままなので、clamp()でフォントが大きくなる見出しでは文字間隔が相対的に狭くなったり広くなったりします。emで指定すればフォントサイズに比例し、デザインカンプの比率が保たれます。カンプの文字間隔が%なら100で割り、pxならフォントサイズで割ります。</p>
+
+      <pre class="code"><code>/* カンプ: フォント32px、文字間隔 -2% */
+.title {
+  font-size: 2rem;
+  letter-spacing: -0.02em;   /* 32px × -0.02 = -0.64px */
+}
+
+/* カンプ: フォント14px、文字間隔 0.7px */
+.label {
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;    /* 0.7 ÷ 14 = 0.05 */
+}</code></pre>
+
+      <p><a href="/ja/letter-spacing.html">文字間隔変換ツール</a>にFigmaの「文字間隔」やPhotoshopの「トラッキング」の値を入れると、em値がすぐに得られます。</p>
+
+      <h2>6. 可変フォントはclamp(rem + vw)</h2>
+
+      <p>vwだけでフォントサイズを決めると、とても小さい画面では小さくなりすぎ、ブラウザを拡大しても文字が大きくなりません。<code>clamp()</code>で最小値と最大値を決め、中央の値は必ずremとvwを組み合わせて、拡大したときにremの部分が一緒に大きくなるようにします。</p>
+
+      <pre class="code"><code>/* 見出し: 375pxの画面で24px → 1440pxの画面で40px */
+h1 {
+  font-size: clamp(1.5rem, 1.148rem + 1.502vw, 2.5rem);
+}
+
+/* セクションの余白: 375pxの画面で32px → 1440pxの画面で64px */
+.section {
+  padding-block: clamp(2rem, 1.296rem + 3.005vw, 4rem);
+}
+
+/* 避けたい例: 中央の値がvwだけなので拡大しても大きくならない */
+.title-bad {
+  font-size: clamp(1rem, 2.5vw, 2rem);
+}</code></pre>
+
+      <p>中央の値は次の式で求めます。</p>
+
+      <pre class="code"><code>傾き(vw) = (最大px − 最小px) ÷ (最大画面幅 − 最小画面幅) × 100
+         = (40 − 24) ÷ (1440 − 375) × 100 = 1.502vw
+
+切片(rem) = (最小px − 傾き × 最小画面幅 ÷ 100) ÷ 16
+          = (24 − 1.502 × 3.75) ÷ 16 = 1.148rem
+
+検算: 1440pxの画面で 1.148 × 16 + 1.502 × 14.4 ≈ 40px</code></pre>
+
+      <p><a href="/ja/clamp-generator.html">clamp ジェネレーター</a>に最小・最大の画面幅とフォントサイズを入れるだけで、この値を自動で計算できます。clamp()とvwの違いは<a href="/ja/blog-clamp-vs-vw.html">CSS clamp()とvwの違いと計算方法</a>、拡大の問題は<a href="/ja/blog-vw-accessibility.html">vw単位とWebアクセシビリティ</a>で詳しく解説しています。</p>
+
+      <h2>7. メディアクエリはemで</h2>
+
+      <p>メディアクエリのemは、htmlのfont-sizeではなくブラウザの標準フォントサイズ（通常16px）を基準にします。そのため768pxは48emになり、ユーザーが標準フォントを大きくするとレイアウトが切り替わる位置も一緒に動くので、大きな文字でもレイアウトが崩れません。ページではなく、コンポーネントが置かれた領域の幅に反応させたいときは、コンテナクエリ（2023年から主要ブラウザすべてが対応）とcqi単位を使います。</p>
+
+      <pre class="code"><code>/* 768px ÷ 16 = 48em、1024px ÷ 16 = 64em */
+.card-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 48em) {
+  .card-list { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 64em) {
+  .card-list { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* コンポーネントは自分が置かれた領域の幅で判断する */
+.card {
+  container-type: inline-size;
+}
+
+@container (min-width: 25rem) {      /* カードの幅が400px以上 */
+  .card__body {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 1rem;
+  }
+}
+
+.card__title {
+  /* カード幅300pxで18px、600px以上で24px */
+  font-size: clamp(1rem, 0.75rem + 2cqi, 1.5rem);
+}</code></pre>
+
+      <p>ブレークポイントをemに置き換えるときは、<a href="/ja/px-to-em.html">PX ↔ EM 変換ツール</a>で基準を16pxにして変換すれば完了です。</p>
+
+      <h2>8. 100vh・100vwを避ける</h2>
+
+      <p>モバイルブラウザでは100vhがアドレスバーを格納した状態の高さ（lvh）と同じなので、アドレスバーが表示されている間は画面の下が切れてしまいます。100svhはアドレスバーが表示された状態でも画面内に収まり、100dvhはアドレスバーが格納・表示されるたびに実際の高さに追従します。dvhはスクロール中に値が変わってレイアウトが再計算されるため、通常のセクションにはsvh、下部のボタンを常に表示したい全画面のアプリ型レイアウトにはdvhが向いています。また、100vwは縦スクロールバーの幅まで含むため、スクロールバーが場所を取る環境では横スクロールが発生します。</p>
+
+      <pre class="code"><code>.hero {
+  min-height: 100svh;   /* アドレスバーが表示された状態でも画面内に収まる */
+}
+
+.app-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100dvh;       /* アドレスバーの状態に合わせて実際の高さに追従し、下部のボタンが隠れない */
+}
+
+.full-bleed {
+  width: 100%;          /* 100vwはスクロールバーの幅まで含み、横スクロールの原因になる */
+}</code></pre>
+
+      <p>ビューポート単位の種類は<a href="/ja/blog-viewport-units.html">ビューポート単位のガイド</a>で、vwに変換してはいけない値は<a href="/ja/blog-when-not-to-use-vw.html">pxをvwに変換してはいけない6つのケース</a>で確認してください。</p>
+
+      <h2>9. 論理プロパティを使う</h2>
+
+      <p>margin-left・margin-rightの代わりに<code>margin-inline</code>、padding-top・padding-bottomの代わりに<code>padding-block</code>、top・right・bottom・leftの代わりに<code>inset</code>を使うと、コードが短くなり、右から左に書く言語や縦書きにも自動で対応できます。inline(文字が流れる方向)とblock(行が積み重なる方向)という考え方は、cqiのような単位にもつながっています。主要ブラウザすべてが対応しています。</p>
+
+      <pre class="code"><code>/* 物理方向のプロパティ */
+.content {
+  max-width: 40rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+/* 論理プロパティ */
+.content {
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding-block: 1.5rem;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;             /* top・right・bottom・left: 0 */
+}</code></pre>
+
+      <h2>10. @layerで順序を整理し、公開前に圧縮する</h2>
+
+      <p>セレクタの詳細度は（ID、クラス、要素）の3桁を上の桁から比べるため、クラスをいくらつなげてもIDひとつには勝てません。上書きのためにセレクタを長くしたり!importantを付けたりし始めると、単位のトークンを変えるのも難しくなります。<code>@layer</code>（2022年から主要ブラウザすべてが対応）でスタイルのまとまりの順序を先に宣言すれば、後に宣言したレイヤーが詳細度に関係なく優先されます。レイヤーに入れていないスタイルはすべてのレイヤーより優先される点も覚えておきましょう。</p>
+
+      <pre class="code"><code>@layer reset, base, components, utilities;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+}
+
+@layer base {
+  html { font-size: 100%; }
+  body { line-height: 1.6; }
+}
+
+@layer components {
+  .card .title { font-size: var(--font-size-lg); }   /* 詳細度 (0, 2, 0) */
+}
+
+@layer utilities {
+  .text-sm { font-size: var(--font-size-sm); }       /* (0, 1, 0)だが後のレイヤーなので優先 */
+}</code></pre>
+
+      <p>公開前には空白とコメントを取り除いてファイルサイズを減らしましょう。<a href="/ja/css-tools.html">CSS圧縮・整形ツール</a>ですぐに圧縮したり、圧縮されたコードを読みやすく整形したりできます。</p>
+
+      <h2>アクセシビリティの基本チェック</h2>
+
+      <p>単位を正しく使っても、色・フォーカス・動きを見落とすとアクセシビリティが下がります。本文テキストは背景とのコントラスト比が4.5:1（AA）以上、大きな文字は3:1以上必要です。よく使われる#2196f3の背景に白い文字は3.12:1で基準に届かないため、ボタンの背景には#1976d2（4.6:1）のような、より暗い色を使いましょう。<a href="/ja/contrast-checker.html">コントラスト比チェッカー</a>ですぐに確認できます。</p>
+
+      <pre class="code"><code>.btn-primary {
+  background: #1976d2;   /* 白い文字とのコントラスト比 4.6:1(AA合格) */
+  color: #fff;
+  transition: background 0.3s;
+}
+
+.btn-primary:hover {
+  background: #1565c0;   /* 5.75:1 */
+}
+
+/* キーボードなどでフォーカスしたときだけ表示(主要ブラウザすべてが対応) */
+.btn-primary:focus-visible {
+  outline: 2px solid #1976d2;
+  outline-offset: 2px;
+}
+
+/* 動きを減らす設定をオンにしているユーザーへの配慮 */
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary {
+    transition: none;
+  }
+}</code></pre>
+
+      <aside class="callout callout-warning"><p class="callout-title">フォーカス表示を消さないでください</p><p><code>outline: none</code>でフォーカス表示を消すと、キーボードで操作するユーザーは現在の位置がわからなくなります。マウスでクリックしたときの枠線が気になる場合は、<code>:focus</code>ではなく<code>:focus-visible</code>にスタイルを指定しましょう。</p></aside>
+
+      <h2>命名規則とフレームワーク</h2>
+
+      <p>BEMのようなクラスの命名規則、Tailwind CSSのようなユーティリティフレームワーク、Stylelintのようなチェックツールは、チームの状況に合わせて選べば問題ありません。どの方法でも、上の単位のルールはそのまま当てはまります。Tailwindの標準の余白とフォントサイズもremベースで、v4からはCSSファイル内の<code>@theme</code>でこれらのトークンを定義します。大切なのは、1つのプロジェクトの中でルールを一貫して守ることです。</p>
+
+      <h2>まとめ</h2>
+
+      <p>レスポンシブCSSの単位で大切なのは、ユーザーの設定と画面サイズの両方を尊重することです。ルートのフォントサイズは100%のままにし、フォントと余白はrem、文字に比例する余白と文字間隔はem、行間は単位なしの数値で指定しましょう。画面に応じて変わる値はremとvwを組み合わせたclamp()で、メディアクエリはemで、高さはsvh・dvhで扱えば、ほとんどの問題を避けられます。デザインカンプのpx値は<a href="/ja/">PX to VW 変換ツール</a>、<a href="/ja/px-to-rem.html">PX ↔ REM 変換ツール</a>、<a href="/ja/clamp-generator.html">clamp ジェネレーター</a>ですぐに変換できます。</p>

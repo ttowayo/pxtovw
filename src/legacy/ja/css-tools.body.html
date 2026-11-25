@@ -1,0 +1,420 @@
+<div class="container">
+      
+      <div class="main-box">
+        <div class="main">
+          <div class="clamp-container">
+            <div class="clamp-header-desc">
+              <h2>CSS Minifier & Formatter</h2>
+              <p>
+                CSSを圧縮(Minify)してファイルサイズを減らしたり、整形(Format)して読みやすくしたりできます。
+              </p>
+            </div>
+            <style>
+              .css-tool-main-layout {
+                display: flex;
+                gap: 24px;
+                margin-top: 30px;
+                align-items: stretch;
+              }
+              .css-tool-panel {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+              }
+              .css-tool-actions {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 15px;
+                width: 180px;
+                flex-shrink: 0;
+              }
+              .css-tool-actions button {
+                width: 100%;
+                padding: 20px 10px;
+                font-size: 16px;
+                border-radius: 12px;
+                border: none;
+                cursor: pointer;
+                font-weight: 800;
+                transition: all 0.2s;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+              }
+              .css-tool-actions button i {
+                font-size: 24px;
+                font-style: normal;
+              }
+              .btn-minify {
+                background: #212529;
+                color: #fff;
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+              }
+              .btn-minify:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+              }
+              .btn-format {
+                background: #2196f3;
+                color: #fff;
+                box-shadow: 0 10px 20px rgba(33, 150, 243, 0.2);
+              }
+              .btn-format:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 25px rgba(33, 150, 243, 0.3);
+              }
+              .css-tool-card {
+                background: #fff;
+                border-radius: 16px;
+                border: 1px solid #eee;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+                height: 650px;
+              }
+              .css-textarea {
+                width: 100%;
+                height: 500px !important;
+                padding: 20px;
+                border: none;
+                font-family: "Consolas", monospace;
+                font-size: 14px;
+                line-height: 1.6;
+                resize: none;
+                outline: none;
+                box-sizing: border-box;
+                flex: 1;
+              }
+              @media (max-width: 1024px) {
+                .css-tool-main-layout {
+                  flex-direction: column;
+                }
+                .css-tool-actions {
+                  flex-direction: row;
+                  width: 100%;
+                  justify-content: center;
+                }
+                .css-tool-actions button {
+                  width: auto;
+                  padding: 16px 40px;
+                  flex-direction: row;
+                }
+                .css-textarea {
+                  height: 350px !important;
+                }
+              }
+            </style>
+            <div class="css-tool-main-layout">
+              <div class="css-tool-panel">
+                <!-- Input Card -->
+                <div
+                  class="css-tool-card"
+                  style="
+                    background: #fff;
+                    border-radius: 16px;
+                    border: 1px solid #eee;
+                    overflow: hidden;
+                    display: flex;
+                    flex-direction: column;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+                  "
+                >
+                  <div
+                    class="card-header"
+                    style="
+                      padding: 15px 20px;
+                      background: #f8f9fa;
+                      border-bottom: 1px solid #eee;
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                    "
+                  >
+                    <h3 style="margin: 0; font-size: 15px; color: #333">
+                      📝 CSS Input
+                    </h3>
+                    <div style="display: flex; gap: 8px">
+                      <button
+                        type="button"
+                        id="clear-btn"
+                        style="
+                          padding: 5px 12px;
+                          font-size: 12px;
+                          border-radius: 6px;
+                          border: 1px solid #dee2e6;
+                          background: #fff;
+                          cursor: pointer;
+                          transition: all 0.2s;
+                        "
+                      >クリア</button>
+                      <button
+                        type="button"
+                        id="paste-btn"
+                        style="
+                          padding: 5px 12px;
+                          font-size: 12px;
+                          border-radius: 6px;
+                          border: 1px solid #dee2e6;
+                          background: #fff;
+                          cursor: pointer;
+                          transition: all 0.2s;
+                        "
+                      >
+                        Paste
+                      </button>
+                    </div>
+                  </div>
+                  <textarea
+                    id="css-input"
+                    class="css-textarea"
+                    placeholder="ここにCSSコードを貼り付けてください..."
+                    style="
+                      width: auto;
+                      padding: 20px;
+                      border: none;
+                      font-family: &quot;Consolas&quot;, monospace;
+                      font-size: 13px;
+                      line-height: 1.6;
+                      resize: none;
+                      outline: none;
+                    "
+                  ></textarea>
+                  <div
+                    style="
+                      padding: 10px 20px;
+                      background: #fff;
+                      border-top: 1px solid #f0f0f0;
+                      font-size: 12px;
+                      color: #888;
+                    "
+                  >
+                    Characters: <span id="input-char-count">0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="css-tool-actions">
+                <button type="button" class="btn-minify" id="minify-btn">
+                  <i>⚡</i>
+                  <span
+                    >Minify<br /><span
+                      style="font-size: 12px; font-weight: 500; opacity: 0.8"
+                      >(圧縮)</span
+                    ></span
+                  >
+                </button>
+                <button type="button" class="btn-format" id="format-btn">
+                  <i>✨</i>
+                  <span
+                    >Format<br /><span
+                      style="font-size: 12px; font-weight: 500; opacity: 0.8"
+                      >(整形)</span
+                    ></span
+                  >
+                </button>
+              </div>
+              <div class="css-tool-panel">
+                <!-- Output Card -->
+                <div
+                  class="css-tool-card"
+                  style="
+                    background: #fff;
+                    border-radius: 16px;
+                    border: 1px solid #eee;
+                    overflow: hidden;
+                    display: flex;
+                    flex-direction: column;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+                  "
+                >
+                  <div
+                    class="card-header"
+                    style="
+                      padding: 15px 20px;
+                      background: #212529;
+                      border-bottom: 1px solid #333;
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                    "
+                  >
+                    <h3 style="margin: 0; font-size: 15px; color: #fff">
+                      🚀 Processed Output
+                    </h3>
+                    <button
+                      type="button"
+                      id="copy-output-btn"
+                      style="
+                        padding: 5px 15px;
+                        font-size: 12px;
+                        border-radius: 6px;
+                        border: none;
+                        background: #2196f3;
+                        color: #fff;
+                        cursor: pointer;
+                        font-weight: 700;
+                        transition: all 0.2s;
+                      "
+                    >
+                      Copy Code
+                    </button>
+                  </div>
+                  <textarea
+                    id="css-output"
+                    class="css-textarea"
+                    readonly
+                    placeholder="ここに結果が表示されます..."
+                    style="
+                      width: auto;
+                      padding: 20px;
+                      border: none;
+                      font-family: &quot;Consolas&quot;, monospace;
+                      font-size: 13px;
+                      line-height: 1.6;
+                      resize: none;
+                      outline: none;
+                      background: #fafafa;
+                      color: #333;
+                    "
+                  ></textarea>
+                  <div
+                    style="
+                      padding: 10px 20px;
+                      background: #fff;
+                      border-top: 1px solid #f0f0f0;
+                      font-size: 12px;
+                      color: #888;
+                      display: flex;
+                      justify-content: space-between;
+                    "
+                  >
+                    <span
+                      >Characters: <span id="output-char-count">0</span></span
+                    >
+                    <span
+                      id="reduction-stat"
+                      style="color: #2b8a3e; font-weight: 700"
+                    ></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div
+              class="tool-actions"
+              style="display: none"
+              style="
+                margin-top: 30px;
+                display: flex;
+                gap: 20px;
+                justify-content: center;
+              "
+            >
+              <button
+                type="button"
+                class="btn-minify"
+                id="minify-btn"
+                style="
+                  padding: 16px 40px;
+                  font-size: 18px;
+                  border-radius: 12px;
+                  border: none;
+                  background: #212529;
+                  color: #fff;
+                  cursor: pointer;
+                  font-weight: 800;
+                  transition: all 0.2s;
+                  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+                "
+              >
+                ⚡ Minify(圧縮)
+              </button>
+              <button
+                type="button"
+                class="btn-format"
+                id="format-btn"
+                style="
+                  padding: 16px 40px;
+                  font-size: 18px;
+                  border-radius: 12px;
+                  border: none;
+                  background: #2196f3;
+                  color: #fff;
+                  cursor: pointer;
+                  font-weight: 800;
+                  transition: all 0.2s;
+                  box-shadow: 0 10px 20px rgba(33, 150, 243, 0.2);
+                "
+              >
+                ✨ Format(整形)
+              </button>
+            </div>
+            <div class="clamp-guide-card" style="margin-top: 40px">
+              <h3>📖 使い方</h3>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                  gap: 20px;
+                "
+              >
+                <div>
+                  <h4 style="color: #212529; margin-bottom: 10px">
+                    ⚡ CSS Minifier
+                  </h4>
+                  <p
+                    style="
+                      font-size: 13px;
+                      color: #666;
+                      line-height: 1.6;
+                      margin: 0;
+                    "
+                  >
+                    不要な空白・改行・コメントをすべて取り除きます。ファイルサイズを大きく減らせるので、
+                    サイトの読み込みが速くなり、データ転送量も節約できます。
+                  </p>
+                </div>
+                <div>
+                  <h4 style="color: #2196f3; margin-bottom: 10px">
+                    ✨ CSS Formatter
+                  </h4>
+                  <p
+                    style="
+                      font-size: 13px;
+                      color: #666;
+                      line-height: 1.6;
+                      margin: 0;
+                    "
+                  >
+                    読みにくく詰まったコードを、標準的なCSSのスタイルに整えます。適切なインデントと改行で
+                    読みやすくなり、メンテナンスもしやすくなります。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+        <section class="tool-info-section">
+          <h2>CSS最適化ガイド:よりすっきり、より速いWebサイトへ</h2>
+          <p><strong>CSS 圧縮・整形ツール</strong>は、「人が読みやすいコード」と「ブラウザが速く読み込めるコード」という2つの課題をまとめて解決するためのツールです。CSSを効率よく管理すると、チーム開発がスムーズになるだけでなく、ページ速度の改善を通じて検索エンジン最適化(SEO)やユーザーの離脱率にも良い影響があります。</p>
+
+          <h3>1. CSS Minifier(コードの圧縮)</h3>
+          <p>開発中に書くコメント・空白・改行は開発者にとっては大切ですが、ブラウザがコードを解釈するうえではまったく必要ありません。Minifierはこうした不要なデータを取り除き、書き方によってはCSSファイルのサイズを最大80%ほど削減します。ファイルが小さいほどブラウザはスタイルを早くダウンロードしてレンダリングできるため、最初の表示(LCP)を速くできます。</p>
+
+          <h3>2. CSS Formatter(コードの整形)</h3>
+          <p>反対に、すでに圧縮されていたり、他の人が書いた読みにくいコードを調べたりするときにはFormatterが欠かせません。標準的なインデントと一貫した改行ルールを適用して、コードの構造をひと目で分かるように整えます。バグの調査や機能追加にかかる時間を大きく減らせる、メンテナンスに必須のツールです。</p>
+
+          <h3>3. pxをvw・remに変換したいときは</h3>
+          <p>このツールはCSSを圧縮・整形するだけで、単位は変換しません。固定幅(px)のレイアウトをレスポンシブにするために、CSS全体のpxをvwやremへまとめて変換したい場合は、<a href="/ja/">PX to VW 変換ツール</a>や<a href="/ja/px-to-rem.html">PX to REM 変換ツール</a>のCSS一括変換を使ってください。CSSを貼り付けると、基準幅やルートのフォントサイズに合わせてすべてのpx値を変換し、@mediaの条件はそのまま残します。変換した結果をこのツールで圧縮すれば、本番用のファイルまで一気に作れます。</p>
+
+          <h3>4. 実務で役立つヒント</h3>
+          <p>作業中はFormatterで読みやすさを保ち、本番サーバーにデプロイ(Production)する直前にMinifierで最終的に最適化したファイルを作りましょう。特にモバイル環境では1KBの差でも体感速度に影響することがあるため、すべてのCSSファイルを圧縮してからデプロイする習慣をつけるのがおすすめです。このツールなら、複雑なビルドツールを用意しなくても手軽にコードを最適化できます。</p>
+        </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/css-tools.js"></script>

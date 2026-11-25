@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
-import { BASES, GUIDES, SITE_URL, basePath, basePathEn } from "../data/site";
+import { BASES, GUIDES, SITE_URL, basePath, basePathEn, basePathJa } from "../data/site";
 import { PAPER_DETAIL_IDS } from "../lib/print";
 
 // src/pages의 모든 페이지를 모아 sitemap.xml 생성 (기존 URL과 동일한 /sitemap.xml 유지)
@@ -10,7 +10,7 @@ import { PAPER_DETAIL_IDS } from "../lib/print";
 
 const pages = import.meta.glob("./**/*.astro");
 
-const HIDDEN = new Set(["/404.html", "/en/404.html"]);
+const HIDDEN = new Set(["/404.html", "/en/404.html", "/ja/404.html"]);
 /** git 정보를 얻지 못할 때 쓰는 날짜 (v3 리뉴얼 배포일) */
 const FALLBACK = "2026-10-14";
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -24,9 +24,9 @@ function toPath(file: string) {
 
 function priority(path: string) {
   if (path === "/") return "1.0";
-  if (path === "/en/") return "0.9";
-  if (/^\/(en\/)?(blog-|about|privacy|terms|contact|changelog|guides|how-to-use)/.test(path)) return "0.5";
-  if (path.startsWith("/en/px-to-vw/")) return "0.6";
+  if (path === "/en/" || path === "/ja/") return "0.9";
+  if (/^\/((en|ja)\/)?(blog-|about|privacy|terms|contact|changelog|guides|how-to-use)/.test(path)) return "0.5";
+  if (path.startsWith("/en/px-to-vw/") || path.startsWith("/ja/px-to-vw/")) return "0.6";
   if (path.startsWith("/px-to-vw/")) return "0.7";
   return "0.8";
 }
@@ -82,9 +82,9 @@ function lastmodOf(pageFile: string, path: string) {
   const dates = depsOf(pageFile)
     .map((f, i) => gitDates.get(f) ?? (i === 0 ? TODAY : "")) // 아직 커밋되지 않은 새 페이지는 오늘
     .filter(Boolean);
-  const guide = [...GUIDES.ko, ...GUIDES.en].find((g) => g.href === path);
+  const guide = [...GUIDES.ko, ...GUIDES.en, ...GUIDES.ja].find((g) => g.href === path);
   if (guide) dates.push(guide.updated ?? guide.date);
-  if (path === "/changelog.html" || path === "/en/changelog.html") dates.push(gitDates.get("src/data/site.ts") ?? "");
+  if (/^\/((en|ja)\/)?changelog\.html$/.test(path)) dates.push(gitDates.get("src/data/site.ts") ?? "");
   const latest = dates.filter(Boolean).sort().at(-1);
   return latest && latest <= TODAY ? latest : FALLBACK;
 }
@@ -97,6 +97,8 @@ export const GET: APIRoute = () => {
     .concat(BASES.map((b) => ({ path: basePathEn(b.width), file: "./en/px-to-vw/[base].astro" })))
     .concat(PAPER_DETAIL_IDS.map((id) => ({ path: `/paper-size/${id}.html`, file: "./paper-size/[size].astro" })))
     .concat(PAPER_DETAIL_IDS.map((id) => ({ path: `/en/paper-size/${id}.html`, file: "./en/paper-size/[size].astro" })))
+    .concat(pages["./ja/px-to-vw/[base].astro"] ? BASES.map((b) => ({ path: basePathJa(b.width), file: "./ja/px-to-vw/[base].astro" })) : [])
+    .concat(pages["./ja/paper-size/[size].astro"] ? PAPER_DETAIL_IDS.map((id) => ({ path: `/ja/paper-size/${id}.html`, file: "./ja/paper-size/[size].astro" })) : [])
     .filter((e) => !HIDDEN.has(e.path))
     .sort((a, b) => (a.path === "/" ? -1 : b.path === "/" ? 1 : a.path.localeCompare(b.path)));
 

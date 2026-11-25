@@ -1,0 +1,87 @@
+<p>私たちが作るサイトは、すべてのユーザーが不便なく使えるものであるべきです。しかし、便利でつい使ってしまう<strong>vw(Viewport Width)</strong>単位が、視力の弱いユーザーにとっては文字を大きくできないサイトを生んでしまうことがあります。Webアクセシビリティ(a11y)の観点から、vwの問題点と解決策を具体的な数値とともに見ていきます。</p>
+
+      <h2>1. vwのフォントが大きくならない理由</h2>
+      <p>デスクトップのブラウザでCtrl +を押して拡大すると、CSSの1pxが大きくなる代わりに、ビューポートのCSS幅がその分小さくなります。1440pxの画面を200%に拡大すると、ビューポートは720pxになります。そのため<code>font-size: 4vw</code>のようにvwだけで指定した文字はCSS上のサイズが半分になり、それが2倍で表示されるので、結局画面上のサイズは変わりません。ブラウザ設定の「フォントサイズ」を大きくしても、vwは反応しません。</p>
+
+      <aside class="callout callout-warning"><p class="callout-title">WCAG 1.4.4 テキストのサイズ変更(AA)</p><p>WCAG 2.2では、支援技術なしでテキストを200%まで拡大でき、そのときにコンテンツや機能が失われないことが求められます。日本のJIS X 8341-3:2016はWCAG 2.0と同一の内容なので、この達成基準もレベルAAに含まれています。vwだけで指定したフォントは、この基準を満たすのが困難です。</p></aside>
+
+      <h2>2. 拡大前後の数値を比較</h2>
+      <p>幅1440pxのブラウザウィンドウで、指定方法ごとに画面上に見える文字サイズを比べると次のようになります。</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>指定方法</th>
+            <th>初期状態</th>
+            <th>200%拡大</th>
+            <th>400%拡大</th>
+            <th>フォント設定32px</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>4vw</code></td>
+            <td>57.6px</td>
+            <td>57.6px(1倍)</td>
+            <td>57.6px(1倍)</td>
+            <td>57.6px(1倍)</td>
+          </tr>
+          <tr>
+            <td><code>calc(1rem + 1vw)</code></td>
+            <td>30.4px</td>
+            <td>46.4px(約1.53倍)</td>
+            <td>78.4px(約2.58倍)</td>
+            <td>46.4px(約1.53倍)</td>
+          </tr>
+          <tr>
+            <td><code>clamp(0.875rem, 0.5rem + 1.5vw, 1.25rem)</code></td>
+            <td>20px</td>
+            <td>37.6px(1.88倍)</td>
+            <td>56px(2.8倍)</td>
+            <td>37.6px(1.88倍)</td>
+          </tr>
+          <tr>
+            <td><code>1.25rem</code></td>
+            <td>20px</td>
+            <td>40px(2倍)</td>
+            <td>80px(4倍)</td>
+            <td>40px(2倍)</td>
+          </tr>
+        </tbody>
+      </table></div>
+      <p>vwだけで指定した文字は、どの方法でも大きくなりません。remを混ぜれば文字は大きくなりますが、vwの部分は拡大しても大きくならないため、vwの比重が大きいほど拡大の幅は小さくなります。ブラウザの最大拡大率(多くは500%)まで使って2倍に達すれば基準を満たすという解釈もありますが、チェックでは200%拡大の画面で確認することが多いので、vwの比重は小さくしておくほうが安全です。</p>
+
+      <h2>3. 解決策1: rem + vwの組み合わせ</h2>
+      <p>いちばん簡単な方法は、ユーザーの設定に従う<code>rem</code>と、画面幅に反応する<code>vw</code>を足し合わせることです。</p>
+
+      <pre class="code"><code>/* 1rem(標準16px)に画面幅の1%を足す */
+h1 { font-size: calc(1rem + 1vw); }</code></pre>
+
+      <p>こうすると、ユーザーがブラウザを拡大したり標準のフォントサイズを大きくしたりしたときに、<code>1rem</code>の部分が一緒に大きくなります。ただしvwの部分は大きくならないので、上の表のとおり1440pxの画面で200%に拡大しても文字は約1.53倍にしかなりません。最小値・最大値がないため、大きな画面でどこまでも大きくなる点も欠点です。</p>
+
+      <h2>4. 解決策2: clamp()とrem</h2>
+      <p><code>clamp()</code>を使うときは、3つの値すべてをremを基準に決めるのがおすすめです。</p>
+
+      <pre class="code"><code>/* 3つの値すべてにremを含む: 400px以下で14px → 800px以上で20px */
+p { font-size: clamp(0.875rem, 0.5rem + 1.5vw, 1.25rem); }</code></pre>
+
+      <p>最大値は<strong>最小値の2.5倍以下</strong>にしてください。500%に拡大すると文字は少なくとも最小値の5倍で表示され、元のサイズは最大値を超えないので、最大値が最小値の2.5倍以下であれば、拡大の過程で必ず2倍以上になります。上の例は20 / 14 ≈ 1.43倍なので、この条件を満たしています。目的の画面幅の範囲の値は、<a href="/ja/clamp-generator.html">Clampジェネレーター</a>で単位をremにして計算できます。</p>
+
+      <h2>5. 拡大を禁止しないでください</h2>
+      <p>viewportのmetaタグに<code>user-scalable=no</code>や<code>maximum-scale=1</code>を入れると、モバイルで指を使って拡大する機能が無効になり、アクセシビリティを大きく損ないます。iOS SafariはiOS 10からこの設定を無視しますが、ほかのブラウザでは実際に拡大できなくなることがあります。</p>
+      <pre class="code"><code>&lt;!-- おすすめしない --&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"&gt;
+
+&lt;!-- おすすめ --&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></pre>
+
+      <h2>6. そのほかのアクセシビリティの注意点</h2>
+      <ul>
+        <li><strong>リフロー(WCAG 1.4.10)</strong>: 幅320 CSS px(1280pxの画面を400%に拡大したサイズ)でも、横スクロールなしで内容を読めるようにする必要があります。vwで固定した幅や<code>width: 100vw</code>は、横スクロールのよくある原因です。具体例は<a href="/ja/blog-when-not-to-use-vw.html">pxをvwに変換してはいけない6つのケース</a>を参考にしてください。</li>
+        <li><strong>十分なコントラスト</strong>: 通常の文字は、背景とのコントラスト比を4.5:1以上に保ってください。大きな文字(24px以上、太字は約18.7px以上)は3:1まで許容されますが、レスポンシブで文字がそれより小さくなる場合は4.5:1の基準が適用されます。<a href="/ja/contrast-checker.html">コントラスト比チェッカー</a>で確認できます。</li>
+        <li><strong>改行(word-break)</strong>: 要素の幅が狭くなったときに長い英単語やURLがはみ出さないよう、<code>overflow-wrap: break-word</code>を適切に使いましょう。日本語のテキストに<code>word-break: keep-all</code>を指定すると文中で改行されなくなるので避けてください。</li>
+      </ul>
+
+      <aside class="callout callout-tip"><p class="callout-title">アクセシビリティのチェックリスト</p><p>作業が終わったら、ブラウザで<strong>Ctrl + +</strong>(Macは⌘ + +)を押して200%まで拡大し、ブラウザ設定のフォントサイズも「極大」に変えてみてください。文字が一緒に大きくなり、切れたり重なったりしなければ、アクセシビリティにしっかり配慮できています。</p></aside>
+
+      <h2>まとめ</h2>
+      <p>本当のレスポンシブWebは、デバイス(Device)だけでなく人(People)にも反応するべきです。vwの便利さは活かしつつ、文字サイズにはremを混ぜ、拡大を禁止せず、200%拡大とフォント設定の変更で実際に確認する習慣をつけましょう。デザインカンプのpx値をremに変換するときは<a href="/ja/px-to-rem.html">PX to REM変換ツール</a>を、clamp()とvwの違いは<a href="/ja/blog-clamp-vs-vw.html">clamp()とvwの違い</a>を参考にしてください。</p>

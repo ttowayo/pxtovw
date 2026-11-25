@@ -1,7 +1,14 @@
-export type Lang = "ko" | "en";
+export type Lang = "ko" | "en" | "ja";
+export const LANGS: Lang[] = ["ko", "en", "ja"];
+/** 언어별 경로 접두사 (한국어는 루트) */
+export const LANG_PREFIX: Record<Lang, string> = { ko: "", en: "/en", ja: "/ja" };
+/** 언어 전환 메뉴에 표시할 이름 */
+export const LANG_NAME: Record<Lang, string> = { ko: "한국어", en: "English", ja: "日本語" };
+/** 언어별 대응 페이지 경로 */
+export type Alternate = Partial<Record<Lang, string>>;
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.8.0";
+export const VERSION = "v3.9.0";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -11,11 +18,13 @@ export interface Tool {
   href: string;
   /** 영문 페이지가 있으면 그 경로 */
   enHref?: string;
+  /** 일본어 페이지가 있으면 그 경로 */
+  jaHref?: string;
   group: ToolGroup;
   /** 상단 주요 메뉴에 노출 */
   primary?: boolean;
-  label: { ko: string; en: string };
-  desc: { ko: string; en: string };
+  label: Record<Lang, string>;
+  desc: Record<Lang, string>;
 }
 
 export const TOOLS: Tool[] = [
@@ -23,203 +32,228 @@ export const TOOLS: Tool[] = [
     id: "vw",
     href: "/",
     enHref: "/en/",
+    jaHref: "/ja/",
     group: "units",
     primary: true,
-    label: { ko: "PX ↔ VW", en: "PX ↔ VW" },
-    desc: { ko: "시안 px를 vw로 실시간 변환", en: "Pixels to viewport width, live" },
+    label: { ko: "PX ↔ VW", en: "PX ↔ VW", ja: "PX ↔ VW" },
+    desc: { ko: "시안 px를 vw로 실시간 변환", en: "Pixels to viewport width, live", ja: "デザインのpxをvwにリアルタイム変換" },
   },
   {
     id: "rem",
     href: "/px-to-rem.html",
     enHref: "/en/px-to-rem.html",
+    jaHref: "/ja/px-to-rem.html",
     group: "units",
     primary: true,
-    label: { ko: "PX ↔ REM", en: "PX ↔ REM" },
-    desc: { ko: "루트 폰트 기준 rem 변환", en: "Root font-size based rem" },
+    label: { ko: "PX ↔ REM", en: "PX ↔ REM", ja: "PX ↔ REM" },
+    desc: { ko: "루트 폰트 기준 rem 변환", en: "Root font-size based rem", ja: "ルートfont-size基準のrem変換" },
   },
   {
     id: "em",
     href: "/px-to-em.html",
     enHref: "/en/px-to-em.html",
+    jaHref: "/ja/px-to-em.html",
     group: "units",
     primary: true,
-    label: { ko: "PX ↔ EM", en: "PX ↔ EM" },
-    desc: { ko: "부모 폰트 기준 em 변환", en: "Parent font-size based em" },
+    label: { ko: "PX ↔ EM", en: "PX ↔ EM", ja: "PX ↔ EM" },
+    desc: { ko: "부모 폰트 기준 em 변환", en: "Parent font-size based em", ja: "親要素font-size基準のem変換" },
   },
   {
     id: "letter-spacing",
     href: "/letter-spacing.html",
     enHref: "/en/letter-spacing.html",
+    jaHref: "/ja/letter-spacing.html",
     group: "units",
     primary: true,
-    label: { ko: "자간", en: "Letter Spacing" },
-    desc: { ko: "피그마 %·포토샵 자간 → CSS", en: "Figma % / Photoshop tracking → CSS" },
+    label: { ko: "자간", en: "Letter Spacing", ja: "文字間隔" },
+    desc: { ko: "피그마 %·포토샵 자간 → CSS", en: "Figma % / Photoshop tracking → CSS", ja: "Figma %・Photoshopトラッキング → CSS" },
   },
   {
     id: "line-height",
     href: "/line-height.html",
     enHref: "/en/line-height.html",
+    jaHref: "/ja/line-height.html",
     group: "units",
     primary: true,
-    label: { ko: "행간", en: "Line Height" },
-    desc: { ko: "피그마 px 행간 → 비율·%·em", en: "px line height → unitless" },
+    label: { ko: "행간", en: "Line Height", ja: "行間" },
+    desc: { ko: "피그마 px 행간 → 비율·%·em", en: "px line height → unitless", ja: "Figmaの行間(px・%) → 倍率・%・em" },
   },
   {
     id: "clamp",
     href: "/clamp-generator.html",
     enHref: "/en/clamp-generator.html",
+    jaHref: "/ja/clamp-generator.html",
     group: "units",
     primary: true,
-    label: { ko: "Clamp", en: "Clamp" },
-    desc: { ko: "반응형 폰트 clamp() 생성", en: "Fluid clamp() generator" },
+    label: { ko: "Clamp", en: "Clamp", ja: "Clamp" },
+    desc: { ko: "반응형 폰트 clamp() 생성", en: "Fluid clamp() generator", ja: "レスポンシブなclamp()を生成" },
   },
   {
     id: "unit",
     href: "/css-unit-converter.html",
     enHref: "/en/css-unit-converter.html",
+    jaHref: "/ja/css-unit-converter.html",
     group: "units",
-    label: { ko: "CSS 단위 변환기", en: "CSS Unit Converter" },
-    desc: { ko: "px ↔ vw·rem·em·%·pt 한 번에", en: "px ↔ vw, rem, em, %, pt at once" },
+    label: { ko: "CSS 단위 변환기", en: "CSS Unit Converter", ja: "CSS単位変換" },
+    desc: { ko: "px ↔ vw·rem·em·%·pt 한 번에", en: "px ↔ vw, rem, em, %, pt at once", ja: "px ↔ vw・rem・em・%・ptを一括" },
   },
   {
     id: "px-cm",
     href: "/px-to-cm.html",
     enHref: "/en/px-to-cm.html",
+    jaHref: "/ja/px-to-cm.html",
     group: "units",
-    label: { ko: "픽셀 ↔ cm", en: "PX ↔ CM" },
-    desc: { ko: "DPI로 px를 cm·mm·인치로", en: "Pixels to cm, mm, inches by DPI" },
+    label: { ko: "픽셀 ↔ cm", en: "PX ↔ CM", ja: "PX ↔ CM" },
+    desc: { ko: "DPI로 px를 cm·mm·인치로", en: "Pixels to cm, mm, inches by DPI", ja: "DPIでpxをcm・mm・インチに" },
   },
   {
     id: "pt-px",
     href: "/pt-to-px.html",
     enHref: "/en/pt-to-px.html",
+    jaHref: "/ja/pt-to-px.html",
     group: "units",
-    label: { ko: "PT ↔ PX", en: "PT ↔ PX" },
-    desc: { ko: "폰트 크기 포인트 ↔ 픽셀", en: "Font points to pixels" },
+    label: { ko: "PT ↔ PX", en: "PT ↔ PX", ja: "PT ↔ PX" },
+    desc: { ko: "폰트 크기 포인트 ↔ 픽셀", en: "Font points to pixels", ja: "フォントのポイント ↔ ピクセル" },
   },
   {
     id: "dp-sp",
     href: "/dp-sp.html",
     enHref: "/en/dp-sp.html",
+    jaHref: "/ja/dp-sp.html",
     group: "units",
-    label: { ko: "DP·SP ↔ PX", en: "DP·SP ↔ PX" },
-    desc: { ko: "안드로이드 dp·sp를 밀도별 픽셀로", en: "Android dp·sp to pixels by density" },
+    label: { ko: "DP·SP ↔ PX", en: "DP·SP ↔ PX", ja: "DP·SP ↔ PX" },
+    desc: { ko: "안드로이드 dp·sp를 밀도별 픽셀로", en: "Android dp·sp to pixels by density", ja: "Androidのdp・spを密度別ピクセルに" },
   },
   {
     id: "flexbox",
     href: "/flexbox-visualizer.html",
     enHref: "/en/flexbox-visualizer.html",
+    jaHref: "/ja/flexbox-visualizer.html",
     group: "layout",
-    label: { ko: "Flex 레이아웃", en: "Flexbox" },
-    desc: { ko: "Flexbox 속성 시각화", en: "Visual flexbox builder" },
+    label: { ko: "Flex 레이아웃", en: "Flexbox", ja: "Flexbox" },
+    desc: { ko: "Flexbox 속성 시각화", en: "Visual flexbox builder", ja: "Flexboxプロパティを視覚化" },
   },
   {
     id: "grid",
     href: "/grid-generator.html",
     enHref: "/en/grid-generator.html",
+    jaHref: "/ja/grid-generator.html",
     group: "layout",
-    label: { ko: "Grid 레이아웃", en: "CSS Grid" },
-    desc: { ko: "그리드 설계·코드 생성", en: "Visual grid generator" },
+    label: { ko: "Grid 레이아웃", en: "CSS Grid", ja: "CSS Grid" },
+    desc: { ko: "그리드 설계·코드 생성", en: "Visual grid generator", ja: "グリッド設計とコード生成" },
   },
   {
     id: "aspect-ratio",
     href: "/aspect-ratio.html",
     enHref: "/en/aspect-ratio.html",
+    jaHref: "/ja/aspect-ratio.html",
     group: "layout",
-    label: { ko: "화면 비율", en: "Aspect Ratio" },
-    desc: { ko: "16:9 등 비율·크기 계산", en: "16:9, 4:3 size calculator" },
+    label: { ko: "화면 비율", en: "Aspect Ratio", ja: "アスペクト比" },
+    desc: { ko: "16:9 등 비율·크기 계산", en: "16:9, 4:3 size calculator", ja: "16:9などの比率・サイズ計算" },
   },
   {
     id: "screens",
     href: "/screen-sizes.html",
     enHref: "/en/screen-sizes.html",
+    jaHref: "/ja/screen-sizes.html",
     group: "layout",
-    label: { ko: "기기별 해상도 표", en: "Device Screen Sizes" },
-    desc: { ko: "아이폰·갤럭시 뷰포트 크기", en: "iPhone, Galaxy, iPad viewports" },
+    label: { ko: "기기별 해상도 표", en: "Device Screen Sizes", ja: "画面サイズ一覧" },
+    desc: { ko: "아이폰·갤럭시 뷰포트 크기", en: "iPhone, Galaxy, iPad viewports", ja: "iPhone・Android・iPadのビューポート" },
   },
   {
     id: "paper",
     href: "/paper-size.html",
     enHref: "/en/paper-size.html",
+    jaHref: "/ja/paper-size.html",
     group: "layout",
-    label: { ko: "용지 사이즈 표", en: "Paper Sizes" },
-    desc: { ko: "A4·A3·B5 크기 mm·픽셀", en: "A4, A3, Letter in mm and px" },
+    label: { ko: "용지 사이즈 표", en: "Paper Sizes", ja: "用紙サイズ一覧" },
+    desc: { ko: "A4·A3·B5 크기 mm·픽셀", en: "A4, A3, Letter in mm and px", ja: "A4・B5などのmm・ピクセル" },
   },
   {
     id: "divider",
     href: "/divider-generator.html",
     enHref: "/en/divider-generator.html",
+    jaHref: "/ja/divider-generator.html",
     group: "layout",
-    label: { ko: "섹션 구분선", en: "Section Divider" },
-    desc: { ko: "SVG 물결·곡선 구분선", en: "SVG wave dividers" },
+    label: { ko: "섹션 구분선", en: "Section Divider", ja: "セクション区切り" },
+    desc: { ko: "SVG 물결·곡선 구분선", en: "SVG wave dividers", ja: "SVGの波・曲線の区切り線" },
   },
   {
     id: "effects",
     href: "/css-generator.html",
     enHref: "/en/css-generator.html",
+    jaHref: "/ja/css-generator.html",
     group: "style",
-    label: { ko: "그림자·효과", en: "Visual Effects" },
-    desc: { ko: "Box Shadow·글래스모피즘", en: "Shadows, glassmorphism" },
+    label: { ko: "그림자·효과", en: "Visual Effects", ja: "シャドウ・エフェクト" },
+    desc: { ko: "Box Shadow·글래스모피즘", en: "Shadows, glassmorphism", ja: "box-shadow・グラスモーフィズム" },
   },
   {
     id: "gradient",
     href: "/gradient-generator.html",
     enHref: "/en/gradient-generator.html",
+    jaHref: "/ja/gradient-generator.html",
     group: "style",
-    label: { ko: "그라데이션", en: "Gradient" },
-    desc: { ko: "CSS 그라데이션 생성", en: "CSS gradient builder" },
+    label: { ko: "그라데이션", en: "Gradient", ja: "グラデーション" },
+    desc: { ko: "CSS 그라데이션 생성", en: "CSS gradient builder", ja: "CSSグラデーション生成" },
   },
   {
     id: "animation",
     href: "/animation-generator.html",
     enHref: "/en/animation-generator.html",
+    jaHref: "/ja/animation-generator.html",
     group: "style",
-    label: { ko: "애니메이션", en: "Animation" },
-    desc: { ko: "Keyframes·Cubic-Bezier", en: "Keyframes & cubic-bezier" },
+    label: { ko: "애니메이션", en: "Animation", ja: "アニメーション" },
+    desc: { ko: "Keyframes·Cubic-Bezier", en: "Keyframes & cubic-bezier", ja: "Keyframes・cubic-bezier" },
   },
   {
     id: "color",
     href: "/color-converter.html",
     enHref: "/en/color-converter.html",
+    jaHref: "/ja/color-converter.html",
     group: "style",
-    label: { ko: "색상 변환", en: "Color Converter" },
-    desc: { ko: "HEX ↔ RGB ↔ HSL", en: "HEX ↔ RGB ↔ HSL" },
+    label: { ko: "색상 변환", en: "Color Converter", ja: "カラーコード変換" },
+    desc: { ko: "HEX ↔ RGB ↔ HSL", en: "HEX ↔ RGB ↔ HSL", ja: "HEX ↔ RGB ↔ HSL" },
   },
   {
     id: "color-names",
     href: "/color-names.html",
     enHref: "/en/color-names.html",
+    jaHref: "/ja/color-names.html",
     group: "style",
-    label: { ko: "CSS 색상표", en: "CSS Color Names" },
-    desc: { ko: "색상 이름 148개 HEX·RGB 코드", en: "148 named colors with codes" },
+    label: { ko: "CSS 색상표", en: "CSS Color Names", ja: "CSSカラー名一覧" },
+    desc: { ko: "색상 이름 148개 HEX·RGB 코드", en: "148 named colors with codes", ja: "148色の色名とHEX・RGBコード" },
   },
   {
     id: "contrast",
     href: "/contrast-checker.html",
     enHref: "/en/contrast-checker.html",
+    jaHref: "/ja/contrast-checker.html",
     group: "style",
-    label: { ko: "명도 대비", en: "Contrast Checker" },
-    desc: { ko: "WCAG 대비 검사·색상 대비표", en: "WCAG contrast check" },
+    label: { ko: "명도 대비", en: "Contrast Checker", ja: "コントラスト比" },
+    desc: { ko: "WCAG 대비 검사·색상 대비표", en: "WCAG contrast check", ja: "WCAGコントラストチェック" },
   },
   {
     id: "css-tools",
     href: "/css-tools.html",
     enHref: "/en/css-tools.html",
+    jaHref: "/ja/css-tools.html",
     group: "style",
-    label: { ko: "CSS 압축·정렬", en: "CSS Minifier" },
-    desc: { ko: "Minify·Format", en: "Minify & format" },
+    label: { ko: "CSS 압축·정렬", en: "CSS Minifier", ja: "CSS圧縮・整形" },
+    desc: { ko: "Minify·Format", en: "Minify & format", ja: "Minify・Format" },
   },
 ];
 
-export const GROUP_LABEL: Record<ToolGroup, { ko: string; en: string }> = {
-  units: { ko: "단위 변환", en: "Units" },
-  layout: { ko: "레이아웃", en: "Layout" },
-  style: { ko: "스타일", en: "Style" },
+export const GROUP_LABEL: Record<ToolGroup, Record<Lang, string>> = {
+  units: { ko: "단위 변환", en: "Units", ja: "単位変換" },
+  layout: { ko: "레이아웃", en: "Layout", ja: "レイアウト" },
+  style: { ko: "스타일", en: "Style", ja: "スタイル" },
 };
 
-/** 언어에 맞는 도구 링크 (영문 페이지가 없으면 한국어 페이지로) */
+/** 언어에 맞는 도구 링크 (일본어 페이지가 없으면 영문, 영문도 없으면 한국어 페이지로) */
 export function toolHref(tool: Tool, lang: Lang) {
-  return lang === "en" ? (tool.enHref ?? tool.href) : tool.href;
+  if (lang === "ja") return tool.jaHref ?? tool.enHref ?? tool.href;
+  if (lang === "en") return tool.enHref ?? tool.href;
+  return tool.href;
 }
 
 /** 기준 너비별 PX→VW 변환표 페이지 */
@@ -229,32 +263,35 @@ export interface Base {
   note: string;
   /** 영문 변환표 페이지 소개 문구 */
   noteEn: string;
+  /** 일본어 변환표 페이지 소개 문구 */
+  noteJa: string;
   kind: "mobile" | "tablet" | "desktop";
 }
 
 export const BASES: Base[] = [
-  { width: 320, kind: "mobile", note: "가장 작은 모바일 화면(구형 iPhone SE 등)까지 대응할 때 쓰는 최소 기준입니다.", noteEn: "The smallest mobile width still worth supporting, such as the original iPhone SE." },
-  { width: 360, kind: "mobile", note: "갤럭시 등 안드로이드 기기의 대표 CSS 너비로, 국내 모바일 시안에서 가장 많이 쓰는 기준입니다.", noteEn: "The most common Android CSS width (Galaxy and others) and the default base for mobile mockups in Korea." },
-  { width: 375, kind: "mobile", note: "iPhone SE·mini 계열 너비로, 모바일 시안의 오랜 표준 아트보드 크기입니다.", noteEn: "iPhone SE and mini width, the long-standing standard artboard size for mobile mockups." },
-  { width: 390, kind: "mobile", note: "iPhone 12~14 계열 너비로, 최근 iOS 기준 모바일 시안에서 자주 쓰입니다.", noteEn: "iPhone 12 to 14 width, common for recent iOS-first mobile mockups." },
-  { width: 393, kind: "mobile", note: "iPhone 15·16 계열 너비로, 피그마 최신 iPhone 프레임 기준입니다.", noteEn: "iPhone 15 and 16 width, the latest iPhone frame preset in Figma." },
-  { width: 412, kind: "mobile", note: "Pixel 등 큰 화면 안드로이드 기기의 CSS 너비입니다.", noteEn: "The CSS width of large-screen Android phones such as Pixel." },
-  { width: 430, kind: "mobile", note: "iPhone Pro Max·Plus 계열 너비로, 대화면 모바일 대응 시 쓰입니다.", noteEn: "iPhone Pro Max and Plus width, used for large-phone layouts." },
-  { width: 768, kind: "tablet", note: "iPad 세로 화면 너비로, 태블릿 분기점의 대표 기준입니다.", noteEn: "iPad portrait width and the classic tablet breakpoint." },
-  { width: 1024, kind: "tablet", note: "iPad 가로·소형 노트북 너비로, 태블릿과 데스크톱의 경계 기준입니다.", noteEn: "iPad landscape and small-laptop width, the boundary between tablet and desktop." },
-  { width: 1280, kind: "desktop", note: "노트북 화면과 콘텐츠 최대 너비로 많이 쓰는 데스크톱 기준입니다.", noteEn: "A common laptop width and content max-width for desktop layouts." },
-  { width: 1366, kind: "desktop", note: "보급형 노트북의 대표 해상도 너비입니다.", noteEn: "The typical screen width of budget laptops." },
-  { width: 1440, kind: "desktop", note: "맥북·피그마 Desktop 프레임 기본값으로, 데스크톱 시안에서 가장 흔한 기준 중 하나입니다.", noteEn: "MacBook and Figma Desktop frame default, one of the most common desktop mockup widths." },
-  { width: 1536, kind: "desktop", note: "1920 모니터를 윈도우 125% 배율로 볼 때의 실제 CSS 너비입니다.", noteEn: "The real CSS width of a 1920 monitor at 125% Windows scaling." },
-  { width: 1600, kind: "desktop", note: "와이드 노트북·모니터 대응 시 쓰는 중간 데스크톱 기준입니다.", noteEn: "A mid-size desktop base for wide laptops and monitors." },
-  { width: 1920, kind: "desktop", note: "FHD 모니터 너비로, 국내 데스크톱 시안의 표준 기준입니다.", noteEn: "Full HD monitor width and the standard desktop mockup width in Korea." },
-  { width: 2560, kind: "desktop", note: "QHD 모니터 너비로, 대형 화면 대응 시안에서 쓰입니다.", noteEn: "QHD monitor width, used for large-screen mockups." },
+  { width: 320, kind: "mobile", note: "가장 작은 모바일 화면(구형 iPhone SE 등)까지 대응할 때 쓰는 최소 기준입니다.", noteEn: "The smallest mobile width still worth supporting, such as the original iPhone SE.", noteJa: "旧iPhone SEなど、最も小さいモバイル画面まで対応するときの最小基準です。" },
+  { width: 360, kind: "mobile", note: "갤럭시 등 안드로이드 기기의 대표 CSS 너비로, 국내 모바일 시안에서 가장 많이 쓰는 기준입니다.", noteEn: "The most common Android CSS width (Galaxy and others) and the default base for mobile mockups in Korea.", noteJa: "Galaxyなど多くのAndroid端末の代表的なCSS幅です。" },
+  { width: 375, kind: "mobile", note: "iPhone SE·mini 계열 너비로, 모바일 시안의 오랜 표준 아트보드 크기입니다.", noteEn: "iPhone SE and mini width, the long-standing standard artboard size for mobile mockups.", noteJa: "iPhone SE・mini系の幅で、スマホ向けデザインカンプで長く使われてきた標準のアートボードサイズです。" },
+  { width: 390, kind: "mobile", note: "iPhone 12~14 계열 너비로, 최근 iOS 기준 모바일 시안에서 자주 쓰입니다.", noteEn: "iPhone 12 to 14 width, common for recent iOS-first mobile mockups.", noteJa: "iPhone 12〜14系の幅で、最近のiPhone基準のデザインでよく使われます。" },
+  { width: 393, kind: "mobile", note: "iPhone 15·16 계열 너비로, 피그마 최신 iPhone 프레임 기준입니다.", noteEn: "iPhone 15 and 16 width, the latest iPhone frame preset in Figma.", noteJa: "iPhone 15・16系の幅で、Figmaの最新iPhoneフレームの基準です。" },
+  { width: 412, kind: "mobile", note: "Pixel 등 큰 화면 안드로이드 기기의 CSS 너비입니다.", noteEn: "The CSS width of large-screen Android phones such as Pixel.", noteJa: "Pixelなど大画面Android端末のCSS幅です。" },
+  { width: 430, kind: "mobile", note: "iPhone Pro Max·Plus 계열 너비로, 대화면 모바일 대응 시 쓰입니다.", noteEn: "iPhone Pro Max and Plus width, used for large-phone layouts.", noteJa: "iPhone Pro Max・Plus系の幅で、大画面スマホ対応で使います。" },
+  { width: 768, kind: "tablet", note: "iPad 세로 화면 너비로, 태블릿 분기점의 대표 기준입니다.", noteEn: "iPad portrait width and the classic tablet breakpoint.", noteJa: "iPad縦向きの幅で、タブレットのブレークポイントの代表的な基準です。" },
+  { width: 1024, kind: "tablet", note: "iPad 가로·소형 노트북 너비로, 태블릿과 데스크톱의 경계 기준입니다.", noteEn: "iPad landscape and small-laptop width, the boundary between tablet and desktop.", noteJa: "iPad横向き・小型ノートPCの幅で、タブレットとデスクトップの境目の基準です。" },
+  { width: 1280, kind: "desktop", note: "노트북 화면과 콘텐츠 최대 너비로 많이 쓰는 데스크톱 기준입니다.", noteEn: "A common laptop width and content max-width for desktop layouts.", noteJa: "ノートPCの画面やコンテンツの最大幅によく使われるデスクトップの基準です。" },
+  { width: 1366, kind: "desktop", note: "보급형 노트북의 대표 해상도 너비입니다.", noteEn: "The typical screen width of budget laptops.", noteJa: "普及帯ノートPCの代表的な解像度の幅です。" },
+  { width: 1440, kind: "desktop", note: "맥북·피그마 Desktop 프레임 기본값으로, 데스크톱 시안에서 가장 흔한 기준 중 하나입니다.", noteEn: "MacBook and Figma Desktop frame default, one of the most common desktop mockup widths.", noteJa: "MacBookやFigmaのDesktopフレームの初期値で、デスクトップのデザインカンプで最も一般的な基準のひとつです。" },
+  { width: 1536, kind: "desktop", note: "1920 모니터를 윈도우 125% 배율로 볼 때의 실제 CSS 너비입니다.", noteEn: "The real CSS width of a 1920 monitor at 125% Windows scaling.", noteJa: "1920のモニターをWindowsの125%拡大で表示したときの実際のCSS幅です。" },
+  { width: 1600, kind: "desktop", note: "와이드 노트북·모니터 대응 시 쓰는 중간 데스크톱 기준입니다.", noteEn: "A mid-size desktop base for wide laptops and monitors.", noteJa: "ワイドなノートPC・モニター対応で使う中間的なデスクトップ基準です。" },
+  { width: 1920, kind: "desktop", note: "FHD 모니터 너비로, 국내 데스크톱 시안의 표준 기준입니다.", noteEn: "Full HD monitor width and the standard desktop mockup width in Korea.", noteJa: "フルHDモニターの幅で、デスクトップのデザインカンプの標準的な基準です。" },
+  { width: 2560, kind: "desktop", note: "QHD 모니터 너비로, 대형 화면 대응 시안에서 쓰입니다.", noteEn: "QHD monitor width, used for large-screen mockups.", noteJa: "WQHDモニターの幅で、大画面対応のデザインで使われます。" },
 ];
 
 export const PRESET_WIDTHS = [360, 375, 390, 768, 1024, 1280, 1440, 1920];
 
 export const basePath = (w: number) => `/px-to-vw/${w}.html`;
 export const basePathEn = (w: number) => `/en/px-to-vw/${w}.html`;
+export const basePathJa = (w: number) => `/ja/px-to-vw/${w}.html`;
 
 export type GuideCategory = "start" | "vw" | "basics";
 
@@ -271,10 +308,10 @@ export interface Guide {
   tool: { href: string; label: string };
 }
 
-export const GUIDE_CATEGORY: Record<GuideCategory, { ko: string; en: string; desc: { ko: string; en: string } }> = {
-  start: { ko: "시작하기", en: "Getting started", desc: { ko: "변환기를 처음 쓴다면 여기부터", en: "New here? Start with these" } },
-  vw: { ko: "VW 실무", en: "Working with vw", desc: { ko: "시안을 vw로 옮길 때 실제로 부딪히는 문제들", en: "Real problems when turning designs into vw" } },
-  basics: { ko: "CSS 기초", en: "CSS basics", desc: { ko: "단위와 반응형 설계의 기본 개념", en: "Core concepts of units and responsive design" } },
+export const GUIDE_CATEGORY: Record<GuideCategory, Record<Lang, string> & { desc: Record<Lang, string> }> = {
+  start: { ko: "시작하기", en: "Getting started", ja: "はじめに", desc: { ko: "변환기를 처음 쓴다면 여기부터", en: "New here? Start with these", ja: "初めて使うならここから" } },
+  vw: { ko: "VW 실무", en: "Working with vw", ja: "vwの実務", desc: { ko: "시안을 vw로 옮길 때 실제로 부딪히는 문제들", en: "Real problems when turning designs into vw", ja: "デザインをvwに置き換えるときに実際にぶつかる問題" } },
+  basics: { ko: "CSS 기초", en: "CSS basics", ja: "CSSの基礎", desc: { ko: "단위와 반응형 설계의 기본 개념", en: "Core concepts of units and responsive design", ja: "単位とレスポンシブ設計の基本" } },
 };
 
 const VW_TOOL = { href: "/", label: "PX to VW 변환기" };
@@ -308,11 +345,35 @@ export const GUIDES: Record<Lang, Guide[]> = {
     { href: "/en/blog-mobile-first.html", title: "Mobile-First CSS: A Practical Guide", desc: "min-width order, menus, tab bars and mobile forms", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/en/px-to-vw/360.html", label: "360px PX to VW table" } },
     { href: "/en/blog-css-best-practices.html", title: "Responsive CSS Unit Best Practices", desc: "10 rules for rem, em, vw and clamp()", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/en/px-to-rem.html", label: "PX ↔ REM Converter" } },
   ],
+  ja: [
+    { href: "/ja/how-to-use.html", title: "PX to VW変換ツールの使い方", desc: "基準幅の設定からCSS一括変換まで", category: "start", date: "2025-07-13", updated: "2026-11-25", tool: { href: "/ja/", label: "PX to VW 変換ツール" } },
+    { href: "/ja/blog-1440px-conversion.html", title: "1440pxのデザインをvwに変換する方法", desc: "計算式と大きな画面でのサイズ上限", category: "vw", date: "2025-07-22", updated: "2026-11-25", tool: { href: "/ja/px-to-vw/1440.html", label: "1440px基準の変換表" } },
+    { href: "/ja/blog-mobile-font-responsive.html", title: "スマホのフォントサイズ計算方法", desc: "基準幅ごとのvwの式とclamp()", category: "vw", date: "2025-07-23", updated: "2026-11-25", tool: { href: "/ja/clamp-generator.html", label: "CSS Clampジェネレーター" } },
+    { href: "/ja/blog-clamp-vs-vw.html", title: "clamp()とvwの違いと計算方法", desc: "傾き・切片の計算とremを混ぜる理由", category: "vw", date: "2025-07-21", updated: "2026-11-25", tool: { href: "/ja/clamp-generator.html", label: "CSS Clampジェネレーター" } },
+    { href: "/ja/blog-when-not-to-use-vw.html", title: "vwを使ってはいけない6つのケース", desc: "ボーダー・フォント・100vwの横スクロール", category: "vw", date: "2025-07-20", updated: "2026-11-25", tool: { href: "/ja/", label: "PX to VW 変換ツール" } },
+    { href: "/ja/blog-vw-accessibility.html", title: "vw単位とWebアクセシビリティ", desc: "拡大・フォント設定の問題と解決方法", category: "vw", date: "2025-07-24", updated: "2026-11-25", tool: { href: "/ja/px-to-rem.html", label: "PX ↔ REM 変換ツール" } },
+    { href: "/ja/blog-viewport-units.html", title: "CSSビューポート単位の使い方", desc: "vw・vhとsvh・dvh・lvhの違い", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/ja/", label: "PX to VW 変換ツール" } },
+    { href: "/ja/blog-css-units.html", title: "CSS単位の違いと使い分け", desc: "px・rem・em・%・vwからsvh・ch・cqiまで", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/ja/px-to-rem.html", label: "PX ↔ REM 変換ツール" } },
+    { href: "/ja/blog-responsive-design.html", title: "レスポンシブWebデザインの基本", desc: "viewport・メディアクエリ・コンテナクエリ・srcset", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/ja/clamp-generator.html", label: "CSS Clampジェネレーター" } },
+    { href: "/ja/blog-mobile-first.html", title: "モバイルファーストCSS実践ガイド", desc: "min-widthの書き方とモバイルUIパターン", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/ja/px-to-vw/360.html", label: "360px基準の変換表" } },
+    { href: "/ja/blog-css-best-practices.html", title: "レスポンシブCSS単位のベストプラクティス", desc: "rem・em・vw・clampの実務ルール10選", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/ja/px-to-rem.html", label: "PX ↔ REM 変換ツール" } },
+  ],
 };
 
-export const findGuide = (href: string) => [...GUIDES.ko, ...GUIDES.en].find((g) => g.href === href);
+export const findGuide = (href: string) => [...GUIDES.ko, ...GUIDES.en, ...GUIDES.ja].find((g) => g.href === href);
 
-export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+/** 변경 이력. ja가 없는 항목은 일본어 페이지에서 영문으로 표시 */
+export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string; ja?: string }[] }[] = [
+  {
+    version: "v3.9.0",
+    date: "2026.11.25",
+    items: [
+      { ko: "일본어판 공개: 모든 도구·변환표·용지 사이즈·가이드 11편을 일본어로 제공 (/ja/)", en: "Japanese version launched: every tool, chart, paper size page and all 11 guides in Japanese (/ja/)", ja: "日本語版を公開：すべてのツール・変換表・用紙サイズ・ガイド11本を日本語で提供 (/ja/)" },
+      { ko: "상단 언어 버튼을 한국어·English·日本語 선택 메뉴로 변경", en: "The language button is now a menu: Korean, English, Japanese", ja: "言語ボタンを韓国語・English・日本語の選択メニューに変更" },
+      { ko: "레거시 도구의 복사 완료 메시지를 언어에 맞게 표시", en: "Copy confirmations in the older tools now match the page language", ja: "旧ツールのコピー完了メッセージをページの言語で表示" },
+      { ko: "A3 용지 설명 오류 수정 (A 계열은 모두 1:√2 비율)", en: "Fixed the A3 paper note (all A sizes share the 1:√2 ratio)", ja: "A3用紙の説明の誤りを修正 (A判はすべて1:√2の比率)" },
+    ],
+  },
   {
     version: "v3.8.0",
     date: "2026.11.25",

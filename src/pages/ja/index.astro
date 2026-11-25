@@ -1,0 +1,167 @@
+---
+import Base from "../../layouts/Base.astro";
+import VwTool from "../../components/VwTool.astro";
+import { BASES, GUIDES, TOOLS, SITE_URL, basePathJa, toolHref } from "../../data/site";
+
+const faq = [
+  {
+    q: "pxをvwに変換する計算式は?",
+    a: "vw = (変換したいpx ÷ 基準となるビューポート幅) × 100です。たとえば1920px基準のデザインカンプで96pxなら、(96 ÷ 1920) × 100 = 5vwになります。",
+  },
+  {
+    q: "基準幅はいくつに設定すればよいですか?",
+    a: "デザインカンプのアートボードの幅をそのまま入力してください。デスクトップは1920pxや1440px、スマホは360px・375px・390pxがよく使われます。",
+  },
+  {
+    q: "フォントサイズもvwに変換してよいですか?",
+    a: "可能ですが注意が必要です。小さな画面では文字が小さくなりすぎ、大きな画面では大きくなりすぎることがあるため、clamp()で最小・最大のサイズを制限するのがおすすめです。また、vwだけで指定したフォントはブラウザの拡大・縮小がうまく効かず、Webアクセシビリティの面で不利になることがあります。",
+  },
+  {
+    q: "CSSをまとめてvwに変換できますか?",
+    a: "はい。CSS一括変換にコードを貼り付けると、すべてのpxがすぐにvwに置き換わります。@mediaの条件にあるpxはそのまま残し、1pxのボーダーのような小さな値はpxのまま残せます。vwをpxに戻す逆変換にも対応しています。",
+  },
+  {
+    q: "入力した基準幅は次回も残りますか?",
+    a: "はい。基準幅・小数点の桁数・変換オプションはブラウザに自動で保存され、次に開いたときもそのまま使えます。サーバーには送信されません。",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "PX to VW 変換ツール",
+    url: SITE_URL + "/ja/",
+    description: "Figmaなどのデザインカンプのpxをvwに、vwをpxにリアルタイムで変換するvw計算ツールです。CSSの一括変換とSCSS関数も用意しています。",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "All",
+    inLanguage: "ja",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "JPY" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+];
+
+const unitTools = TOOLS.filter((t) => t.group === "units" && t.id !== "vw");
+// Reference charts (most searched first)
+const REFERENCE_IDS = ["screens", "paper", "color-names", "aspect-ratio", "contrast"];
+const referenceTools = REFERENCE_IDS.map((id) => TOOLS.find((t) => t.id === id)).filter((t) => !!t);
+const reading = GUIDES.ja.slice(0, 6);
+---
+
+<Base
+  lang="ja"
+  path="/ja/"
+  title="px vw 変換ツール|vw 計算をリアルタイムで・CSS一括変換にも対応"
+  description="pxをvwにリアルタイム変換する無料のvw計算ツール。Figmaのデザインカンプのpxをvwに、vwをpxに変換できます。1920・1440・375・360などの基準幅プリセット、CSSの一括変換、SCSS関数までまとめて使えます。"
+  keywords="px vw 変換, vw 計算, px to vw, vw px 変換, vw 計算ツール, vw 変換, レスポンシブ CSS 単位, Figma vw, 1440px vw 変換, 375px vw"
+  jsonLd={jsonLd}
+  active="vw"
+>
+  <div class="page-hero">
+    <p class="eyebrow">vw 計算ツール</p>
+    <h1>PX to VW 変換ツール</h1>
+    <p>デザインカンプのpxを入力すると、すぐにvwに変換します。基準幅と設定は自動で保存されます。</p>
+  </div>
+
+  <VwTool lang="ja" />
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>基準幅別 px→vw 変換表</h2>
+      <p>よく使うデザインカンプの幅ごとに、pxが何vwになるかをまとめた表です。</p>
+      <div class="chip-row">
+        {BASES.map((b) => <a class="chip" href={basePathJa(b.width)}>{b.width}px</a>)}
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>ほかの単位変換ツール</h2>
+      <div class="link-grid">
+        {
+          unitTools.map((t) => (
+            <a class="link-card" href={toolHref(t, "ja")}>
+              <strong>{t.label.ja}</strong>
+              <span>{t.desc.ja}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>デザイン・コーディングの早見表</h2>
+      <p>作業中によく調べるサイズやカラーコードを表にまとめました。</p>
+      <div class="link-grid">
+        {
+          referenceTools.map((t) => (
+            <a class="link-card" href={toolHref(t, "ja")}>
+              <strong>{t.label.ja}</strong>
+              <span>{t.desc.ja}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>px→vw変換ガイド</h2>
+      <p>
+        スマホからウルトラワイドモニターまで画面サイズが多様になり、画面幅に比例する<strong>vw(Viewport Width)</strong>はレスポンシブWebの基本的な単位になりました。
+        このpx vw変換ツールは、デザインカンプのpxを基準幅に合わせてvwに変換し、反対にvwをpxに戻す逆変換もできます。
+      </p>
+      <h3>1. vwとは?</h3>
+      <p>
+        1vwはブラウザの画面幅の1%です。画面幅が1000pxなら1vwは10px、500pxに縮めば5pxになります。そのため、メディアクエリをいくつも書かなくても、要素が画面サイズに比例して大きく・小さくなります。
+      </p>
+      <h3>2. px→vwの計算式</h3>
+      <p>
+        <code>vw = px ÷ 基準幅 × 100</code>です。1920pxのデザインカンプの24pxは24 ÷ 1920 × 100 = 1.25vw、375pxのスマホ用デザインの16pxは16 ÷ 375 × 100 ≈ 4.267vwです。逆に
+        <code>px = vw × 基準幅 ÷ 100</code>でvwをpxに戻せます。
+      </p>
+      <h3>3. 使い方</h3>
+      <ol>
+        <li><strong>基準幅</strong>にデザインカンプのアートボードの幅(例:1920、1440、375)を入力するか、プリセットを選びます。</li>
+        <li><strong>PX → VW</strong>の欄に値を入力すると、すぐに結果が表示されます。結果をクリックするとコピーできます。</li>
+        <li>複数の値をまとめて変換するときは、<strong>CSS一括変換</strong>にコードを貼り付けてください。</li>
+      </ol>
+      <h3>4. 実務のコツ</h3>
+      <ul>
+        <li>ボーダーや影のような1〜2px程度の細い値は、pxのままのほうが画面でくっきり表示されます。「1px以下はpxのまま」オプションをオンにしておきましょう。</li>
+        <li>フォントはvwだけで指定せず、<a href="/ja/clamp-generator.html">clamp() ジェネレーター</a>で最小・最大のサイズも一緒に指定しましょう。</li>
+        <li>@mediaの条件にあるpxは画面幅の基準なので、vwに変換してはいけません。一括変換ではこの部分を自動でスキップします。</li>
+      </ul>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>よくある質問</h2>
+      {
+        faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    {
+      reading.length > 0 && (
+        <section class="card doc-block">
+          <h2>あわせて読みたい</h2>
+          <div class="link-grid">
+            {reading.map((g) => (
+              <a class="link-card" href={g.href}>
+                <strong>{g.title}</strong>
+                <span>{g.desc}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</Base>

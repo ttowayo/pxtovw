@@ -26,8 +26,9 @@ export default {
       if (await asset(env, url, `${path}.html`)) return redirect(url, `${path}.html`);
     }
 
-    // 없는 페이지: 404 상태 코드로 404.html 응답 (/en/ 아래는 영문 404)
-    const notFoundPath = path === "/en" || path.startsWith("/en/") ? "/en/404.html" : "/404.html";
+    // 없는 페이지: 404 상태 코드로 404.html 응답 (/en/·/ja/ 아래는 그 언어의 404)
+    const lang = path.match(/^\/(en|ja)(\/|$)/)?.[1];
+    const notFoundPath = lang ? `/${lang}/404.html` : "/404.html";
     const notFound = await env.ASSETS.fetch(new URL(notFoundPath, url));
     return new Response(notFound.body, { status: 404, headers: notFound.headers });
   },

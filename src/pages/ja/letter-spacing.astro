@@ -1,0 +1,13 @@
+---
+import Base from "../../layouts/Base.astro";
+import LetterSpacingTool from "../../components/LetterSpacingTool.astro";
+import head from "../../legacy/ja/letter-spacing.head.html?raw";
+import info from "../../legacy/ja/letter-spacing.info.html?raw";
+---
+
+<Base lang="ja" path="/ja/letter-spacing.html" rawHead={head} active="letter-spacing" h1="文字間隔 変換ツール(Letter Spacing)" lead="px・Figmaの%・Photoshopのトラッキングを入力すると、すぐにCSSのem・pxに変換します。">
+  <LetterSpacingTool lang="ja" />
+  <div class="doc">
+    <Fragment set:html={info} />
+  </div>
+</Base>

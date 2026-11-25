@@ -71,10 +71,39 @@ const t = {
     copied: "Copied",
     inPlaceholder: ".title {\n  font-size: 48px;\n  margin-bottom: 24px;\n  padding: 16px 32px;\n  border: 1px solid #ddd;\n}",
   },
+  ja: {
+    base: "基準幅",
+    baseHint: "デザインカンプ(アートボード)の幅",
+    decimals: "小数点",
+    unit: "単位を付ける",
+    pxToVw: "PX → VW",
+    vwToPx: "VW → PX",
+    round: "整数に四捨五入",
+    clickCopy: "クリックでコピー",
+    quick: "よく使う値",
+    quickSub: "クリックするとvwの値をコピーします。",
+    bulk: "CSS一括変換",
+    bulkSub: "CSSを貼り付けると、すべての値をその場で変換します。@mediaの条件はそのまま残ります。",
+    keep1: "1px以下はpxのまま",
+    comment: "元の値をコメントで残す",
+    only: "変換したプロパティだけ残す",
+    input: "入力",
+    output: "結果",
+    copyResult: "結果をコピー",
+    clear: "クリア",
+    sample: "サンプルを入れる",
+    share: "リンクをコピー",
+    snippet: "SCSS・CSSで直接計算する",
+    snippetSub: "基準幅を反映した関数です。プロジェクトに貼り付けて使ってください。",
+    copy: "コピー",
+    copied: "コピーしました",
+    inPlaceholder: ".title {\n  font-size: 48px;\n  margin-bottom: 24px;\n  padding: 16px 32px;\n  border: 1px solid #ddd;\n}",
+  },
 }[lang];
+const usage = { ko: "사용", en: "Usage", ja: "使い方" }[lang];
 ---
 
-<section class="vt" data-vt data-base={base} data-fixed={fixedBase ? "1" : undefined} data-copied={t.copied} data-usage={lang === "ko" ? "사용" : "Usage"}>
+<section class="vt" data-vt data-base={base} data-fixed={fixedBase ? "1" : undefined} data-copied={t.copied} data-usage={usage}>
   <div class="card vt-settings">
     <div class="vt-base">
       <label class="vt-label" for="vt-base">{t.base}</label>

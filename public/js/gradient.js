@@ -152,7 +152,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const text = codeResult.textContent;
     navigator.clipboard.writeText(text).then(() => {
       const originalText = this.textContent;
-      this.textContent = "✅ Copied!";
+      this.textContent = ({ ko: "✅ 복사됨", ja: "✅ コピーしました" })[document.documentElement.lang] ?? "✅ Copied!";
       setTimeout(() => {
         this.textContent = originalText;
       }, 1500);

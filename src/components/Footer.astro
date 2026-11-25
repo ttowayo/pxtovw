@@ -1,12 +1,12 @@
 ---
-import { TOOLS, GUIDES, GROUP_LABEL, VERSION, toolHref, type Lang } from "../data/site";
+import { TOOLS, GUIDES, GROUP_LABEL, LANG_PREFIX, VERSION, toolHref, type Lang } from "../data/site";
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const p = lang === "ko" ? "" : "/en";
+const p = LANG_PREFIX[lang];
 
 const t = {
   ko: {
@@ -35,6 +35,19 @@ const t = {
     changelog: "Release notes",
     tools: "Layout · Style",
   },
+  ja: {
+    tagline: "Webデザイナーとフロントエンド開発者のための無料CSS単位変換ツールです。",
+    disclaimer: "変換結果はすべて参考値です。実際に使う前に必ずご確認ください。",
+    guides: "ガイド",
+    allGuides: "すべてのガイド →",
+    info: "サイト情報",
+    about: "このサイトについて",
+    privacy: "プライバシーポリシー",
+    terms: "利用規約",
+    contact: "お問い合わせ",
+    changelog: "更新履歴",
+    tools: "レイアウト・スタイル",
+  },
 }[lang];
 
 const units = TOOLS.filter((tool) => tool.group === "units");
@@ -44,7 +57,7 @@ const others = TOOLS.filter((tool) => tool.group !== "units");
 <footer class="site-footer">
   <div class="sf-inner">
     <div class="sf-brand">
-      <a href={lang === "ko" ? "/" : "/en/"} class="sh-logo">
+      <a href={`${p}/`} class="sh-logo">
         <img class="sh-logo-mark" src="/favicon.svg" width="28" height="28" alt="" />
         <span class="sh-logo-text">PX to VW</span>
       </a>

@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import { versionAssets } from "../../lib/assets";
+import head from "../../legacy/ja/divider-generator.head.html?raw";
+import body from "../../legacy/ja/divider-generator.body.html?raw";
+---
+
+<Base lang="ja" path="/ja/divider-generator.html" rawHead={head} legacyCss active="divider" h1="SVGセクション区切りジェネレーター" lead="波線や曲線のセクション区切りをSVGコードで作成できます。">
+  <Fragment set:html={versionAssets(body)} />
+</Base>

@@ -1,0 +1,156 @@
+<title>CSS 圧縮・整形ツール | CSS Minifier & Beautifier オンライン</title>
+    <link rel="canonical" href="https://pxtovw.co.kr/ja/css-tools.html" />
+    <meta name="title" content="CSS 圧縮・整形ツール | 無料のオンライン CSS Minifier" />
+    <meta
+      name="description"
+      content="CSSを貼り付けるだけで、コメントや余分な空白を取り除いて1行に圧縮(Minify)したり、読みやすいインデントで整形(Beautify)したりできる無料オンラインツールです。サイト表示の高速化にも役立ちます。"
+    />
+    <meta
+      name="keywords"
+      content="CSS 圧縮, CSS 整形, CSS Minify, CSS Minifier, CSS 整形 オンライン, CSS 圧縮 オンライン, CSS フォーマッター, CSS Beautifier, CSS 最適化"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="CSS 圧縮・整形ツール | CSS Minifier & Beautifier"
+    />
+    <meta
+      property="og:site_name"
+      content="PX to VW 変換ツール - レスポンシブWeb制作ツール"
+    />
+    <meta
+      property="og:description"
+      content="本番用にCSSを圧縮したり、読みやすく整形したりをワンクリックで。結果をそのままプロジェクトにコピーできます。"
+    />
+    <meta property="og:url" content="https://pxtovw.co.kr/ja/css-tools.html" />
+    <meta property="og:image" content="https://pxtovw.co.kr/img/og-v3.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CSS 圧縮・整形ツール" />
+    <meta
+      name="twitter:description"
+      content="CSSを圧縮・整形するいちばん手軽な方法。"
+    />
+    <meta name="twitter:image" content="https://pxtovw.co.kr/img/og-v3.png" />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="PX TO VW" />
+    <style>
+      .css-tool-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .textarea-container {
+        position: relative;
+      }
+      textarea#css-input {
+        width: 100%;
+        height: 250px;
+        padding: 15px;
+        border: 1.5px solid #ddd;
+        border-radius: 12px;
+        font-family: monospace;
+        font-size: 14px;
+        resize: vertical;
+        background: #fdfdfd;
+      }
+      .tool-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin: 10px 0;
+      }
+      .tool-actions button {
+        padding: 12px 25px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+        transition: all 0.2s;
+        font-size: 15px;
+      }
+      .btn-minify {
+        background: #212529;
+        color: #fff;
+      }
+      .btn-format {
+        background: #2563eb;
+        color: #fff;
+      }
+      .btn-minify:hover {
+        background: #000;
+      }
+      .btn-format:hover {
+        background: #1971c2;
+      }
+      .output-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .output-header h3 {
+        font-size: 16px;
+        margin: 0;
+        color: #333;
+      }
+      textarea#css-output {
+        width: 100%;
+        height: 250px;
+        padding: 15px;
+        border: 1.5px solid #eee;
+        border-radius: 12px;
+        font-family: monospace;
+        font-size: 14px;
+        background: #f8f9fa;
+        resize: vertical;
+      }
+      textarea#css-input:focus,
+      textarea#css-output:focus {
+        background: #fff;
+        box-shadow: inset 0 0 0 2px #2563eb;
+      }
+      textarea::-webkit-scrollbar {
+        width: 8px;
+      }
+      textarea::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      textarea::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 4px;
+      }
+      textarea::-webkit-scrollbar-thumb:hover {
+        background: #bbb;
+      }
+      .card-header button:hover {
+        background: #f1f1f1 !important;
+        border-color: #adb5bd !important;
+      }
+      #copy-output-btn:hover {
+        background: #1971c2 !important;
+        transform: translateY(-2px);
+      }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CSS 圧縮・整形ツール",
+        "url": "https://pxtovw.co.kr/ja/css-tools.html",
+        "description": "CSSを1行に圧縮(Minify)したり、統一されたインデントと改行で読みやすく整形(Beautify)したりできる無料のオンラインツールです。",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "inLanguage": "ja",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://pxtovw.co.kr/ja/" },
+          { "@type": "ListItem", "position": 2, "name": "CSS 圧縮・整形ツール", "item": "https://pxtovw.co.kr/ja/css-tools.html" }
+        ]
+      }
+    </script>

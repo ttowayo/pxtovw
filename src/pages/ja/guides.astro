@@ -1,0 +1,18 @@
+---
+import Base from "../../layouts/Base.astro";
+import GuideList from "../../components/GuideList.astro";
+---
+
+<Base
+  lang="ja"
+  path="/ja/guides.html"
+  title="CSS単位・レスポンシブデザインのガイド | PX to VW"
+  description="px・vw・rem・clamp()を使ったレスポンシブCSSの実践ガイド。vwを使うべき場面、文字サイズの可変設定、アクセシビリティまで解説します。"
+  active="guides"
+>
+  <div class="page-hero">
+    <h1>ガイド</h1>
+    <p>デザインカンプをレスポンシブなコードにするためのCSS単位の実践メモです。</p>
+  </div>
+  <GuideList lang="ja" />
+</Base>

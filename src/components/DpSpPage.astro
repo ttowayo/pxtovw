@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { SITE_URL, type Lang } from "../data/site";
+import { LANG_PREFIX, SITE_URL, type Lang } from "../data/site";
 import { fmt } from "../lib/vw";
 import { DENSITY_BUCKETS, dpToPx, pxToDp } from "../lib/density";
 
@@ -9,8 +9,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const ko = lang === "ko";
-const p = ko ? "" : "/en";
+const p = LANG_PREFIX[lang];
 const path = `${p}/dp-sp.html`;
 
 const DP_VALUES = [4, 8, 12, 16, 20, 24, 32, 36, 40, 48, 56, 64, 72, 80, 96, 108, 120];
@@ -139,15 +138,76 @@ const c = {
       { href: "/en/px-to-vw/360.html", title: "360px VW Table", desc: "px → vw for the common Android width" },
     ],
   },
+  ja: {
+    title: "dp px 変換ツール｜Androidのdp・spをピクセルに（密度別の換算表）",
+    description:
+      "Androidのdp・spをpxに、pxをdpにすぐ変換できます。mdpi・hdpi・xhdpi・xxhdpi・xxxhdpiの密度バケット別dp → px換算表、計算式(px = dp × dpi ÷ 160)、spとdpの違いもまとめました。",
+    keywords: "dp px 変換, sp px 変換, dp to px, android dp, dp 計算, density independent pixel, xxhdpi px, xhdpi dpi, dp sp 違い, android 単位 変換",
+    eyebrow: "dp · sp ↔ px",
+    h1: "DP·SP ↔ PX 変換",
+    lead: "Android向けデザインのdp値を、選んだ密度バケットの物理ピクセルに変換します。結果をクリックするとコピーできます。",
+    appDesc: "Androidのdp・spを密度バケット別のピクセルに、ピクセルをdpに変換するツールです。",
+    home: "PX to VW 変換ツール",
+    density: "密度バケット",
+    densityHint: "端末が属するdpiバケット。わからなければ、多くのスマートフォンはxhdpi〜xxhdpiです",
+    toPx: "DP·SP → PX",
+    toPxSub: "デザインのdp値を物理ピクセルに",
+    toDp: "PX → DP·SP",
+    toDpSub: "物理ピクセルをAndroidのdpに",
+    copy: "コピー",
+    copied: "コピーしました",
+    dpTable: "密度バケット別 dp → px 換算表",
+    dpTableSub: "よく使うdp値を、各密度バケットのピクセル数に換算した表です。",
+    colDp: "dp",
+    bucketTable: "密度バケット一覧",
+    bucketSub: "Androidは画面密度を6つのバケットに分け、mdpi(160dpi)を基準の1xとしています。",
+    colBucket: "バケット",
+    colDpi: "dpi",
+    colScale: "倍率",
+    colUse: "主な用途",
+    formula: "dp px 変換の計算式",
+    formulaBody: [
+      "dp(density-independent pixel)は、画面密度に関係なく同じ大きさに見えるようにするAndroidの単位です。mdpi(160dpi)の画面では1dp = 1pxで、密度が高いほど同じdpがより多くの物理ピクセルを占めます。",
+      "px = dp × dpi ÷ 160 = dp × 倍率。逆にdp = px ÷ 倍率です。Androidのリソースはこの倍率に合わせ、mdpiの原寸に対してhdpiは1.5倍、xhdpiは2倍のサイズの画像を用意します。",
+    ],
+    formulas: ["px = dp × (dpi ÷ 160)", "dp = px ÷ (dpi ÷ 160)", "例: 48dp @ xxhdpi(480dpi) = 48 × 3 = 144px"],
+    formulaExample: "例：Androidで推奨されるタッチ領域の最小サイズは48dpです。xxhdpi(480dpi、3x)の端末では48 × 3 = 144px、xhdpi(320dpi、2x)の端末では96pxで描画されます。",
+    spTitle: "spとdpの違い",
+    spBody: [
+      "sp(scalable pixel)もdpと同じ大きさから始まりますが、ユーザーがシステムのフォントサイズを大きくすると一緒に大きくなります。そのため<strong>文字サイズにはsp、アイコン・余白・線の太さにはdp</strong>を使います。変換の数値そのものはdpとまったく同じなので、このツールでは同じ値として計算します。",
+      "WebのCSS pxとAndroidのdpは、ほぼ同じ考え方の単位です。どちらも密度を補正した論理ピクセルだからです。CSS pxはブラウザ基準、dpはAndroid基準という違いはありますが、Android向けデザインのdpをWebのpxに移すときは、値をそのまま使えます。",
+    ],
+    tipsTitle: "実務で知っておきたいこと",
+    tips: [
+      "FigmaのAndroidフレームの数値は、ほとんどがdpです。デザインが360dp幅なら、Webの360px幅と同じ意味だと考えて問題ありません。",
+      "iOSのpt(point)とAndroidのdpはどちらも密度補正の単位なので、1pt ≈ 1dpです。ただしiOSのptは印刷のポイント(1/72インチ)ではなく、画面上の論理単位である点に注意してください。印刷用のpt ↔ px変換はPT ↔ PX 変換ツールを使ってください。",
+      "物理ピクセルがどうしても必要な場合（スクリーンショット、画像アセットのサイズ）だけpxに変換し、レイアウトの数値はdpのまま扱うのがAndroid開発の標準です。",
+    ],
+    faqTitle: "よくある質問",
+    faq: [
+      { q: "48dpは何pxですか？", a: "密度によって変わります。mdpi(160dpi)では48px、hdpi(240dpi)では72px、xhdpi(320dpi)では96px、xxhdpi(480dpi)では144px、xxxhdpi(640dpi)では192pxです。" },
+      { q: "dpとpxの違いは何ですか？", a: "pxは画面の物理ピクセル数で、dpは密度を補正した論理単位です。同じ48dpでも、低密度の端末では48px、高密度の端末では144pxのように、端末ごとに物理ピクセル数が変わります。" },
+      { q: "spとdpはどちらを使えばよいですか？", a: "文字サイズにはsp、それ以外（アイコン、余白、線）にはdpを使います。spはユーザーのフォントサイズ設定に合わせて大きくなるためアクセシビリティに優れ、dpは設定に関係なく一定です。" },
+      { q: "AndroidのdpをCSSのpxに置き換えてもよいですか？", a: "はい、値をそのまま使えます。CSS pxも密度を補正した論理ピクセルで、Androidのdpと同じ考え方です。Webのレスポンシブ対応では、さらにvwやremに変換するのが一般的です。" },
+      { q: "xxhdpiのdpiはいくつですか？", a: "480dpiで、倍率は3xです。mdpi(160dpi)が1xの基準なので、px = dp × 3で計算します。最近のPixelやGalaxy Sシリーズなどのハイエンド機は、xxhdpiの画面を採用していることが多いです。" },
+    ],
+    related: "あわせて使いたいツール",
+    links: [
+      { href: "/ja/pt-to-px.html", title: "PT ↔ PX 変換", desc: "フォントサイズのポイントをピクセルに" },
+      { href: "/ja/px-to-cm.html", title: "ピクセル ↔ cm 変換", desc: "DPIでpxをcm・mm・インチに" },
+      { href: "/ja/screen-sizes.html", title: "画面サイズ一覧", desc: "iPhone・Android・iPadのビューポート" },
+      { href: "/ja/px-to-vw/360.html", title: "360px基準の換算表", desc: "Androidの代表的な幅でpx → vw" },
+    ],
+  },
 }[lang];
 
 const bucketUse = {
-  ldpi: { ko: "구형·저사양 기기", en: "Old, low-end devices" },
-  mdpi: { ko: "기준 해상도 · 에뮬레이터", en: "Baseline, emulators" },
-  hdpi: { ko: "소형·웨어러블", en: "Small devices, wearables" },
-  xhdpi: { ko: "중급 스마트폰", en: "Mid-range phones" },
-  xxhdpi: { ko: "플래그십 스마트폰", en: "Flagship phones" },
-  xxxhdpi: { ko: "초고해상도 (신형 플래그십)", en: "Ultra-high-res (new flagships)" },
+  ldpi: { ko: "구형·저사양 기기", en: "Old, low-end devices", ja: "旧型・ローエンド端末" },
+  mdpi: { ko: "기준 해상도 · 에뮬레이터", en: "Baseline, emulators", ja: "基準解像度・エミュレーター" },
+  hdpi: { ko: "소형·웨어러블", en: "Small devices, wearables", ja: "小型端末・ウェアラブル" },
+  xhdpi: { ko: "중급 스마트폰", en: "Mid-range phones", ja: "ミドルレンジのスマートフォン" },
+  xxhdpi: { ko: "플래그십 스마트폰", en: "Flagship phones", ja: "ハイエンドのスマートフォン" },
+  xxxhdpi: { ko: "초고해상도 (신형 플래그십)", en: "Ultra-high-res (new flagships)", ja: "超高解像度（最新のハイエンド機）" },
 };
 
 const jsonLd = [
@@ -159,7 +219,7 @@ const jsonLd = [
     description: c.appDesc,
     applicationCategory: "DeveloperApplication",
     operatingSystem: "All",
-    offers: { "@type": "Offer", price: "0", priceCurrency: ko ? "KRW" : "USD" },
+    offers: { "@type": "Offer", price: "0", priceCurrency: { ko: "KRW", en: "USD", ja: "JPY" }[lang] },
   },
   {
     "@context": "https://schema.org",
@@ -170,7 +230,7 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + (ko ? "/" : "/en/") },
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + p + "/" },
       { "@type": "ListItem", position: 2, name: c.h1, item: SITE_URL + path },
     ],
   },
@@ -183,7 +243,6 @@ const jsonLd = [
   title={c.title}
   description={c.description}
   keywords={c.keywords}
-  alternate={{ ko: "/dp-sp.html", en: "/en/dp-sp.html" }}
   jsonLd={jsonLd}
   active="dp-sp"
 >

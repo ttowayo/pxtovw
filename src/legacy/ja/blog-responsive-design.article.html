@@ -1,0 +1,323 @@
+<p>レスポンシブWebデザインは、2010年にEthan MarcotteがA List Apartで発表した記事の中で、可変グリッド・可変画像・メディアクエリの3つの要素として定義されました。この記事では、その3要素とviewportの設定に加えて、2026年時点で主要ブラウザがすべて対応している範囲構文のメディアクエリ、コンテナクエリ、<code>srcset</code>・<code>sizes</code>、<code>clamp()</code>まで、レスポンシブWebを作るための道具をサンプルコードとともに整理します。小さな画面からスタイルを積み上げていく書き方の順序とモバイルのUIパターンは、<a href="/ja/blog-mobile-first.html">モバイルファーストCSS実践ガイド</a>で別に扱います。</p>
+
+      <h2>1. レスポンシブWebの3要素</h2>
+
+      <p>レスポンシブWebデザイン（Responsive Web Design、RWD）は、1つのHTMLとCSSが画面幅に合わせてレイアウトを変える手法です。Marcotteが示した3要素は今もそのまま有効で、その後に登場したCSSの機能の多くは、この3要素をより簡単に実装するための道具です。</p>
+
+      <ul>
+        <li><strong>可変グリッド</strong>：列幅を固定のpxではなく比率（%、<code>fr</code>）で決め、画面幅に応じて伸び縮みさせます。現在はCSS GridとFlexboxがこの役割を担います。</li>
+        <li><strong>可変画像</strong>：画像が親要素より大きくならないようにし、画面サイズに合ったファイルを選んで読み込ませます（<code>srcset</code>、<code>sizes</code>、<code>&lt;picture&gt;</code>）。</li>
+        <li><strong>メディアクエリ</strong>：画面幅、入力方法、ユーザー設定といった条件に応じてスタイルを切り替えます。</li>
+      </ul>
+
+      <p>ここに、コンポーネントが置かれた領域の幅に反応する<strong>コンテナクエリ</strong>と、メディアクエリなしで文字サイズをなめらかに変える<strong>clamp()</strong>を加えたものが、2026年のレスポンシブの道具箱です。</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">レスポンシブとアダプティブ</p><p><strong>レスポンシブ（Responsive）</strong>：1つのコードが画面幅に応じて連続的にレイアウトを変える<br>
+        <strong>アダプティブ（Adaptive）</strong>：いくつかの固定幅レイアウトをあらかじめ用意し、画面（または端末）に合うものを選んで表示する</p></aside>
+
+      <h2>2. viewportメタタグ</h2>
+
+      <p>モバイルブラウザは、viewportメタタグがないとページを約980px幅で描画し、それを画面に合わせて縮小して表示します。この状態では360pxのスマートフォンでも画面幅が980pxと認識され、メディアクエリが意図どおりに動かないため、すべてのレスポンシブページの<code>&lt;head&gt;</code>にはまず次の1行が必要です。</p>
+
+      <pre class="code"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></pre>
+
+      <aside class="callout callout-warning"><p class="callout-title">拡大を禁止する設定は入れないでください</p><p><code>user-scalable=no</code>や<code>maximum-scale=1</code>を追加すると、ロービジョンのユーザーがピンチ操作で画面を拡大できなくなり、アクセシビリティ違反（WCAG 1.4.4 テキストのサイズ変更）になります。入力欄をタップしたときに画面が拡大される問題は、入力欄の文字サイズを16px以上にすることで解決してください。iPhone下部のホームインジケーター領域まで画面を使う<code>viewport-fit=cover</code>の設定は、<a href="/ja/blog-mobile-first.html">モバイルファーストガイド</a>の下部タブバーの節で扱います。</p></aside>
+
+      <h2>3. メディアクエリの構文</h2>
+
+      <p>メディアクエリは、条件に合うときだけ内側のCSSを適用します。メディアクエリはセレクタの詳細度を上げないため、詳細度が同じなら後に書いたルールが優先されます。</p>
+
+      <h3>3.1 基本の形</h3>
+
+      <p>メディアタイプと条件を<code>and</code>でつなぐ形で、メディアタイプを省略すると<code>all</code>として扱われます。次の例は、画面幅が768px以上のときだけ文字を大きくします。</p>
+
+      <pre class="code"><code>@media [メディアタイプ] and (条件) {
+  /* CSSルール */
+}
+
+/* 例：768px以上でのみ適用 */
+@media (width &gt;= 768px) {
+  .element {
+    font-size: 1.125rem;
+  }
+}</code></pre>
+
+      <h3>3.2 メディアタイプ</h3>
+
+      <ul>
+        <li><strong>all</strong>：すべての機器（省略時のデフォルト）</li>
+        <li><strong>screen</strong>：パソコン、タブレット、スマートフォンの画面</li>
+        <li><strong>print</strong>：印刷と印刷プレビュー</li>
+        <li><strong>speech</strong>：仕様にはありますが、主要ブラウザやスクリーンリーダーは対応していません。スクリーンリーダーはscreenのスタイルをそのまま読み上げるため、実務ではall・screen・printだけで十分です。</li>
+      </ul>
+
+      <h3>3.3 範囲構文</h3>
+
+      <p>従来の書き方である<code>max-width: 768px</code>と<code>min-width: 768px</code>は、どちらも768pxを含むため、ちょうど768pxで2つのルールが重なります。これを避けるために767pxと書くと、ブラウザのズームや高倍率の画面で767.5pxのような小数の幅がどちらにも属さない隙間が生まれます。比較演算子を使う範囲構文なら境界を正確に表現でき、2023年から主要ブラウザがすべて対応しています。</p>
+
+      <pre class="code"><code>/* 従来の書き方：768pxで2つのルールが重なる */
+@media (max-width: 768px) { }
+@media (min-width: 768px) { }
+
+/* 範囲構文：境界が明確 */
+@media (width &lt; 768px) { }            /* 768px未満 */
+@media (width &gt;= 768px) { }           /* 768px以上 */
+@media (768px &lt;= width &lt; 1024px) { }  /* 768px以上1024px未満 */
+@media (height &lt; 600px) { }           /* 高さが低い画面（横向きのスマートフォンなど） */</code></pre>
+
+      <h3>3.4 入力方法：hoverとpointer</h3>
+
+      <p>画面幅だけでは、マウスを使っているのか指で操作しているのかはわかりません。幅の広いタブレットもタッチ端末ですし、タッチ端末では<code>:hover</code>のスタイルが一度タップしたあとも残ったままになることがよくあります。<code>hover</code>と<code>pointer</code>の特性を使えば、入力方法に合わせてスタイルを分けられます。</p>
+
+      <pre class="code"><code>/* マウスのような精密なポインターがあり、hoverできる環境でのみ */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    background: #1565c0;
+  }
+}
+
+/* 指のような精度の低いポインター：タッチ領域を広げる */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+  }
+}</code></pre>
+
+      <h3>3.5 ユーザー設定と画面の特性</h3>
+
+      <p>OSでユーザーが選んだ設定にも反応できます。特に<code>prefers-reduced-motion</code>は、動きによってめまいを感じるユーザーのためにアニメーションを減らすときに使うので、画面遷移のエフェクトがあるサイトなら必ず入れておきましょう。</p>
+
+      <pre class="code"><code>/* ダークモード */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --text: #e8e8e8;
+  }
+}
+
+/* 動きを減らす */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 画面の向き */
+@media (orientation: landscape) { }
+
+/* 高解像度ディスプレイ */
+@media (resolution &gt;= 2dppx) { }</code></pre>
+
+      <h2>4. ブレークポイントの決め方</h2>
+
+      <p>ブレークポイントは、特定の端末リストではなく、コンテンツの見た目が崩れ始める地点を基準に決めます。ブラウザのウィンドウをゆっくり広げながら、1行の文字数が長くなりすぎたり、カード間の余白が大きくなりすぎたりする幅を探し、そのあたりをブレークポイントにすれば十分です。出発点が必要なら、次のようにメディアクエリのない基本スタイルを最も狭い画面用にし、幅が広がったときだけルールを追加する構成が管理しやすいでしょう。</p>
+
+      <pre class="code"><code>/* 基本：最も狭い画面（メディアクエリなし） */
+.page { padding: 1rem; }
+
+@media (width &gt;= 768px)  { /* タブレット以上 */ }
+@media (width &gt;= 1024px) { /* デスクトップ以上 */ }
+@media (width &gt;= 1440px) { /* 大きなデスクトップ */ }</code></pre>
+
+      <p>メディアクエリの<code>em</code>はユーザーのブラウザの標準フォントサイズを基準に計算されるため、<code>(width &gt;= 48em)</code>のように書くと、ユーザーが標準フォントを大きくしたときにレイアウトも1段階狭い画面用に切り替わります。初期設定（16px）では48emは768pxと同じです。このように小さな画面から積み上げていく書き方の順序とその理由は、<a href="/ja/blog-mobile-first.html">モバイルファーストCSS実践ガイド</a>で詳しく説明しています。</p>
+
+      <h2>5. メディアクエリを使わないレイアウト</h2>
+
+      <p>カード一覧のように「スペースがあれば複数並べ、なければ1つずつ」配置するレイアウトは、メディアクエリなしでも作れます。ブレークポイントをいちいち決める必要がなく、サイドバーの中のような狭い領域に入れても自動で収まります。</p>
+
+      <h3>5.1 Gridのauto-fitとminmax()</h3>
+
+      <p>各セルが最低300pxを確保できるだけ列を作り、余ったスペースは均等に分けます。<code>min(300px, 100%)</code>で囲んでおかないと、コンテナが300pxより狭いとき（320pxの画面で左右の余白が1remなら288px）に横スクロールが発生します。</p>
+
+      <pre class="code"><code>.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 1rem;
+}</code></pre>
+
+      <h3>5.2 Flexboxのflex-basis</h3>
+
+      <p>Flexboxでは<code>flex-basis</code>が同じ役割を果たします。2つ並べられるスペース（300px × 2 + 間隔16px = 約616px）がなければ自動的に1行に1つずつ配置されるので、メディアクエリは不要です。動きは<a href="/ja/flexbox-visualizer.html">Flexboxレイアウト可視化ツール</a>で実際に確かめてみてください。</p>
+
+      <pre class="code"><code>.flex-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.flex-item {
+  flex: 1 1 300px;  /* 基準300px、スペースに応じて伸び縮みする */
+  min-width: 0;     /* 長い単語やコードが項目を押し広げないように */
+}</code></pre>
+
+      <h3>5.3 列数を明示するとき</h3>
+
+      <p>デザインカンプで「タブレットは2列、デスクトップは3列」のように列数が決まっている場合は、メディアクエリで明示します。デフォルトは1列なので、広い画面用のルールだけを追加すれば済みます。セルの構成は<a href="/ja/grid-generator.html">Gridレイアウトジェネレーター</a>で事前に確認できます。</p>
+
+      <pre class="code"><code>.card-grid-fixed {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (width &gt;= 768px) {
+  .card-grid-fixed { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (width &gt;= 1024px) {
+  .card-grid-fixed { grid-template-columns: repeat(3, 1fr); }
+}</code></pre>
+
+      <h2>6. コンテナクエリ</h2>
+
+      <p>メディアクエリは画面全体の幅を基準にします。そのため、同じカードを広い本文と狭いサイドバーの両方で使うと、画面は広いのにカードが置かれた枠は狭い、というケースに対応できません。コンテナクエリは親要素の幅を基準にスタイルを切り替える仕組みで、2023年から主要ブラウザがすべて対応しています。</p>
+
+      <p>次の例では<code>.card-list</code>をコンテナに指定しているため、その中の<code>.card</code>は一覧の領域が480px以上のときだけ画像とテキストを横並びにします。コンテナに指定した要素は、自分自身ではなく子要素だけをコンテナクエリで切り替えられます。</p>
+
+      <pre class="code"><code>.card-list {
+  container-type: inline-size;
+}
+
+.card {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@container (width &gt;= 480px) {
+  .card {
+    grid-template-columns: 160px 1fr;
+    align-items: start;
+  }
+}</code></pre>
+
+      <aside class="callout callout-tip"><p class="callout-title">メディアクエリとコンテナクエリの使い分け</p><p>ページ全体の骨組み（ヘッダー、サイドバーの有無、本文の列数）はメディアクエリで、複数の場所で再利用するコンポーネント（カード、商品一覧、ウィジェット）の内部レイアウトはコンテナクエリで処理すれば、各コンポーネントがどこに置かれても適切に表示されます。</p></aside>
+
+      <h2>7. レスポンシブ画像</h2>
+
+      <h3>7.1 基本のCSSとサイズ属性</h3>
+
+      <p>画像が親要素の幅を超えないようにするための基本ルールです。HTMLの<code>&lt;img&gt;</code>に元画像の比率を伝える<code>width</code>・<code>height</code>属性もあわせて書いておくと、ブラウザが画像を読み込む前に領域を確保するため、読み込み中にレイアウトがずれる現象（CLS）を防げます。</p>
+
+      <pre class="code"><code>img {
+  max-width: 100%;
+  height: auto;
+}</code></pre>
+
+      <h3>7.2 srcsetとsizes</h3>
+
+      <p>同じ画像をサイズ違いで配信するときは、<code>srcset</code>にファイルごとの実際の幅（<code>w</code>）を、<code>sizes</code>に画面幅ごとに画像が占める幅を書きます。ブラウザはこの情報と端末のピクセル密度をあわせて計算し、最も適したファイルを1つだけダウンロードします。次の<code>sizes</code>は5.3の3列／2列／1列グリッドに合わせた値で、HTML属性の中では互換性が最も広い<code>min-width</code>表記を使っています。</p>
+
+      <pre class="code"><code>&lt;img
+  src="photo-800.jpg"
+  srcset="photo-480.jpg 480w, photo-800.jpg 800w, photo-1200.jpg 1200w, photo-1600.jpg 1600w"
+  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+  width="1600" height="900"
+  alt="夕暮れの川に架かる橋の風景"
+  loading="lazy" decoding="async"&gt;</code></pre>
+
+      <h3>7.3 picture要素</h3>
+
+      <p><code>&lt;picture&gt;</code>は、画面によって構図そのものが異なる画像を見せたいとき（アートディレクション）や、AVIFのような新しいフォーマットに対応したブラウザにだけ別のファイルを渡したいときに使います。サイズが違うだけの同じ画像なら、7.2の<code>srcset</code>のほうが適しています。<code>alt</code>には「レスポンシブ画像」のような説明ではなく、画像の実際の内容を書きます。</p>
+
+      <pre class="code"><code>&lt;picture&gt;
+  &lt;source media="(min-width: 768px)" srcset="hero-wide.avif" type="image/avif"&gt;
+  &lt;source media="(min-width: 768px)" srcset="hero-wide.jpg"&gt;
+  &lt;source srcset="hero-square.avif" type="image/avif"&gt;
+  &lt;img src="hero-square.jpg" width="800" height="800" alt="カフェの窓際に置かれたラテとノートパソコン"&gt;
+&lt;/picture&gt;</code></pre>
+
+      <h3>7.4 背景画像</h3>
+
+      <p>装飾用の背景画像は、CSSのメディアクエリで切り替えます。一致したルールの画像だけがダウンロードされるので、デフォルトに最も小さいファイルを置き、広い画面で大きなファイルに切り替える順序にするとデータの無駄が少なくなります。内容を伝える画像なら、背景ではなく<code>&lt;img&gt;</code>と<code>alt</code>を使ってください。</p>
+
+      <pre class="code"><code>.banner {
+  background-image: url("banner-small.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+@media (width &gt;= 768px) {
+  .banner { background-image: url("banner-medium.jpg"); }
+}
+
+@media (width &gt;= 1024px) {
+  .banner { background-image: url("banner-large.jpg"); }
+}</code></pre>
+
+      <h2>8. 可変タイポグラフィ</h2>
+
+      <h3>8.1 clamp()で文字サイズを決める</h3>
+
+      <p><code>clamp(最小値, 推奨値, 最大値)</code>は、画面幅に応じて文字サイズをなめらかに変えながら、最小値と最大値の範囲を超えないようにします。推奨値に<code>rem</code>を含めておかないと、ブラウザのズームやフォントサイズ設定を変えたときに文字が大きくなりません。<code>vw</code>だけでは拡大してもサイズがそのままです。次の値は、360pxの画面で最小値、1440pxの画面で最大値になるよう計算しています。</p>
+
+      <pre class="code"><code>/* html { font-size: 16px; } のようにルートをpxで固定しないでください。
+   ユーザーのブラウザのフォントサイズ設定を上書きしてしまいます。 */
+
+h1 { font-size: clamp(1.5rem, 1.167rem + 1.481vw, 2.5rem); }   /* 24px@360 → 40px@1440 */
+h2 { font-size: clamp(1.25rem, 1.083rem + 0.741vw, 1.75rem); } /* 20px@360 → 28px@1440 */
+p  { font-size: clamp(1rem, 0.917rem + 0.37vw, 1.25rem); }     /* 16px@360 → 20px@1440 */</code></pre>
+
+      <p>最小・最大の画面幅と文字サイズを入れるだけで<a href="/ja/clamp-generator.html">clamp()ジェネレーター</a>がこの計算を代わりに行い、pxとremの換算は<a href="/ja/px-to-rem.html">PX↔REM変換ツール</a>で確認できます。vwだけで文字サイズを決めたときのアクセシビリティの問題は、<a href="/ja/blog-vw-accessibility.html">vw単位とWebアクセシビリティ</a>で詳しく扱っています。</p>
+
+      <h3>8.2 1行の長さと行間</h3>
+
+      <p>広い画面で本文が画面の端まで伸びると、改行したときに次の行の頭を見つけにくくなります。本文の領域に最大幅を設け、行間は単位なしの数値で指定して、文字サイズが変わっても比率が保たれるようにします。日本語の本文は欧文より広めの行間のほうが読みやすくなります。デザインカンプの行間や文字間隔の値は、<a href="/ja/line-height.html">行間計算ツール</a>と<a href="/ja/letter-spacing.html">文字間隔変換ツール</a>でCSSに置き換えられます。</p>
+
+      <pre class="code"><code>.content {
+  max-inline-size: 40em;  /* 1行が長くなりすぎないように */
+  margin-inline: auto;
+  padding-inline: 1rem;
+  line-height: 1.7;       /* 単位なし：文字サイズに比例 */
+}</code></pre>
+
+      <h2>9. テストの方法</h2>
+
+      <h3>9.1 開発者ツール</h3>
+
+      <ul>
+        <li><strong>Chrome DevToolsのデバイスモード</strong>：画面幅を変えて確認し、よく使う幅（360、390、412pxなど）をカスタムデバイスとして登録しておきます。</li>
+        <li><strong>Firefoxのレスポンシブデザインモード</strong>：幅の調整に加えて、タッチイベントのシミュレーションにも対応しています。</li>
+        <li><strong>Safariのレスポンシブデザインモード・Web Inspector</strong>：macOS版Safariの開発メニューから画面サイズを切り替えられ、USBで接続した実機のiPhoneをWeb Inspectorでリモートデバッグできます（Xcode Simulatorも利用可能）。</li>
+        <li><strong>実機</strong>：アドレスバーが縮んだり広がったりする挙動、縦横の切り替え、タッチの精度は実機でしか確認できません。</li>
+      </ul>
+
+      <h3>9.2 ズームとフォントサイズのテスト</h3>
+
+      <p>レスポンシブレイアウトは、画面幅だけでなく、ユーザーが文字を大きくした状態でも崩れてはいけません。次の2点を確認してください。</p>
+
+      <ol>
+        <li><strong>ブラウザのズーム200%</strong>（CtrlまたはCmd + <code>+</code>）：文字が実際に2倍近く大きくなるか、横スクロールなしで1列に組み直されるかを確認します。</li>
+        <li><strong>ブラウザの標準フォントサイズ「極大」</strong>（Chromeの設定 › デザイン › フォントサイズ）：remで指定した文字が大きくなるか、ボタン内の文字が切れていないかを確認します。</li>
+      </ol>
+
+      <p>次のようにvwだけで指定した見出しは、どちらのテストでもサイズが変わりません。デスクトップで200%に拡大するとCSS上の画面幅が半分になって<code>5vw</code>の値も半分になり、2倍の拡大率と相殺されて、画面上の見た目の大きさが変わらないためです。remを混ぜたclamp()は、rem部分の分だけ一緒に大きくなります。</p>
+
+      <pre class="code"><code>/* ズームやフォント設定に反応しない */
+.title-bad  { font-size: 5vw; }
+
+/* rem部分がズームやフォント設定に追従する（24px@360 → 40px@1440） */
+.title-good { font-size: clamp(1.5rem, 1.167rem + 1.481vw, 2.5rem); }</code></pre>
+
+      <p>vwを使わないほうがよいケースは、<a href="/ja/blog-when-not-to-use-vw.html">vwを使うべきでない6つのケース</a>にまとめています。</p>
+
+      <h2>10. PX to VW変換ツールの活用</h2>
+
+      <p>単位選びは、まず「この値は画面幅に比例すべきか」を決めることから始まります。文字サイズとコンポーネント内側の余白はrem、画面幅に合わせて伸びるべきレイアウトの値はvw、その間をなめらかにつなぐ値はclamp()で扱います。vwの値は、<a href="/ja/">PX↔VW変換ツール</a>にデザインカンプの基準幅を設定してpxの値を入力すれば、すぐに計算できます。</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">1440pxのデザインカンプを受け取ったら</p><p>デザインカンプが1440px基準なら、変換ツールの基準幅を1440にして、デスクトップの区間（<code>@media (width &gt;= 1024px)</code>）のレイアウト値にだけvwを適用してください。1440px基準のvwをモバイルまでそのまま使うと、16pxの文字（1.111vw）が360pxの画面では4pxまで小さくなります。モバイルの区間は360px基準で別に変換し（<a href="/ja/px-to-vw/360.html">360px基準の変換表</a>）、文字サイズは<a href="/ja/clamp-generator.html">clamp()ジェネレーター</a>で最小値を保証しましょう。詳しい手順は<a href="/ja/blog-1440px-conversion.html">1440pxデザインカンプ変換の実務ガイド</a>を参考にしてください。</p></aside>
+
+      <h2>11. まとめ</h2>
+
+      <aside class="callout callout-success"><p class="callout-title">レスポンシブWebデザインのチェックリスト</p><ul>
+          <li>viewportメタタグは<code>width=device-width, initial-scale=1</code>（拡大を禁止しない）</li>
+          <li>範囲構文のメディアクエリで境界が重ならないように書く</li>
+          <li>タッチ環境は<code>hover</code>・<code>pointer</code>で区別する</li>
+          <li>コンテンツの見た目が崩れ始める地点にブレークポイントを置く</li>
+          <li>繰り返しのカード一覧はauto-fit・flex-basisでメディアクエリなしに配置する</li>
+          <li>再利用するコンポーネントはコンテナクエリで処理する</li>
+          <li>画像には<code>srcset</code>・<code>sizes</code>と<code>width</code>・<code>height</code>を指定する</li>
+          <li>文字サイズはremを含むclamp()で指定する</li>
+          <li>ズーム200%と大きなフォント設定でレイアウトを確認する</li>
+        </ul></aside>
+
+      <p>レスポンシブWebは、可変グリッド・可変画像・メディアクエリという3要素の上に、コンテナクエリやclamp()のような道具を加えて作ります。これらの道具をどの順序で使って実際のモバイル画面を作るのかは、<a href="/ja/blog-mobile-first.html">モバイルファーストCSS実践ガイド</a>で続けて確認してください。</p>

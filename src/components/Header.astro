@@ -1,25 +1,27 @@
 ---
-import { TOOLS, GROUP_LABEL, toolHref, type Lang, type ToolGroup } from "../data/site";
+import { TOOLS, GROUP_LABEL, LANGS, LANG_NAME, LANG_PREFIX, toolHref, type Alternate, type Lang, type ToolGroup } from "../data/site";
 
 interface Props {
   lang: Lang;
   active?: string;
-  alternate?: { ko?: string; en?: string };
+  alternate?: Alternate;
 }
 
 const { lang, active, alternate } = Astro.props;
-const home = lang === "ko" ? "/" : "/en/";
+const p = LANG_PREFIX[lang];
+const home = `${p}/`;
 const primary = TOOLS.filter((t) => t.primary);
 const groups = Object.keys(GROUP_LABEL) as ToolGroup[];
 
 // 언어 전환: 대응 페이지가 있으면 그 페이지로, 없으면 해당 언어 홈으로
-const switchTo = lang === "ko" ? { href: alternate?.en ?? "/en/", label: "EN", title: "View in English" } : { href: alternate?.ko ?? "/", label: "KO", title: "한국어로 보기" };
+const languages = LANGS.map((l) => ({ lang: l, name: LANG_NAME[l], href: alternate?.[l] ?? `${LANG_PREFIX[l]}/` }));
 
 const t = {
-  ko: { all: "전체 도구", guides: "가이드", nav: "주요 도구" },
-  en: { all: "All tools", guides: "Guides", nav: "Main tools" },
+  ko: { all: "전체 도구", guides: "가이드", nav: "주요 도구", language: "언어" },
+  en: { all: "All tools", guides: "Guides", nav: "Main tools", language: "Language" },
+  ja: { all: "すべてのツール", guides: "ガイド", nav: "主なツール", language: "言語" },
 }[lang];
-const guidesHref = lang === "ko" ? "/guides.html" : "/en/guides.html";
+const guidesHref = `${p}/guides.html`;
 ---
 
 <header class="site-header">
@@ -66,20 +68,35 @@ const guidesHref = lang === "ko" ? "/guides.html" : "/en/guides.html";
         </div>
       </details>
       <a href={guidesHref} class:list={["sh-btn", "sh-hide-sm", active === "guides" && "is-active"]}>{t.guides}</a>
-      <a href={switchTo.href} class="sh-btn sh-lang" title={switchTo.title} hreflang={lang === "ko" ? "en" : "ko"}>{switchTo.label}</a>
+      <details class="sh-langs">
+        <summary class="sh-btn sh-lang" aria-label={t.language}>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm-6.5 6.5h13M8 1.5c1.8 1.8 2.6 4 2.6 6.5S9.8 12.7 8 14.5M8 1.5C6.2 3.3 5.4 5.5 5.4 8s.8 4.7 2.6 6.5" /></svg>
+          <span>{lang.toUpperCase()}</span>
+        </summary>
+        <ul class="sh-lang-panel">
+          {
+            languages.map((l) => (
+              <li>
+                <a href={l.href} hreflang={l.lang} lang={l.lang} class:list={[l.lang === lang && "is-active"]} aria-current={l.lang === lang ? "true" : undefined}>
+                  {l.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
     </div>
   </div>
 </header>
 
 <script>
-  // 전체 도구 패널: 바깥 클릭·ESC로 닫기
-  const all = document.querySelector<HTMLDetailsElement>(".sh-all");
-  if (all) {
+  // 전체 도구·언어 패널: 바깥 클릭·ESC로 닫기
+  document.querySelectorAll<HTMLDetailsElement>(".sh-all, .sh-langs").forEach((menu) => {
     document.addEventListener("click", (e) => {
-      if (all.open && !all.contains(e.target as Node)) all.open = false;
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") all.open = false;
+      if (e.key === "Escape") menu.open = false;
     });
-  }
+  });
 </script>

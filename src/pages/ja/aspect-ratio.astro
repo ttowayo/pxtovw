@@ -1,0 +1,202 @@
+---
+import Base from "../../layouts/Base.astro";
+import AspectRatioTool from "../../components/AspectRatioTool.astro";
+import { SITE_URL } from "../../data/site";
+import { fmt } from "../../lib/vw";
+import { RATIOS, heightFor, paddingPercent, ratioLabel } from "../../lib/ratio";
+
+const SIZE_WIDTHS = [320, 360, 375, 390, 480, 640, 720, 768, 800, 1024, 1280, 1366, 1440, 1600, 1920, 2560, 3840];
+const SIZE_RATIOS: [number, number][] = [
+  [16, 9],
+  [4, 3],
+  [3, 2],
+  [16, 10],
+  [21, 9],
+];
+
+const CSS_EXAMPLE = `.video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.thumb img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}`;
+
+const faq = [
+  {
+    q: "16:9で横幅が1280pxのとき、高さは何pxですか？",
+    a: "高さ = 横幅 × 9 ÷ 16なので、1280 × 9 ÷ 16 = 720pxです。逆に高さがわかっている場合は、横幅 = 高さ × 16 ÷ 9で求めます。上の計算ツールの「横 → 縦」に値を入力すると、すぐに計算できます。",
+  },
+  {
+    q: "解像度からアスペクト比を求めるにはどうすればいいですか？",
+    a: "横と縦を、2つの数の最大公約数で割ります。1920×1080は最大公約数120で割ると16:9です。1366×768のように683:384となってきれいに割り切れない解像度もありますが、1.779:1で16:9（1.778:1）に近いため、一般的には16:9と呼ばれます。",
+  },
+  {
+    q: "padding-top: 56.25%はどこから来た値ですか？",
+    a: "16:9の縦 ÷ 横 × 100、つまり9 ÷ 16 × 100 = 56.25%です。paddingの%は親要素の幅を基準に計算されるため、高さを0にしてpadding-topを指定すると、幅に比例した高さを作れます。4:3は75%、1:1は100%です。",
+  },
+  {
+    q: "aspect-ratioとpadding-topを使う方法、どちらを使うべきですか？",
+    a: "aspect-ratioを使いましょう。2021年からChrome・Edge・Firefox・Safariのすべてが対応しており、コード1行で済み、中の要素を絶対配置する必要もありません。padding-topを使う方法が必要なのは、Internet Explorerのようなごく古いブラウザに対応する場合だけです。",
+  },
+  {
+    q: "21:9モニターの実際の比率はいくつですか？",
+    a: "21:9は、製品を分類するための呼び名に近いものです。2560×1080は64:27（約2.37:1）、3440×1440は43:18（約2.39:1）で、正確な21:9は2.33:1です。実際の画面に合わせる必要があるなら、解像度から比率を計算してください。",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "アスペクト比計算ツール（Aspect Ratio Calculator）",
+    url: SITE_URL + "/ja/aspect-ratio.html",
+    description: "16:9・4:3などのアスペクト比に合う横幅・高さを計算し、解像度から比率を求め、CSSのaspect-ratioコードを作成できるツールです。",
+    applicationCategory: "DesignApplication",
+    operatingSystem: "All",
+    inLanguage: "ja",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "JPY" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "PX to VW 変換ツール", item: SITE_URL + "/ja/" },
+      { "@type": "ListItem", position: 2, name: "アスペクト比計算ツール", item: SITE_URL + "/ja/aspect-ratio.html" },
+    ],
+  },
+];
+---
+
+<Base
+  lang="ja"
+  path="/ja/aspect-ratio.html"
+  title="アスペクト比計算ツール | 16:9・4:3のサイズ計算と比率一覧表"
+  description="アスペクト比は横と縦の比率です（16:9 ≈ 1.78:1）。横幅か高さを入力すると比率に合うサイズをすぐに計算でき、解像度から比率を求めたり、CSSのaspect-ratioコードを作ったりできます。主な比率一覧とpadding-topの値も掲載。"
+  keywords="アスペクト比 計算, アスペクト比 計算ツール, 16:9 サイズ 計算, 16:9 解像度, 4:3 サイズ, 21:9 比率, 縦横比 計算, 画像 比率 計算, 解像度 比率, css aspect-ratio, padding-top 56.25%"
+  jsonLd={jsonLd}
+  active="aspect-ratio"
+>
+  <div class="page-hero">
+    <p class="eyebrow">Aspect ratio calculator</p>
+    <h1>アスペクト比計算ツール</h1>
+    <p>比率を選んで横幅か高さを入力すると、もう一方のサイズがすぐにわかります。解像度を入力すれば比率を求められます。</p>
+  </div>
+
+  <AspectRatioTool lang="ja" />
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>アスペクト比（縦横比）とは？</h2>
+      <p>
+        <strong>アスペクト比（縦横比）</strong>は、画像・動画・画面の<strong>横の長さと縦の長さの比率</strong>です。<code>横 : 縦</code>で表し、16:9は横幅が高さの約1.78倍という意味です。
+      </p>
+      <ul>
+        <li><strong>計算方法</strong>：横と縦を最大公約数で割ります。1920 × 1080は120で割って<strong>16:9</strong>、1024 × 768は256で割って<strong>4:3</strong>です。</li>
+        <li><strong>割り切れない比率</strong>：1366 × 768のようにきれいに割り切れない解像度は683:384になりますが、1.779:1で16:9（1.778:1）に近いため、一般的には16:9と呼ばれます。</li>
+        <li><strong>なぜ重要か</strong>：写真・動画・モニター・デザインカンプの比率が違うと、同じサイズに引き伸ばしても形が変わってしまいます。比率を合わせることで、歪まずに表示できます。</li>
+      </ul>
+      <p>よく使われる比率は、16:9（YouTube・モニター）、4:3（旧型の画面・プレゼン資料）、1:1（Instagramのフィード）、9:16（リール・ショートなどの縦型動画）、21:9（ウルトラワイド）です。</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>主なアスペクト比一覧</h2>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>
+              <th scope="col">比率</th>
+              <th scope="col">横 ÷ 縦</th>
+              <th scope="col">padding-top</th>
+              <th scope="col">主な用途</th>
+              <th scope="col">サイズの例</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              RATIOS.map((r) => (
+                <tr>
+                  <th scope="row">{ratioLabel(r)}</th>
+                  <td>{fmt(r.w / r.h, 3)}</td>
+                  <td>{fmt(paddingPercent(r.w, r.h), 2)}%</td>
+                  <td>{r.use.ja}</td>
+                  <td>{r.example}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>21:9は製品分類のための呼び名で、実際のウルトラワイドモニターは2560×1080が64:27（約2.37:1）、3440×1440が43:18（約2.39:1）です。</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>横幅別の高さ早見表</h2>
+      <p>よく使う横幅（px）に対して、比率ごとに合う高さです。小数点以下は第1位まで表示しています。</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>
+              <th scope="col">横幅</th>
+              {SIZE_RATIOS.map(([w, h]) => <th scope="col">{w}:{h}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SIZE_WIDTHS.map((width) => (
+                <tr>
+                  <th scope="row">{width}</th>
+                  {SIZE_RATIOS.map(([w, h]) => (
+                    <td>{fmt(heightFor(width, w, h), 1)}</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>CSSのaspect-ratioプロパティの使い方</h2>
+      <p><code>aspect-ratio</code>は、要素の横と縦の比率を固定するCSSプロパティです。幅だけを決めれば、高さは比率に合わせて自動で決まります。</p>
+      <pre class="code">{CSS_EXAMPLE}</pre>
+      <ul>
+        <li><strong>幅か高さのどちらかはautoにします。</strong>widthとheightを両方指定すると、aspect-ratioは無視されます。</li>
+        <li><strong>中身が多いと比率より長くなることがあります。</strong>テキストがボックスからあふれるほど多いと、高さが伸びます。比率を必ず守りたい場合は、<code>min-height: 0</code>や<code>overflow: hidden</code>を一緒に指定しましょう。</li>
+        <li><strong>画像・動画はobject-fitと組み合わせます。</strong>元と違う比率に合わせると歪むため、<code>cover</code>（切り抜いて埋める）か<code>contain</code>（全体を表示）を指定しましょう。</li>
+        <li><strong>imgにはwidth・height属性を書いておきましょう。</strong>ブラウザが画像を読み込む前に比率を計算して場所を確保するため、読み込み中に画面がずれる問題（CLS）を減らせます。</li>
+        <li><strong>対応ブラウザ</strong>：Chrome・Edge 88、Firefox 89、Safari 15（2021年）から対応しており、現在はすべての最新ブラウザで使えます。</li>
+      </ul>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>よくある質問</h2>
+      {
+        faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>あわせて使いたいツール</h2>
+      <div class="link-grid">
+        <a class="link-card" href="/ja/"><strong>PX to VW 変換ツール</strong><span>デザインのpxをvwにリアルタイム変換</span></a>
+        <a class="link-card" href="/ja/grid-generator.html"><strong>CSS Grid</strong><span>グリッド設計とコード生成</span></a>
+        <a class="link-card" href="/ja/blog-responsive-design.html"><strong>レスポンシブWebデザインの基礎</strong><span>ビューポート・メディアクエリ・レスポンシブ画像</span></a>
+      </div>
+    </section>
+  </div>
+</Base>

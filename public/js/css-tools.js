@@ -1,5 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
-  const isKo = document.documentElement.lang === "ko";
+  const lang = document.documentElement.lang;
+  const isKo = lang === "ko";
+  const isJa = lang === "ja";
   const input = document.getElementById("css-input");
   const output = document.getElementById("css-output");
   const minifyBtn = document.getElementById("minify-btn");
@@ -20,7 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (input.value.length > 0 && output.value.length > 0 && reductionStat) {
       const reduction = ((input.value.length - output.value.length) / input.value.length * 100).toFixed(1);
       if (reduction > 0) {
-        reductionStat.textContent = `Reduced by ${reduction}%`;
+        reductionStat.textContent = isKo ? `${reduction}% 감소` : isJa ? `${reduction}%削減` : `Reduced by ${reduction}%`;
       } else {
         reductionStat.textContent = "";
       }
@@ -48,7 +50,7 @@ document.addEventListener("DOMContentLoaded", function () {
         input.value = text;
         updateCounts();
       } catch (err) {
-        alert(isKo ? "클립보드 접근 권한이 필요합니다." : "Clipboard access permission is required.");
+        alert(isKo ? "클립보드 접근 권한이 필요합니다." : isJa ? "クリップボードへのアクセス許可が必要です。" : "Clipboard access permission is required.");
       }
     });
   }
@@ -103,7 +105,7 @@ document.addEventListener("DOMContentLoaded", function () {
       document.execCommand("copy");
       
       const originalText = this.textContent;
-      this.textContent = isKo ? "✅ 복사완료" : "✅ Copied!";
+      this.textContent = isKo ? "✅ 복사완료" : isJa ? "✅ コピーしました" : "✅ Copied!";
       setTimeout(() => {
         this.textContent = originalText;
       }, 1000);

@@ -1,0 +1,29 @@
+<section class="tool-info-section">
+        <h2>文字間隔(letter-spacing)変換ガイド:デザインカンプどおりに再現する</h2>
+        <p><strong>文字間隔 変換ツール</strong>は、Figma・Photoshop・Illustratorなどのデザインツールの文字間隔を、CSSの<code>letter-spacing</code>の値に変換するツールです。ツールごとに文字間隔の単位が違うため、コーディングのときに迷いがちな部分をまとめて解決します。</p>
+
+        <h3>1. デザインツール別の変換式</h3>
+        <ul>
+          <li><strong>Photoshop・Illustrator(トラッキング)</strong>:トラッキングの値 ÷ 1000 = em。例:トラッキング-25 → <code>letter-spacing: -0.025em</code></li>
+          <li><strong>Figma(%)</strong>:%の値 ÷ 100 = em。例:-2% → <code>letter-spacing: -0.02em</code></li>
+          <li><strong>Figma・Sketch(px)</strong>:pxの値 ÷ フォントサイズ(px) = em。例:16pxのフォントで-0.5px → <code>letter-spacing: -0.031em</code></li>
+        </ul>
+
+        <h3>2. letter-spacingはなぜemで指定するのがよいのか</h3>
+        <p>文字間隔は、文字サイズに比例しているときに自然に見えます。emで指定すればフォントサイズが変わっても文字間隔の比率がそのまま保たれるので、レスポンシブでフォントサイズを変えても文字組みの密度が一定に見えます。pxで固定すると、大きな見出しでは詰まって見え、小さなキャプションでは広がって見えてしまいます。</p>
+
+        <h3>3. 文字間隔を調整するときのコツ</h3>
+        <p>欧文のサンセリフ体(Noto SansやPretendardなど)は初期状態の字間がやや広めに感じられるため、本文に<code>-0.02em〜-0.05em</code>ほどの少し詰めた文字間隔を指定することがよくあります。日本語の本文は全角の文字が均等に並ぶため、詰めすぎると読みにくくなります。0のままにするか、フォントによってはわずかに広げる程度にとどめ、詰めるのはサイズの大きい見出しだけにするとバランスが取りやすくなります。英字の大文字だけのラベルやボタンは、逆に<code>0.05em〜0.1em</code>ほど広げると読みやすくなります。</p>
+      </section>
+
+      <section class="tool-info-section">
+        <h2>よくある質問(FAQ)</h2>
+        <h3>Q. Photoshopのトラッキングの値はCSSでどう指定しますか?</h3>
+        <p>PhotoshopやIllustratorのトラッキングの値は、1000で割るとemの値になります。トラッキング-25はletter-spacing: -0.025emです。</p>
+        <h3>Q. Figmaの文字間隔(%)はCSSでどう指定しますか?</h3>
+        <p>Figmaの%の文字間隔は、100で割るとemの値になります。-2%はletter-spacing: -0.02emです。</p>
+        <h3>Q. letter-spacingはpxとemのどちらで指定するのがよいですか?</h3>
+        <p>emをおすすめします。フォントサイズが変わっても、文字間隔の比率が自動的に保たれるからです。</p>
+        <h3>Q. 本文のletter-spacingはどのくらいが適切ですか?</h3>
+        <p>欧文のサンセリフ体の本文では-0.02em〜-0.05emほど少し詰めることがよくあります。日本語の本文は詰めすぎず、0か、わずかに広げる程度にとどめるのが無難です。見出しは本文より詰め気味に調整することが多いです。</p>
+      </section>

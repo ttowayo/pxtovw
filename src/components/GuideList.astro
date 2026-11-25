@@ -11,12 +11,11 @@ const { lang } = Astro.props;
 // 각 글 본문으로 읽는 시간 계산
 const articles = import.meta.glob<string>("../legacy/**/*.article.html", { query: "?raw", import: "default", eager: true });
 const bodyOf = (href: string) => {
-  const key = Object.keys(articles).find((k) => k.endsWith(href.replace(/^\//, "").replace(".html", ".article.html")));
-  return key ? articles[key] : "";
+  return articles[`../legacy/${href.replace(/^\//, "").replace(".html", ".article.html")}`] ?? "";
 };
 
 const categories = (Object.keys(GUIDE_CATEGORY) as GuideCategory[]).filter((c) => GUIDES[lang].some((g) => g.category === c));
-const minLabel = (n: number) => (lang === "ko" ? `${n}분 읽기` : `${n} min read`);
+const minLabel = (n: number) => ({ ko: `${n}분 읽기`, en: `${n} min read`, ja: `${n}分で読めます` })[lang];
 ---
 
 {

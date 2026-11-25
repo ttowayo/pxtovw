@@ -1,0 +1,26 @@
+---
+import Base from "../../layouts/Base.astro";
+import FontUnitTool from "../../components/FontUnitTool.astro";
+import RemTable from "../../components/RemTable.astro";
+import head from "../../legacy/ja/px-to-rem.head.html?raw";
+import info from "../../legacy/ja/px-to-rem.info.html?raw";
+---
+
+<Base lang="ja" path="/ja/px-to-rem.html" rawHead={head} active="rem" h1="PX to REM 変換ツール" lead="ルートのフォントサイズを基準に、pxとremを入力した瞬間に変換します。">
+  <FontUnitTool lang="ja" unit="rem" />
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>px→remの計算方法</h2>
+      <p>
+        <strong>rem = px ÷ ルートのフォントサイズ</strong>です。ブラウザの初期値はhtmlの<code>font-size: 16px</code>なので1rem = 16pxとなり、
+        24pxは24 ÷ 16 = <strong>1.5rem</strong>、14pxは<strong>0.875rem</strong>です。逆に<strong>px = rem × 16</strong>で求められます。
+      </p>
+      <p>
+        よく使う値:12px = 0.75rem・14px = 0.875rem・16px = 1rem・18px = 1.125rem・20px = 1.25rem・24px = 1.5rem・32px = 2rem・48px = 3rem。
+        htmlに<code>font-size: 62.5%</code>を指定しているプロジェクトでは1rem = 10pxなので、pxを10で割るだけです(24px = 2.4rem)。
+      </p>
+    </section>
+    <RemTable lang="ja" />
+    <Fragment set:html={info} />
+  </div>
+</Base>

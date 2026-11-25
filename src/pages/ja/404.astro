@@ -1,0 +1,26 @@
+---
+import Base from "../../layouts/Base.astro";
+import { TOOLS, toolHref } from "../../data/site";
+
+const units = TOOLS.filter((t) => t.group === "units");
+---
+
+<Base lang="ja" path="/ja/404.html" title="ページが見つかりません | PX to VW" description="お探しのページは見つかりませんでした。" noindex>
+  <div class="page-hero">
+    <p class="eyebrow">404</p>
+    <h1>ページが見つかりません</h1>
+    <p>URLが変わったか、削除されたページです。下のツールや<a href="/ja/guides.html">ガイド</a>からお探しください。</p>
+  </div>
+  <div class="wrap">
+    <div class="link-grid">
+      {
+        units.map((t) => (
+          <a class="link-card" href={toolHref(t, "ja")}>
+            <strong>{t.label.ja}</strong>
+            <span>{t.desc.ja}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>

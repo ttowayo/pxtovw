@@ -187,7 +187,7 @@ document.addEventListener("DOMContentLoaded", function () {
       document.execCommand("copy");
       
       const originalText = this.textContent;
-      this.textContent = "Copied!";
+      this.textContent = ({ ko: "복사됨", ja: "コピーしました" })[document.documentElement.lang] ?? "Copied!";
       setTimeout(() => {
         this.textContent = originalText;
       }, 1000);

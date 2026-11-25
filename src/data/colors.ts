@@ -14,6 +14,7 @@ export interface ColorGroup {
   id: string;
   ko: string;
   en: string;
+  ja: string;
   colors: NamedColor[];
 }
 
@@ -22,6 +23,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "red",
     ko: "빨강 계열",
     en: "Red",
+    ja: "赤系",
     colors: [
       { name: "lightsalmon", hex: "#FFA07A" },
       { name: "salmon", hex: "#FA8072", ko: "연어색" },
@@ -38,6 +40,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "pink",
     ko: "분홍 계열",
     en: "Pink",
+    ja: "ピンク系",
     colors: [
       { name: "pink", hex: "#FFC0CB", ko: "분홍" },
       { name: "lightpink", hex: "#FFB6C1" },
@@ -51,6 +54,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "orange",
     ko: "주황 계열",
     en: "Orange",
+    ja: "オレンジ系",
     colors: [
       { name: "orange", hex: "#FFA500", ko: "주황" },
       { name: "darkorange", hex: "#FF8C00" },
@@ -63,6 +67,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "yellow",
     ko: "노랑 계열",
     en: "Yellow",
+    ja: "黄色系",
     colors: [
       { name: "gold", hex: "#FFD700", ko: "금색" },
       { name: "yellow", hex: "#FFFF00", ko: "노랑" },
@@ -81,6 +86,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "green",
     ko: "초록 계열",
     en: "Green",
+    ja: "緑系",
     colors: [
       { name: "greenyellow", hex: "#ADFF2F" },
       { name: "chartreuse", hex: "#7FFF00" },
@@ -110,6 +116,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "cyan",
     ko: "청록 계열",
     en: "Cyan",
+    ja: "青緑系",
     colors: [
       { name: "aqua", hex: "#00FFFF", ko: "아쿠아" },
       { name: "cyan", hex: "#00FFFF", ko: "시안" },
@@ -125,6 +132,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "blue",
     ko: "파랑 계열",
     en: "Blue",
+    ja: "青系",
     colors: [
       { name: "cadetblue", hex: "#5F9EA0" },
       { name: "steelblue", hex: "#4682B4" },
@@ -148,6 +156,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "purple",
     ko: "보라 계열",
     en: "Purple",
+    ja: "紫系",
     colors: [
       { name: "lavender", hex: "#E6E6FA", ko: "라벤더" },
       { name: "thistle", hex: "#D8BFD8" },
@@ -174,6 +183,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "brown",
     ko: "갈색 계열",
     en: "Brown",
+    ja: "茶色系",
     colors: [
       { name: "cornsilk", hex: "#FFF8DC" },
       { name: "blanchedalmond", hex: "#FFEBCD" },
@@ -199,6 +209,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "white",
     ko: "흰색 계열",
     en: "White",
+    ja: "白系",
     colors: [
       { name: "white", hex: "#FFFFFF", ko: "흰색" },
       { name: "snow", hex: "#FFFAFA", ko: "눈색" },
@@ -223,6 +234,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     id: "gray",
     ko: "회색·검정 계열",
     en: "Gray and black",
+    ja: "グレー・黒系",
     colors: [
       { name: "gainsboro", hex: "#DCDCDC" },
       { name: "lightgray", hex: "#D3D3D3", ko: "밝은 회색", alias: "lightgrey" },

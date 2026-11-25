@@ -85,7 +85,7 @@ document.addEventListener("DOMContentLoaded", function () {
       
       navigator.clipboard.writeText(text).then(() => {
         const originalText = btn.textContent;
-        btn.textContent = "✅ Copied";
+        btn.textContent = ({ ko: "✅ 복사됨", ja: "✅ コピーしました" })[document.documentElement.lang] ?? "✅ Copied";
         btn.style.background = "#2b8a3e";
         setTimeout(() => {
           btn.textContent = originalText;

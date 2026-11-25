@@ -1,0 +1,116 @@
+<p>モバイルWebでいちばん悩ましいことのひとつがフォントサイズです。360pxの画面でちょうど良く見えた文字が430〜440pxの画面(iPhone Pro Max)では相対的に小さく見え、逆に広い画面を基準に決めたサイズは狭い画面で小さくなりすぎます。この記事では、実務で使う<strong>vwベースのフォント計算方法</strong>と、remを混ぜた<code>clamp()</code>で画面サイズとユーザーのフォント設定の両方に対応する方法をまとめます。</p>
+
+      <h2>1. 基準幅を決める</h2>
+      <p>モバイルのデザインカンプを変換するとき、最初に決めるのは「どの幅を100vwとみなすか」です。基準幅はデザインカンプ(アートボード)の幅と同じにします。主な機種のCSS幅は次のとおりです。</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>機種</th>
+            <th>CSS幅</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Galaxy Sの標準モデルなど多くのAndroid端末</td>
+            <td>360px</td>
+          </tr>
+          <tr>
+            <td>iPhone SE(第2・第3世代)、X・XS・11 Pro、12・13 mini</td>
+            <td>375px</td>
+          </tr>
+          <tr>
+            <td>Galaxy S Plus・Ultra</td>
+            <td>384〜412px(モデル・解像度設定によって異なる)</td>
+          </tr>
+          <tr>
+            <td>iPhone 12・13・14、16e</td>
+            <td>390px</td>
+          </tr>
+          <tr>
+            <td>iPhone 14 Pro、15、15 Pro、16</td>
+            <td>393px</td>
+          </tr>
+          <tr>
+            <td>iPhone 16 Pro、17、17 Pro</td>
+            <td>402px</td>
+          </tr>
+          <tr>
+            <td>iPhone Air</td>
+            <td>420px</td>
+          </tr>
+          <tr>
+            <td>iPhone 14 Pro Max、15 Plus・Pro Max、16 Plus</td>
+            <td>430px</td>
+          </tr>
+          <tr>
+            <td>iPhone 16 Pro Max、17 Pro Max</td>
+            <td>440px</td>
+          </tr>
+        </tbody>
+      </table></div>
+      <p>360px(Android)や375px(iPhone)を基準にするプロジェクトが多く、最近はFigmaのデフォルトのiPhoneフレームに合わせた390・393・402pxのデザインカンプも増えています。iPhoneのシェアが高い日本では、iPhoneの幅で作られたデザインカンプを受け取ることも多いでしょう。どの幅であっても、デザインカンプの幅を確認して同じ値を基準幅にすることが大切です。</p>
+
+      <h2>2. vwフォントの計算式</h2>
+      <p>デザインカンプのフォントサイズをvwに変換する式は次のとおりです。</p>
+      <pre class="code"><code>(デザインカンプのフォントサイズ / 基準幅) * 100 = vw</code></pre>
+      <p>たとえば本文のフォントが<strong>16px</strong>なら、基準幅によって次のようになります。</p>
+      <pre class="code"><code>/* 360pxのデザインカンプ */ (16 / 360) * 100 = 4.444vw
+/* 375pxのデザインカンプ */ (16 / 375) * 100 = 4.267vw
+/* 390pxのデザインカンプ */ (16 / 390) * 100 = 4.103vw</code></pre>
+      <p>値を1つずつ計算する必要はありません。<a href="/ja/">PX↔VW変換ツール</a>は次の手順で使えます。</p>
+      <ol>
+        <li><strong>基準幅</strong>のプリセットからデザインカンプの幅(360・375・390など)を選びます。</li>
+        <li>px値を入力すると、変換ボタンを押さなくてもすぐにvw値が表示され、結果をクリックするとコピーできます。</li>
+        <li>複数行のCSSは<strong>CSS一括変換</strong>に貼り付ければまとめて変換できます。@mediaの条件はそのまま残り、「1px以下はpxのまま」をオンにすればボーダーの値もpxで残ります。</li>
+      </ol>
+      <p>よく使う値は<a href="/ja/px-to-vw/360.html">360px</a>・<a href="/ja/px-to-vw/375.html">375px</a>・<a href="/ja/px-to-vw/390.html">390px</a>基準の変換表でひと目で確認できます。</p>
+
+      <h2>3. 機種ごとの実際のサイズ</h2>
+      <p>375pxのデザインカンプの16pxを4.267vwに変換すると、画面幅によって実際のサイズは次のように変わります。</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>画面幅</th>
+            <th>4.267vwの実際のサイズ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>360px</td><td>15.36px</td></tr>
+          <tr><td>375px</td><td>16px</td></tr>
+          <tr><td>390px</td><td>16.64px</td></tr>
+          <tr><td>393px</td><td>16.77px</td></tr>
+          <tr><td>402px</td><td>17.15px</td></tr>
+          <tr><td>430px</td><td>18.35px</td></tr>
+          <tr><td>440px</td><td>18.77px</td></tr>
+        </tbody>
+      </table></div>
+      <p>スマートフォンの範囲では差は大きくありませんが、同じ4.267vwが768pxのタブレットでは約32.8px、1920pxのモニターでは約81.9pxになります。</p>
+
+      <h2>4. vwだけではいけない理由</h2>
+      <p>フォントサイズをvwだけで指定すると、広い画面で文字が大きくなりすぎるうえ、ブラウザの拡大やフォントサイズの設定にも反応しません。これを補う方法は2つあります。</p>
+
+      <h3>方法A: メディアクエリで上限を設ける</h3>
+      <pre class="code"><code>p { font-size: 4.267vw; }
+
+/* 4.267vwが20pxに達する地点(約469px)から固定 */
+@media (min-width: 469px) {
+  p { font-size: 1.25rem; } /* 20px */
+}</code></pre>
+      <p>切り替え地点は「固定するサイズ / vw値 * 100」で求めます(20 / 4.267 * 100 ≈ 469px)。768pxのような任意の地点で切り替えると、767pxで約32.7pxだった文字が768pxで急に小さくなるので注意してください。</p>
+
+      <h3>方法B: clamp()で範囲を決める(おすすめ)</h3>
+      <pre class="code"><code>/* 375pxで16px → 768pxで20px、remを混ぜてユーザーのフォント設定も反映 */
+p { font-size: clamp(1rem, 0.7615rem + 1.0178vw, 1.25rem); }</code></pre>
+      <p>この値は375px以下で16px、430pxで約16.6px、768px以上で20pxになります。最小値・最大値をremにし、推奨値にもremを混ぜているので、ユーザーがブラウザのフォントサイズを大きくすると文字も一緒に大きくなります。値は<a href="/ja/clamp-generator.html">Clampジェネレーター</a>に最小・最大の画面幅とサイズを入れるだけで計算でき、スライダーで画面幅ごとの実際のサイズも確認できます。remを混ぜるべき理由は<a href="/ja/blog-vw-accessibility.html">vw単位とWebアクセシビリティ</a>で詳しく説明しています。</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">モバイルのおすすめフォントサイズ</p><p>モバイルの本文は<strong>16px</strong>(1rem、375px基準で約4.267vw)を基本に、補足テキストは14px(約3.733vw)以上をおすすめします。見出しは<strong>20〜24px</strong>(約5.333〜6.4vw)程度が無難です。入力欄(input)は文字サイズが16px未満だと、iOSで入力するときに画面が自動で拡大されるので16px以上にしておきましょう。</p></aside>
+
+      <h2>5. フォントを変換するときの注意点</h2>
+      <ul>
+        <li><strong>最小サイズを指定する</strong>: 画面がとても狭くなっても文字が12pxより小さくならないよう、<code>clamp()</code>の最小値で下限を設けてください。本文は16px(1rem)以上をおすすめします。</li>
+        <li><strong>行間(line-height)</strong>: フォントサイズをvwにしたら、行間は単位なしの数値(例: <code>line-height: 1.5</code>)で指定し、フォントサイズに連動させましょう。デザインカンプのpxの行間は<a href="/ja/line-height.html">行間計算ツール</a>で比率に変換できます。</li>
+        <li><strong>remに変換する</strong>: 固定サイズにする値はpxではなくremで指定すると、ユーザーのフォント設定に従います。<a href="/ja/px-to-rem.html">PX to REM変換ツール</a>ですぐに変換できます。</li>
+      </ul>
+
+      <h2>まとめ</h2>
+      <p>モバイルのフォントサイズは1つの固定値ではなく、画面幅に応じて動く値です。デザインカンプの幅を基準幅にしてvwに変換し、実際に適用するときはremを混ぜた<code>clamp()</code>で最小・最大サイズを決めておけば、ほとんどのモバイル端末で読みやすいサイズを保てます。</p>

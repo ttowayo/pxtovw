@@ -1,0 +1,13 @@
+---
+import Base from "../../layouts/Base.astro";
+import FontUnitTool from "../../components/FontUnitTool.astro";
+import head from "../../legacy/ja/px-to-em.head.html?raw";
+import info from "../../legacy/ja/px-to-em.info.html?raw";
+---
+
+<Base lang="ja" path="/ja/px-to-em.html" rawHead={head} active="em" h1="PX to EM 変換ツール" lead="親要素のフォントサイズを基準に、pxとemを入力した瞬間に変換します。">
+  <FontUnitTool lang="ja" unit="em" />
+  <div class="doc">
+    <Fragment set:html={info} />
+  </div>
+</Base>

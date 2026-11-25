@@ -1,0 +1,170 @@
+---
+import Base from "../../layouts/Base.astro";
+import UnitTool from "../../components/UnitTool.astro";
+import { GUIDES, TOOLS, SITE_URL, toolHref } from "../../data/site";
+
+const faq = [
+  {
+    q: "pxをvwに変換する計算式は?",
+    a: "vw = px ÷ 基準幅 × 100です。1920pxのデザインカンプの24pxは24 ÷ 1920 × 100 = 1.25vwです。基準幅にはデザインカンプのアートボードの幅を入れます。",
+  },
+  {
+    q: "pxをremに変換する計算式は?",
+    a: "rem = px ÷ ルートのフォントサイズです。ブラウザの初期値16pxを基準にすると、24pxは1.5remです。htmlにfont-size: 62.5%を指定しているプロジェクトなら、ルートのフォントを10に変えてください。",
+  },
+  {
+    q: "emとremの違いは?",
+    a: "remはhtml要素のフォントサイズ、emは親要素のフォントサイズを基準にします。親要素のフォントが20pxなら24pxは1.2emですが、ルートが16pxなら1.5remです。入れ子の要素ではemが掛け合わされるため、全体のサイズにはremを使うほうが安全です。",
+  },
+  {
+    q: "ptとpxはどう変換しますか?",
+    a: "CSSでは1in = 96px = 72ptと定義されているので、1px = 0.75pt、1pt = 1.333pxです。PhotoshopやIllustratorのドキュメント、印刷用CSSのpt値をWebのpxに移すときにこの比率を使います。",
+  },
+  {
+    q: "%は何を基準に計算しますか?",
+    a: "width・padding・marginの%は親要素の幅が基準です。このツールの「親要素の幅」に親要素の幅を入れてください。font-sizeの%は親要素のフォントサイズが基準なので、emと同じ値になります(1em = 100%)。",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "CSS 単位 変換ツール",
+    url: SITE_URL + "/ja/css-unit-converter.html",
+    description: "pxの値をvw・rem・em・%・ptにまとめて変換するCSS単位の変換ツールです。どの単位を入力しても、ほかの単位がすぐに計算されます。",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "All",
+    inLanguage: "ja",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "JPY" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "ホーム", item: SITE_URL + "/ja/" },
+      { "@type": "ListItem", position: 2, name: "CSS 単位 変換ツール", item: SITE_URL + "/ja/css-unit-converter.html" },
+    ],
+  },
+];
+
+const formulas = [
+  { unit: "vw", to: "px ÷ 基準幅 × 100", from: "vw × 基準幅 ÷ 100", basis: "ビューポート(デザインカンプ)の幅" },
+  { unit: "rem", to: "px ÷ ルートのフォント", from: "rem × ルートのフォント", basis: "htmlのfont-size(初期値16px)" },
+  { unit: "em", to: "px ÷ 親要素のフォント", from: "em × 親要素のフォント", basis: "親要素のfont-size" },
+  { unit: "%", to: "px ÷ 親要素の幅 × 100", from: "% × 親要素の幅 ÷ 100", basis: "親要素の幅" },
+  { unit: "pt", to: "px × 0.75", from: "pt ÷ 0.75", basis: "固定の比率(96px = 72pt)" },
+];
+
+const unitTools = TOOLS.filter((t) => t.group === "units" && t.id !== "unit");
+const reading = GUIDES.ja.filter((g) => ["/ja/blog-css-units.html", "/ja/blog-css-best-practices.html", "/ja/blog-viewport-units.html"].includes(g.href));
+---
+
+<Base
+  lang="ja"
+  path="/ja/css-unit-converter.html"
+  title="CSS 単位 変換ツール|px・vw・rem・em・%・ptをまとめて変換"
+  description="pxの値ひとつをvw・rem・em・%・ptに同時に変換する無料のCSS単位変換ツール。基準幅・ルートのフォント・親要素のフォントを設定すれば、どの単位を入力してもほかの単位がすぐに計算されます。"
+  keywords="CSS 単位 変換, CSS 単位 計算, px vw rem em 変換, px rem 変換, px em 変換, pt px 変換, px % 変換, css unit converter"
+  jsonLd={jsonLd}
+  active="unit"
+>
+  <div class="page-hero">
+    <p class="eyebrow">CSS 単位 計算ツール</p>
+    <h1>CSS 単位 変換ツール</h1>
+    <p>pxの値ひとつをvw・rem・em・%・ptにまとめて変換します。基準幅とフォントの設定は自動で保存されます。</p>
+  </div>
+
+  <UnitTool lang="ja" />
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>単位別の変換式</h2>
+      <div class="table-scroll">
+        <table class="cv-table">
+          <thead>
+            <tr>
+              <th scope="col">単位</th>
+              <th scope="col">px → 単位</th>
+              <th scope="col">単位 → px</th>
+              <th scope="col">基準</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              formulas.map((f) => (
+                <tr>
+                  <td>{f.unit}</td>
+                  <td>{f.to}</td>
+                  <td>{f.from}</td>
+                  <td>{f.basis}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>たとえば1920pxのデザインカンプ・ルート16pxの場合、24pxは1.25vw = 1.5rem = 1.5em = 18ptです。</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>どの単位をいつ使う?</h2>
+      <ul>
+        <li><strong>px</strong>:ボーダー・影・アイコンのように、画面サイズに関係なくくっきり表示したい値。1pxのボーダーは変換せずそのまま残しましょう。</li>
+        <li><strong>rem</strong>:文字サイズ・余白・コンポーネントのサイズの基本の単位。ユーザーのブラウザのフォント設定や拡大がそのまま反映され、Webアクセシビリティの面で有利です。</li>
+        <li><strong>em</strong>:アイコンのサイズやボタンの余白のように、文字サイズに比例させたい値。入れ子になると掛け合わされるので、全体のサイズには使いません。</li>
+        <li><strong>vw</strong>:メインビジュアル・大きな見出し・セクションの余白のように、画面幅に比例させたい値。文字には<a href="/ja/clamp-generator.html">clamp()</a>で最小・最大も一緒に指定しましょう。</li>
+        <li><strong>%</strong>:親要素を基準にした可変レイアウトの幅や、画像のmax-width。</li>
+        <li><strong>pt</strong>:印刷用のスタイルシートや、PhotoshopやIllustratorのドキュメントの値を移すとき。</li>
+      </ul>
+    </section>
+
+    <section class="card doc-block">
+      <h2>単位別の専用ツール</h2>
+      <p>CSSをまるごと変換する一括変換とSCSS関数は、それぞれの単位の専用ツールにあります。</p>
+      <div class="link-grid">
+        {
+          unitTools.map((t) => (
+            <a class="link-card" href={toolHref(t, "ja")}>
+              <strong>{t.label.ja}</strong>
+              <span>{t.desc.ja}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>よくある質問</h2>
+      {
+        faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    {
+      reading.length > 0 && (
+        <section class="card doc-block">
+          <h2>あわせて読みたい</h2>
+          <div class="link-grid">
+            {reading.map((g) => (
+              <a class="link-card" href={g.href}>
+                <strong>{g.title}</strong>
+                <span>{g.desc}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</Base>

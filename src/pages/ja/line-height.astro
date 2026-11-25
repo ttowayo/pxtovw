@@ -1,0 +1,13 @@
+---
+import Base from "../../layouts/Base.astro";
+import LineHeightTool from "../../components/LineHeightTool.astro";
+import head from "../../legacy/ja/line-height.head.html?raw";
+import info from "../../legacy/ja/line-height.info.html?raw";
+---
+
+<Base lang="ja" path="/ja/line-height.html" rawHead={head} active="line-height" h1="行間 計算ツール(Line Height)" lead="Figmaの行間をpx・%で入力すると、すぐにCSSの倍率・%・emに変換します。">
+  <LineHeightTool lang="ja" />
+  <div class="doc">
+    <Fragment set:html={info} />
+  </div>
+</Base>

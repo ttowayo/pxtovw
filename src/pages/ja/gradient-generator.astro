@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import { versionAssets } from "../../lib/assets";
+import head from "../../legacy/ja/gradient-generator.head.html?raw";
+import body from "../../legacy/ja/gradient-generator.body.html?raw";
+---
+
+<Base lang="ja" path="/ja/gradient-generator.html" rawHead={head} legacyCss active="gradient" h1="CSSグラデーション ジェネレーター" lead="線形・放射状グラデーションを作成して、CSSをそのままコピーできます。">
+  <Fragment set:html={versionAssets(body)} />
+</Base>

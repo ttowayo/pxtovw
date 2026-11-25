@@ -137,7 +137,8 @@ function copyToClipboard(value, btn) {
   if (!value) return;
   navigator.clipboard.writeText(value).then(() => {
     const org = btn.textContent;
-    btn.textContent = document.documentElement.lang === "ko" ? "✅ 복사됨" : "✅ Copied!";
+    const lang = document.documentElement.lang;
+    btn.textContent = lang === "ko" ? "✅ 복사됨" : lang === "ja" ? "✅ コピーしました" : "✅ Copied!";
     setTimeout(() => {
       btn.textContent = org;
     }, 1000);

@@ -1,0 +1,155 @@
+<div class="container">
+
+      <div class="main-box">
+        <div class="main">
+          <div class="clamp-container" style="max-width: 1400px">
+            <div class="clamp-header-desc">
+              <h2>CSS Gridジェネレーター</h2>
+              <p>
+                複雑なグリッドレイアウトを見ながら設計し、コードをすぐに生成できます。
+              </p>
+            </div>
+            <div class="grid-main-layout">
+              <!-- Left: Controls -->
+              <aside class="grid-controls">
+                <div class="control-section">
+                  <h3>📏 グリッド構造</h3>
+                  <div class="input-row">
+                    <label>列数（Columns）</label>
+                    <input
+                      type="number"
+                      id="grid-cols"
+                      min="1"
+                      max="12"
+                      value="3"
+                    />
+                  </div>
+                  <div class="input-row">
+                    <label>行数（Rows）</label>
+                    <input
+                      type="number"
+                      id="grid-rows"
+                      min="1"
+                      max="12"
+                      value="3"
+                    />
+                  </div>
+                </div>
+                <div class="control-section">
+                  <h3>↔️ 間隔（Gap）</h3>
+                  <div class="input-row">
+                    <label>列の間隔</label>
+                    <input
+                      type="number"
+                      id="col-gap"
+                      min="0"
+                      max="100"
+                      value="20"
+                    />
+                    <span style="font-size: 12px; color: #999">px</span>
+                  </div>
+                  <div class="input-row">
+                    <label>行の間隔</label>
+                    <input
+                      type="number"
+                      id="row-gap"
+                      min="0"
+                      max="100"
+                      value="20"
+                    />
+                    <span style="font-size: 12px; color: #999">px</span>
+                  </div>
+                </div>
+                <div class="control-section">
+                  <h3>📐 トラックサイズ</h3>
+                  <div class="input-row">
+                    <label>列の幅</label>
+                    <input type="text" id="col-width" value="1" />
+                    <select id="col-unit" class="unit-select">
+                      <option value="fr">fr</option>
+                      <option value="px">px</option>
+                      <option value="%">%</option>
+                      <option value="auto">auto</option>
+                    </select>
+                  </div>
+                  <div class="input-row">
+                    <label>行の高さ</label>
+                    <input type="text" id="row-height" value="1" />
+                    <select id="row-unit" class="unit-select">
+                      <option value="fr">fr</option>
+                      <option value="px">px</option>
+                      <option value="%">%</option>
+                      <option value="auto">auto</option>
+                    </select>
+                  </div>
+                  <p style="font-size: 11px; color: #999; margin-top: 10px">
+                    ※「1fr 2fr 1fr」のようにスペースで区切ると、列・行ごとに個別のサイズを指定できます。
+                  </p>
+                </div>
+              </aside>
+              <!-- Right: Preview & Code -->
+              <div class="grid-preview-section">
+                <div class="grid-canvas-container">
+                  <div id="grid-visualizer">
+                    <!-- Grid items will be generated here -->
+                  </div>
+                </div>
+                <div class="grid-code-card">
+                  <h3>💻 CSSコード</h3>
+                  <button
+                    type="button"
+                    class="copy-btn-large"
+                    id="copy-grid-code"
+                  >
+                    コードをコピー
+                  </button>
+                  <code id="grid-code-display">
+                    display: grid;<br />
+                    grid-template-columns: repeat(3, 1fr);<br />
+                    grid-template-rows: repeat(3, 1fr);<br />
+                    gap: 20px 20px;
+                  </code>
+                </div>
+                <div class="clamp-guide-card" style="margin-top: 0">
+                  <h3 style="color: #2196f3; margin-top: 0">📖 使い方</h3>
+                  <ul style="font-size: 14px; line-height: 1.8; color: #555">
+                    <li>
+                      <strong>グリッド構造:</strong> 列数と行数を入力して、ベースとなるグリッドを作ります（それぞれ最大12）。
+                    </li>
+                    <li>
+                      <strong>間隔（Gap）:</strong> セル同士の間隔を、横方向・縦方向で個別に指定できます。
+                    </li>
+                    <li>
+                      <strong>トラックサイズ:</strong> <code>1fr</code>のような単一の値だけでなく、<code>1fr 2fr 1fr</code>のようにスペースで区切って各トラックのサイズを細かく指定できます。
+                    </li>
+                    <li>
+              </select>
+            </div>
+          </div>
+        </div>
+      </header>
+      <section class="tool-info-section">
+        <h2>CSS Gridジェネレーター ガイド：2次元レイアウトをもっと簡単に</h2>
+        <p><strong>CSS Gridジェネレーター</strong>は、複雑で精密なWebレイアウトをもっとも直感的に設計できるツールです。行と列を同時にコントロールする必要がある現在のWebデザインにおいて、Gridは欠かせない存在です。</p>
+
+        <h3>1. CSS Gridとは？</h3>
+        <p>Grid Layoutは、要素を行と列からなる格子状の領域に配置する2次元のレイアウトシステムです。<a href="/ja/flexbox-visualizer.html">Flexbox</a>が1次元（一方向）の整列を得意とするのに対し、Gridはページ全体の骨組みや、雑誌のような複雑なレイアウトづくりに向いています。親要素をグリッドコンテナとして宣言し、子要素が占める領域を定義すればレイアウトが完成します。</p>
+
+        <h3>2. Gridの基本概念</h3>
+        <ul>
+          <li><strong>Grid Tracks</strong>：グリッドの行（Rows）と列（Columns）のことです。<code>fr</code>単位を使うと、残りのスペースを比率で分配できます。</li>
+          <li><strong>Grid Cells &amp; Areas</strong>：グリッド内の1マスをセルと呼び、複数のセルをまとめて1つのエリア（Area）として指定できます。</li>
+          <li><strong>Gap</strong>：グリッドアイテム同士の間隔を、marginを調整しなくても簡単に設定できます。</li>
+          <li><strong>Repeat &amp; Auto-fill</strong>：繰り返しの構造を1行のコードで生成でき、画面サイズに合わせて列数を自動で調整することもできます。</li>
+        </ul>
+
+        <h3>3. ビジュアルジェネレーターを使うメリット</h3>
+        <p><code>grid-template-areas</code>や<code>repeat(3, 1fr)</code>のようなGridのコードは、テキストだけでは構造をイメージしにくいことがよくあります。このジェネレーターで行数と列数を入力し、見ながら構造を組み立てれば、試行錯誤なしに正確なCSSコードが得られるため、作業効率が大きく向上します。</p>
+
+        <h3>4. 実務での活用のコツ</h3>
+        <p>ダッシュボードのレイアウト、情報量の多いニュースサイトのトップページ、不規則な画像ギャラリーなどを作るとき、Gridは最適なツールです。特に<a href="/ja/aspect-ratio.html"><code>aspect-ratio</code></a>プロパティと組み合わせれば、どのデバイスでも比率の整ったグリッドを保てます。</p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/grid-generator.js"></script>

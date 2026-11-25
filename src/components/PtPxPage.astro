@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { SITE_URL, type Lang } from "../data/site";
+import { LANG_PREFIX, SITE_URL, type Lang } from "../data/site";
 import { fmt } from "../lib/vw";
 import { ptToPx, pxToPt } from "../lib/print";
 
@@ -9,8 +9,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const ko = lang === "ko";
-const p = ko ? "" : "/en";
+const p = LANG_PREFIX[lang];
 const path = `${p}/pt-to-px.html`;
 
 const PT_VALUES = [6, 7, 8, 9, 10, 10.5, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 48, 54, 60, 72, 96];
@@ -115,6 +114,57 @@ const c = {
       { href: "/en/letter-spacing.html", title: "Letter Spacing Converter", desc: "Figma % / Photoshop tracking → CSS" },
     ],
   },
+  ja: {
+    title: "pt px 変換ツール｜フォントサイズのポイント ↔ ピクセル換算表",
+    description:
+      "ptをpxに、pxをptにすぐ変換できます。10.5ptは14px、12ptは16px。Wordや印刷物のフォントサイズ(pt)をWebのpx・rem・%に置き換える換算表と計算式もまとめています。",
+    keywords: "pt px 変換, フォントサイズ pt px, ポイント ピクセル 変換, pt to px, px to pt, 10.5pt px, 12pt 何px, 16px 何pt, pt rem 変換, フォントサイズ 換算表",
+    eyebrow: "pt to px · px to pt",
+    h1: "PT ↔ PX 変換",
+    lead: "書類のフォントサイズ(pt)をWebのpx・remに、pxをptにすぐ変換します。結果をクリックするとコピーできます。",
+    appDesc: "フォントサイズのptをpx・rem・%に、pxをptに変換するツールです。",
+    home: "PX to VW 変換ツール",
+    root: "ルートのフォントサイズ",
+    rootHint: "rem・%の計算基準。htmlのfont-size（ブラウザの初期値は16px）",
+    toPx: "PT → PX",
+    toPxSub: "Word・PDF・印刷物のポイントをピクセルに",
+    toPt: "PX → PT",
+    toPtSub: "Webやデザインカンプのピクセルをポイントに",
+    copy: "コピー",
+    copied: "コピーしました",
+    ptTable: "pt → px フォントサイズ換算表",
+    ptTableSub: "よく使うポイントサイズをpx・rem・%に換算した表です。remと%はルートのフォントサイズ16px基準です。",
+    pxTable: "px → pt 換算表",
+    pxTableSub: "Webでよく使うpxサイズをptとremに換算した表です。",
+    formula: "pt px 変換の計算式",
+    formulaBody: [
+      "pt（ポイント）は印刷由来の単位で、1pt = 1/72インチです。CSSは1インチを96pxとして計算するため、1pt = 96 ÷ 72 = 1.3333px、1px = 0.75ptになります。",
+    ],
+    formulas: ["px = pt × 96 ÷ 72 = pt × 1.3333", "pt = px × 72 ÷ 96 = px × 0.75", "rem = px ÷ 16"],
+    formulaExample: "例：日本語版Wordの標準サイズ10.5ptは10.5 × 1.3333 = 14px、Webの標準サイズ16pxは16 × 0.75 = 12ptです。",
+    tipsTitle: "単位を置き換えるときの注意点",
+    tips: [
+      "Webの本文にはptではなくpxやremを使いましょう。ptは印刷用スタイル(@media print)やメールテンプレートなど、文書作成ソフトとサイズを揃えたい場面で使います。",
+      "Photoshopのドキュメント解像度が72PPIなら1pt = 1pxと表示されます。300PPIのドキュメントでは同じ10ptが約41.67pxになるため、Web用のデザインカンプは72PPIのドキュメントでpx単位で作るのが安全です。",
+      "iOSのptとAndroidのdpは印刷のポイントではなく、画面の倍率を除いた論理ピクセルです。モバイルWebでは1pt(iOS) = 1dp(Android) = 1 CSS pxと考えて問題ありません。",
+      "Wordの10.5ptの本文をWebで同じくらいの大きさにしたいなら14px、12ptなら16pxが目安です。",
+    ],
+    faqTitle: "よくある質問",
+    faq: [
+      { q: "10ptは何pxですか？", a: "10ptは13.33pxです。px = pt × 1.3333で計算し、remでは0.833rem（ルート16px基準）です。なお10.5ptはちょうど14pxです。" },
+      { q: "12ptは何pxですか？", a: "12ptはちょうど16pxで、ブラウザの標準フォントサイズと同じです。remでは1remです。" },
+      { q: "16pxは何ptですか？", a: "16pxは12ptです。pt = px × 0.75で計算します。14pxは10.5pt、18pxは13.5pt、24pxは18ptです。" },
+      { q: "ptとpxはどちらを使えばよいですか？", a: "画面に表示するWebページにはpxやremを、印刷物や書類にはptを使います。Webアクセシビリティを考えるなら、ユーザーのフォント設定に従うremがおすすめです。" },
+      { q: "Photoshopでptとpxの数値が同じになるのはなぜですか？", a: "ドキュメントの解像度が72PPIだからです。1ptは1/72インチなので、1インチに72ピクセルが入るドキュメントでは1pt = 1pxになります。CSSは96PPI基準のため1pt = 1.3333pxです。" },
+    ],
+    related: "あわせて使いたいツール",
+    links: [
+      { href: "/ja/px-to-rem.html", title: "PX ↔ REM 変換", desc: "ルートfont-size基準のrem変換" },
+      { href: "/ja/px-to-cm.html", title: "ピクセル ↔ cm 変換", desc: "DPIでpxをcm・mm・インチに" },
+      { href: "/ja/line-height.html", title: "行間 計算", desc: "Figmaのpx行間 → 比率・%・em" },
+      { href: "/ja/letter-spacing.html", title: "文字間隔 変換", desc: "Figma %・Photoshopトラッキング → CSS" },
+    ],
+  },
 }[lang];
 
 const jsonLd = [
@@ -126,7 +176,7 @@ const jsonLd = [
     description: c.appDesc,
     applicationCategory: "DesignApplication",
     operatingSystem: "All",
-    offers: { "@type": "Offer", price: "0", priceCurrency: ko ? "KRW" : "USD" },
+    offers: { "@type": "Offer", price: "0", priceCurrency: { ko: "KRW", en: "USD", ja: "JPY" }[lang] },
   },
   {
     "@context": "https://schema.org",
@@ -137,7 +187,7 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + (ko ? "/" : "/en/") },
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + p + "/" },
       { "@type": "ListItem", position: 2, name: c.h1, item: SITE_URL + path },
     ],
   },
@@ -154,7 +204,6 @@ const LABEL: Record<string, string> = { px: "px", pt: "pt", rem: "rem", pct: "%"
   title={c.title}
   description={c.description}
   keywords={c.keywords}
-  alternate={{ ko: "/pt-to-px.html", en: "/en/pt-to-px.html" }}
   jsonLd={jsonLd}
   active="pt-px"
 >

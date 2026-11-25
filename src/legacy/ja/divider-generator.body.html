@@ -1,0 +1,185 @@
+<div class="container">
+
+      <div class="main-box">
+        <div class="main">
+          <div class="clamp-container" style="max-width: 1400px">
+            <div class="clamp-header-desc">
+              <h2>SVGセクション区切りジェネレーター</h2>
+              <p>
+                波線や曲線のおしゃれなセクション区切りを見ながら作成し、コードをコピーできます。
+              </p>
+            </div>
+            <div class="div-main-layout">
+              <!-- Left: Controls -->
+              <aside class="div-controls">
+                <div class="control-card">
+                  <h3>📐 形状</h3>
+                  <div class="shape-selector">
+                    <button class="shape-btn active" data-shape="wave">
+                      <svg viewBox="0 0 100 20">
+                        <path d="M0 20 V10 Q25 0 50 10 T100 10 V20 H0 Z" />
+                      </svg>
+                      波線
+                    </button>
+                    <button class="shape-btn" data-shape="curve">
+                      <svg viewBox="0 0 100 20">
+                        <path d="M0 20 V10 Q50 0 100 10 V20 H0 Z" />
+                      </svg>
+                      曲線
+                    </button>
+                    <button class="shape-btn" data-shape="slant">
+                      <svg viewBox="0 0 100 20">
+                        <path d="M0 20 V5 L100 15 V20 H0 Z" />
+                      </svg>
+                      斜線
+                    </button>
+                    <button class="shape-btn" data-shape="triangle">
+                      <svg viewBox="0 0 100 20">
+                        <path d="M0 20 V15 L50 5 L100 15 V20 H0 Z" />
+                      </svg>
+                      三角形
+                    </button>
+                  </div>
+                </div>
+                <div class="control-card">
+                  <h3>⚙️ 詳細設定</h3>
+                  <div class="control-item">
+                    <label>高さ <span id="h-val">100px</span></label>
+                    <input
+                      type="range"
+                      id="div-height"
+                      min="10"
+                      max="300"
+                      value="100"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>波の数 <span id="f-val">3</span></label>
+                    <input
+                      type="range"
+                      id="div-freq"
+                      min="1"
+                      max="10"
+                      value="3"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>左右反転</label>
+                    <input
+                      type="checkbox"
+                      id="div-flip-h"
+                      style="width: 20px; height: 20px"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>上下反転（下から上へ）</label>
+                    <input
+                      type="checkbox"
+                      id="div-invert"
+                      style="width: 20px; height: 20px"
+                    />
+                  </div>
+                </div>
+                <div class="control-card">
+                  <h3>🎨 カラー</h3>
+                  <div class="color-pickers">
+                    <div class="color-item">
+                      <label>区切りの色</label>
+                      <input type="color" id="div-color" value="#2196f3" />
+                    </div>
+                    <div class="color-item">
+                      <label>背景色</label>
+                      <input type="color" id="bg-color" value="#f1f3f5" />
+                    </div>
+                  </div>
+                </div>
+              </aside>
+              <!-- Right: Preview & Code -->
+              <div class="div-preview-section">
+                <div class="div-canvas-container">
+                  <div class="preview-top" id="canvas-top">
+                    上のセクション
+                  </div>
+                  <div class="preview-divider-wrapper" id="divider-output">
+                    <!-- SVG SVG generated here -->
+                  </div>
+                  <div class="preview-bottom" id="canvas-bottom">
+                    下のセクション
+                  </div>
+                </div>
+                <div class="div-code-card">
+                  <h3>💻 SVGコード</h3>
+                  <button
+                    type="button"
+                    class="copy-btn-large"
+                    id="copy-div-code"
+                  >
+                    SVGをコピー
+                  </button>
+                  <code id="div-code-display">
+                    <!-- Code here -->
+                  </code>
+                </div>
+                <div class="clamp-guide-card" style="margin-top: 0">
+                  <h3 style="color: #2196f3; margin-top: 0">📖 使い方</h3>
+                  <ul style="font-size: 14px; line-height: 1.8; color: #555">
+                    <li>
+                      <strong>形状:</strong> 波線・曲線・斜線・三角形から、使いたい形を選びます。
+                    </li>
+                    <li>
+                      <strong>詳細設定:</strong> 高さと波の数を調整して、ちょうどよいバランスを探します。
+                    </li>
+                    <li>
+                      <strong>反転:</strong> 左右反転・上下反転を使えば、セクションの上端にも下端にも配置できます。
+                    </li>
+                    <li>
+                      <strong>カラー:</strong> 実際に使うWebサイトの背景色に合わせて、色を確認しておきましょう。
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="tool-info-section">
+        <h2>セクション区切りガイド：単調な直線の境目から一歩先へ</h2>
+        <p>
+          <strong>SVGセクション区切りジェネレーター</strong>は、Webサイトのセクション同士をより洗練されたモダンな形でつなぐためのデザインツールです。1本の線でセクションを区切るだけの方法から卒業し、なめらかな曲線や動きのある波線で、サイトの第一印象をぐっと良くしてみましょう。
+        </p>
+
+        <h3>1. SVGで区切りを作るメリット</h3>
+        <p>
+          JPGやPNGなどの画像で作った区切りは、高解像度の画面でぼやけたり、ファイルサイズが大きくなったりしがちです。一方、SVG（Scalable Vector Graphics）は数式で定義されたベクター画像なので、どれだけ拡大してもくっきり表示され、ファイルサイズもごく小さいためページの読み込みを遅くしません。さらにコードとして書かれているので、塗りの色や高さも自由に変更できます。
+        </p>
+
+        <h3>2. 形状ごとのデザインの考え方</h3>
+        <ul>
+          <li>
+            <strong>Wave（波線）</strong>：やわらかくクリエイティブな印象を与えます。スタートアップのLPやポートフォリオサイトで、なめらかな流れを作りたいときに最適です。
+          </li>
+          <li>
+            <strong>Curve（曲線）</strong>：上品で高級感のある印象を与え、サービス紹介のセクション同士をなめらかにつなぐのに効果的です。
+          </li>
+          <li>
+            <strong>Slant（斜線）</strong>：スピード感と躍動感を演出します。力強いメッセージを伝えたいときや、テック系ブランドのサイトによく合います。
+          </li>
+          <li>
+            <strong>Triangle（三角形）</strong>：視線を中央に集めたり、上下の方向を示す視覚的なヒントとして使ったりするのに便利です。
+          </li>
+        </ul>
+
+        <h3>3. 実務で使うときのコツ</h3>
+        <p>
+          区切りを入れるときにもっとも大切なのは<strong>色の調和</strong>です。上のセクションと下のセクションの背景色を正確に確認し、それに合わせて区切りの色を設定しましょう。このジェネレーターには左右反転（Flip）と上下反転（Invert）の機能があるので、1つの形状でセクションの始まりと終わりを対称に揃え、統一感のあるデザインに仕上げられます。
+        </p>
+
+        <h3>4. パフォーマンスとSEO</h3>
+        <p>
+          このツールが生成するインラインSVGコードは追加のHTTPリクエストを発生させないため、Lighthouseなどのパフォーマンススコアの向上に役立ちます。また、すっきりとしたモダンなUIはユーザーの滞在時間を延ばし、検索エンジン最適化（SEO）にも良い影響を与えます。
+        </p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/divider-generator.js"></script>

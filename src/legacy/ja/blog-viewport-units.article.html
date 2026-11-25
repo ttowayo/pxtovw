@@ -1,0 +1,526 @@
+<p>ビューポート単位は、ブラウザの表示領域（ビューポート）のサイズに比例して値が決まるCSS単位です。この記事では、vw・vh・vmin・vmaxの計算方法とデザインカンプのpxをvwに変換する計算式から、モバイルの100vh問題を解決するsvh・dvh・lvh、デスクトップで横スクロールを生む100vw、コンテナクエリ単位、拡大時のアクセシビリティまで、実務でよくつまずくポイントをまとめます。</p>
+
+      <h2>1. ビューポート単位の基本</h2>
+
+      <h3>1.1 4つの基本単位</h3>
+
+      <ul>
+        <li><strong>vw（viewport width）</strong>：ビューポートの幅の1%</li>
+        <li><strong>vh（viewport height）</strong>：ビューポートの高さの1%</li>
+        <li><strong>vmin</strong>：ビューポートの幅と高さのうち小さいほうの1%（= 1vwと1vhのうち小さい値）</li>
+        <li><strong>vmax</strong>：ビューポートの幅と高さのうち大きいほうの1%（= 1vwと1vhのうち大きい値）</li>
+      </ul>
+
+      <pre class="code"><code>/* 基本的なビューポート単位の例 */
+.viewport-example {
+  width: 50vw;        /* ビューポート幅の50% */
+  height: 30vh;       /* ビューポート高さの30% */
+  margin: 1vmax;      /* 幅・高さの大きいほうの1% */
+  border-radius: 2vmin; /* 幅・高さの小さいほうの2% */
+}</code></pre>
+
+      <h3>1.2 実際の計算例</h3>
+
+      <pre class="code"><code>/* 画面サイズ：1920x1080 */
+.example-1920x1080 {
+  width: 50vw;        /* 960px (1920 × 0.5) */
+  height: 30vh;       /* 324px (1080 × 0.3) */
+  font-size: 2vmin;   /* 21.6px (1080 × 0.02) - 高さが小さいほう */
+  margin: 1vmax;      /* 19.2px (1920 × 0.01) - 幅が大きいほう */
+}
+
+/* 画面サイズ：375x667（iPhone SE 第2・第3世代の画面。実際のブラウザのビューポート高さはこれより小さい） */
+.example-375x667 {
+  width: 50vw;        /* 187.5px (375 × 0.5) */
+  height: 30vh;       /* 200.1px (667 × 0.3) */
+  font-size: 2vmin;   /* 7.5px (375 × 0.02) - 幅が小さいほう */
+  margin: 1vmax;      /* 6.67px (667 × 0.01) - 高さが大きいほう */
+}</code></pre>
+
+      <aside class="callout callout-warning"><p class="callout-title">文字サイズをvminだけで指定してはいけない理由</p><p>同じ<code>font-size: 2vmin</code>でも、1920x1080では21.6pxなのに375x667では7.5pxになり、本文としては読めないサイズです。文字サイズにはビューポート単位を単独で使わず、2.2節のようにrem項を含む<code>clamp()</code>を使いましょう。</p></aside>
+
+      <h3>1.3 pxをvwに変換する計算式</h3>
+
+      <p>デザインカンプのpx値は、次の式でvwに変換します。</p>
+
+      <pre class="code"><code>vw = px ÷ 基準幅 × 100
+px = vw × 画面幅 ÷ 100</code></pre>
+
+      <ul>
+        <li>375pxカンプの24px → 24 ÷ 375 × 100 = <strong>6.4vw</strong></li>
+        <li>360pxカンプの16px → 16 ÷ 360 × 100 ≈ <strong>4.4444vw</strong></li>
+        <li>1920pxカンプの40px → 40 ÷ 1920 × 100 ≈ <strong>2.0833vw</strong></li>
+      </ul>
+
+      <p>こうして求めた6.4vwは、430pxの画面では6.4 × 430 ÷ 100 = 27.52pxになり、カンプと同じ比率を保ちます。1つずつ計算するのが面倒なら<a href="/ja/">PX to VW 変換ツール</a>を使うか、カンプの基準幅に合った変換表を確認してください。</p>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>区分</th>
+            <th>基準幅別のpx→vw変換表</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>モバイル</td>
+            <td><a href="/ja/px-to-vw/320.html">320</a> · <a href="/ja/px-to-vw/360.html">360</a> · <a href="/ja/px-to-vw/375.html">375</a> · <a href="/ja/px-to-vw/390.html">390</a> · <a href="/ja/px-to-vw/393.html">393</a> · <a href="/ja/px-to-vw/412.html">412</a> · <a href="/ja/px-to-vw/430.html">430</a></td>
+          </tr>
+          <tr>
+            <td>タブレット</td>
+            <td><a href="/ja/px-to-vw/768.html">768</a> · <a href="/ja/px-to-vw/1024.html">1024</a></td>
+          </tr>
+          <tr>
+            <td>デスクトップ</td>
+            <td><a href="/ja/px-to-vw/1280.html">1280</a> · <a href="/ja/px-to-vw/1366.html">1366</a> · <a href="/ja/px-to-vw/1440.html">1440</a> · <a href="/ja/px-to-vw/1536.html">1536</a> · <a href="/ja/px-to-vw/1600.html">1600</a> · <a href="/ja/px-to-vw/1920.html">1920</a> · <a href="/ja/px-to-vw/2560.html">2560</a></td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <h2>2. vwとclamp()の活用</h2>
+
+      <h3>2.1 レスポンシブなコンテナとグリッド</h3>
+
+      <pre class="code"><code>/* 画面の90%、最大1200pxのコンテナ */
+.container {
+  width: min(90%, 1200px);
+  margin-inline: auto;
+}
+
+/* 狭い画面でもはみ出さないグリッド */
+.flexible-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem); /* 16px → 24px */
+}</code></pre>
+
+      <p><code>width: 90vw</code>ではなく<code>min(90%, 1200px)</code>を使うのは、3章で説明するスクロールバーの問題があるためです。グリッドの<code>min(300px, 100%)</code>は、画面が300pxより狭いときに列が親要素からはみ出さないようにします。</p>
+
+      <h3>2.2 レスポンシブなタイポグラフィ</h3>
+
+      <p>以下の値は、すべて画面幅360pxで最小値、1280pxで最大値になるように計算しています。推奨値（中央の値）にrem項を入れることで、ブラウザの拡大やユーザーのフォントサイズ設定が反映されます（8章を参照）。</p>
+
+      <pre class="code"><code>/* 本文：16px → 18px */
+.text-body {
+  font-size: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  line-height: 1.6;
+}
+
+/* 小見出し：18px → 24px */
+.text-subheading {
+  font-size: clamp(1.125rem, 0.9783rem + 0.6522vw, 1.5rem);
+  line-height: 1.3;
+}
+
+/* 見出し：24px → 48px */
+.text-heading {
+  font-size: clamp(1.5rem, 0.913rem + 2.6087vw, 3rem);
+  line-height: 1.2;
+}</code></pre>
+
+      <p>計算方法は次のとおりです。見出しを例にすると、傾き = (48 − 24) ÷ (1280 − 360) ≈ 0.026087なのでvwの係数は2.6087vw、切片は24 − 0.026087 × 360 ≈ 14.6087px = 0.913remです。360pxでは14.6087 + 9.3913 = 24px、1280pxでは14.6087 + 33.3913 = 48pxになります。</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">clamp()の値はジェネレーターで作りましょう</p><p><code>clamp(最小値, 推奨値, 最大値)</code>の推奨値を手で計算するのが面倒なら、<a href="/ja/clamp-generator.html">clamp() ジェネレーター</a>に最小・最大の文字サイズと画面幅を入力してください。rem項とvw項を組み合わせた推奨値をすぐに作れます。</p></aside>
+
+      <h3>2.3 CSS変数でサイズ体系を管理する</h3>
+
+      <pre class="code"><code>:root {
+  /* 余白 (360px → 1280px) */
+  --space-sm: clamp(0.5rem, 0.4022rem + 0.4348vw, 0.75rem); /* 8px → 12px */
+  --space-md: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);    /* 16px → 24px */
+  --space-lg: clamp(1.5rem, 0.913rem + 2.6087vw, 3rem);     /* 24px → 48px */
+
+  /* 文字サイズ */
+  --font-body: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  --font-heading: clamp(1.5rem, 0.913rem + 2.6087vw, 3rem);
+}
+
+.section {
+  padding-block: var(--space-lg);
+  font-size: var(--font-body);
+}
+
+.section h2 {
+  margin-bottom: var(--space-md);
+  font-size: var(--font-heading);
+}</code></pre>
+
+      <h2>3. 100vwとスクロールバー</h2>
+
+      <p>100vwは縦スクロールバーの幅まで含んだ幅です。macOSやモバイルのようにスクロールバーがコンテンツの上に重なって表示される環境では問題ありませんが、Windowsのデスクトップのようにスクロールバーがスペースを占有する環境では、スクロールバーの幅（おおよそ15〜17px）だけ要素がはみ出して横スクロールが発生します。たとえば1920pxのウィンドウでスクロールバーが17pxなら、実際のコンテンツ領域は1903pxなのに、100vwの要素は1920pxになります。</p>
+
+      <pre class="code"><code>/* 問題：Windowsのデスクトップで横スクロールが発生 */
+.fullscreen-section {
+  width: 100vw;
+}
+
+/* 解決1：ブロック要素は幅を指定しないか100%にする */
+.fullscreen-section {
+  width: 100%;
+}
+
+/* 解決2：fixed要素はleft/rightで幅を決める */
+.fixed-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}</code></pre>
+
+      <aside class="callout callout-warning"><p class="callout-title">100vwとpaddingを併用するとさらにはみ出します</p><p><code>width: 100vw; padding: 0 4vw;</code>でbox-sizingが初期値（content-box）のままだと、全体の幅は108vwになります。全幅の要素には<code>width: 100%</code>と<code>box-sizing: border-box</code>を組み合わせましょう。</p></aside>
+
+      <p><code>html { scrollbar-gutter: stable; }</code>を指定すると常にスクロールバーの領域が確保されるため、ページごとにスクロールの有無が違ってもレイアウトが左右にずれません。最新の仕様では、このようにスクロールバーの領域が確保されている場合はvwからスクロールバーの幅を差し引く方向で整理が進んでいますが、ブラウザごとに対応時期が異なるため、これを当てにして100vwを使うより100%を使うほうが安全です。</p>
+
+      <h2>4. モバイルの100vh問題とsvh・lvh・dvh</h2>
+
+      <h3>4.1 100vhが見切れる理由</h3>
+
+      <p>現在のモバイルブラウザでは、vhはアドレスバーが<strong>格納された</strong>状態の高さ（大きいビューポート）を基準に固定されます。アドレスバーが動いてもvhの値は変わりません。そのため、ページを開いた直後のアドレスバーが表示されている間は、100vhの要素の下部が画面外に見切れます。たとえばアドレスバー表示時が660px、格納時が740pxの端末なら、100vhは740pxなので下の80pxが隠れます。ファーストビューの下部に置いたボタンが見えない典型的な原因です。</p>
+
+      <h3>4.2 svh・lvh・dvhの比較</h3>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>単位</th>
+            <th>基準</th>
+            <th>アドレスバーが動いたとき</th>
+            <th>おすすめの用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>vh</td>
+            <td>大きいビューポート（モバイルではlvhと同じ）</td>
+            <td>固定</td>
+            <td>デスクトップ専用のレイアウト</td>
+          </tr>
+          <tr>
+            <td>svh</td>
+            <td>アドレスバーが表示された状態（最も小さい画面）</td>
+            <td>固定</td>
+            <td>ヒーロー・ファーストビューのセクション</td>
+          </tr>
+          <tr>
+            <td>lvh</td>
+            <td>アドレスバーが格納された状態（最も大きい画面）</td>
+            <td>固定</td>
+            <td>背景画像・装飾要素</td>
+          </tr>
+          <tr>
+            <td>dvh</td>
+            <td>現在見えている領域</td>
+            <td>リアルタイムに変化</td>
+            <td>モーダル・アプリシェルなど画面にぴったり合わせるUI</td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <p>幅やvmin・vmaxにも同じ組み合わせがあります（<code>svw</code>・<code>lvw</code>・<code>dvw</code>、<code>svmin</code>・<code>dvmax</code>など）。また<code>vi</code>・<code>vb</code>は書字方向を基準にした単位で、横書きの文書ではviがvw、vbがvhと同じです。アドレスバーが格納されないデスクトップブラウザでは、vh・svh・lvh・dvhはすべて同じ値になります。</p>
+
+      <h3>4.3 状況別のコード</h3>
+
+      <pre class="code"><code>/* ファーストビュー（ヒーロー）：アドレスバーが表示されていても見切れない高さ */
+.hero {
+  min-height: 100vh;  /* svhに対応していない古いブラウザ用 */
+  min-height: 100svh;
+}
+
+/* 画面にぴったり合わせる全画面UI（モーダル、アプリシェル） */
+.app-shell {
+  height: 100dvh;
+}
+
+/* アドレスバーが動いてもサイズが変わってほしくない背景 */
+.hero-background {
+  height: 100lvh;
+}</code></pre>
+
+      <p>セクションの高さには<code>height</code>ではなく<code>min-height</code>を使いましょう。コンテンツが長くなれば高さが伸びるので、文章が見切れません。dvhはアドレスバーが格納・表示されるたびに値が変わり、レイアウトが再計算されて下のコンテンツがずれることがあるため、通常のセクションにはsvhを基本にするほうが安定します。以前使われていた、JavaScriptで<code>--vh</code>変数を計算する方法はもう必要ありません。</p>
+
+      <h3>4.4 仮想キーボードとinteractive-widget</h3>
+
+      <p>iOS SafariとAndroid Chrome（108以降）は、仮想キーボードが表示されてもデフォルトではレイアウトビューポートを縮めないため、vh・dvhの値もそのままです。キーボードが表示されたときにdvh基準のレイアウトも一緒に縮むようにするには、viewportのmetaタグに<code>interactive-widget=resizes-content</code>を追加します。</p>
+
+      <pre class="code"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"&gt;</code></pre>
+
+      <p>このオプションはChrome系のブラウザで対応しており、iOS Safariは対応していません（2026年10月時点）。チャットの入力欄のようにキーボードのすぐ上に配置するUIは、必ず実機で確認してください。</p>
+
+      <h2>5. vminとvmaxの活用</h2>
+
+      <h3>5.1 vmin：画面の向きに左右されないサイズ</h3>
+
+      <p>vminは幅と高さのうち小さいほうを基準にするので、端末を縦・横に回転させても値は同じです。375x667の画面では、50vminは縦向きでも横向き（667x375）でも187.5pxです。常に画面内に収めたい正方形の要素に向いています。</p>
+
+      <pre class="code"><code>/* 常に画面内に収まる正方形 */
+.square-element {
+  width: 50vmin;      /* 375x667: 187.5px / 1920x1080: 540px */
+  height: 50vmin;
+  border-radius: 2vmin;
+}
+
+/* レスポンシブなアバター */
+.responsive-avatar {
+  width: 15vmin;
+  height: 15vmin;
+  border-radius: 50%;
+  border: 0.5vmin solid #fff;
+}</code></pre>
+
+      <h3>5.2 vmax：画面全体を覆う要素</h3>
+
+      <p>vmaxは幅と高さのうち大きいほうを基準にします。画面の対角線の長さは長辺の√2倍（約1.414倍）を超えないため、直径150vmaxの円を画面中央に置けば、画面の向きにかかわらず画面全体を覆えます。円形に広がる画面遷移エフェクトによく使われます。</p>
+
+      <pre class="code"><code>/* 画面の向きにかかわらず画面全体を覆う円 */
+.reveal-circle {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.6s ease;
+}
+
+.reveal-circle.is-open {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* 大きい画面ほど大きくなるが上限のあるロゴ */
+.responsive-logo {
+  width: min(25vmax, 300px); /* 375x667: 166.75px / 1920x1080: 300px */
+  height: auto;
+}</code></pre>
+
+      <h2>6. レイアウトの例</h2>
+
+      <h3>6.1 余白を取った画面の高さのレイアウト</h3>
+
+      <pre class="code"><code>.complex-layout {
+  box-sizing: border-box;
+  margin: 1rem;                        /* 幅は指定しない（ブロック要素は自動で幅いっぱいになる） */
+  min-height: calc(100svh - 2rem);     /* 上下のmargin 1rem × 2 */
+  padding: clamp(1rem, 0.6087rem + 1.7391vw, 2rem); /* 16px → 32px */
+}</code></pre>
+
+      <p><code>width: calc(100vw - 2rem)</code>のように書くと、スクロールバーの問題とpaddingの計算ミスが同時に起きがちです。ブロック要素はmarginを指定するだけで残りの幅を自動で埋めます。</p>
+
+      <h3>6.2 グリッドとFlexbox</h3>
+
+      <pre class="code"><code>/* 画面サイズに応じて列数が変わるグリッド */
+.responsive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);
+}
+
+/* 3列のFlexbox */
+.responsive-flex {
+  --gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+.responsive-flex &gt; * {
+  flex: 1 1 calc((100% - 2 * var(--gap)) / 3);
+  min-width: min(250px, 100%);
+}</code></pre>
+
+      <aside class="callout callout-warning"><p class="callout-title">minmax()の最小値にvwを使わないでください</p><p><code>minmax(20vw, 1fr)</code>のように書くと、列の最小幅とコンテナの幅がどちらも画面に比例するため、画面が大きくなっても列数がほとんど変わりません（375pxでも1920pxでも4列）。モバイルでは1列が80px強まで狭くなります。最小幅はpxやremで指定してこそ、auto-fitが意図どおりに動きます。</p></aside>
+
+      <h3>6.3 スティッキーフッター</h3>
+
+      <p>スティッキーフッターは、本文が短くてもフッターが画面のいちばん下に配置されるレイアウトです。<code>position: fixed</code>で固定する方法と違い、本文を覆い隠しません。</p>
+
+      <pre class="code"><code>body {
+  min-height: 100svh;
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto; /* ヘッダー、本文、フッター */
+}</code></pre>
+
+      <h3>6.4 ナビゲーション</h3>
+
+      <pre class="code"><code>.site-nav {
+  position: sticky;   /* fixedと違って本文を覆い隠さない */
+  top: 0;
+  z-index: 1000;
+  box-sizing: border-box;
+  min-height: 56px;   /* 高さはvhではなく固定値で */
+  padding: 0.75rem clamp(1rem, 0.6087rem + 1.7391vw, 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #333;
+}
+
+.nav-logo {
+  font-size: clamp(1.25rem, 1.1522rem + 0.4348vw, 1.5rem); /* 20px → 24px */
+  font-weight: bold;
+  color: white;
+}
+
+.nav-menu {
+  display: flex;
+  gap: clamp(1rem, 0.8043rem + 0.8696vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-link {
+  font-size: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  color: white;
+  text-decoration: none;
+}
+
+.mobile-menu-toggle {
+  display: none;
+  font-size: 1.5rem;
+  color: white;
+  background: none;
+  border: none;
+}
+
+@media (max-width: 768px) {
+  .nav-menu {
+    display: none;
+  }
+
+  .mobile-menu-toggle {
+    display: block;
+  }
+}</code></pre>
+
+      <p>ナビゲーションの高さを<code>10vh</code>にすると、横向きのスマートフォン（高さ390px）では39px、高さ1440pxのモニターでは144pxになり、どちらでも不自然です。高さのように画面サイズと無関係であるべき値は、pxやremで指定しましょう。</p>
+
+      <h2>7. コンテナクエリ単位（cqi）</h2>
+
+      <p>カードのようにサイドバーや本文など複数の場所に置かれるコンポーネントは、画面よりも<strong>親要素</strong>の幅に合わせるほうが自然です。親要素に<code>container-type: inline-size</code>を指定すると、子要素で<code>cqi</code>（コンテナのインラインサイズの1%、横書きでは幅の1%）を使えます。コンテナクエリ単位は2023年初めから主要なブラウザすべてで対応しています。</p>
+
+      <pre class="code"><code>.card-list {
+  container-type: inline-size;
+}
+
+.card {
+  box-sizing: border-box;
+  max-width: 400px;
+  padding: clamp(1rem, 0.5rem + 4cqi, 2rem);          /* コンテナ200px → 16px、600px → 32px */
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.card-title {
+  font-size: clamp(1.125rem, 0.875rem + 2.5cqi, 1.5rem); /* コンテナ160px → 18px、400px → 24px */
+  margin-bottom: 0.5em;
+}
+
+.card-content {
+  font-size: clamp(0.875rem, 0.8125rem + 1cqi, 1rem);    /* コンテナ100px → 14px、300px → 16px */
+  line-height: 1.6;
+}</code></pre>
+
+      <p>同じカードを幅300pxのサイドバーに置くとタイトルは14 + 7.5 = 21.5px、幅800pxの本文に置くと最大値の24pxになります。画面幅しか見ないvwでは、こうした違いを表現できません。該当するコンテナがない場合、cqiはsvwと同じく小さいビューポートを基準に計算されます。</p>
+
+      <h2>8. 拡大とアクセシビリティ</h2>
+
+      <p>デスクトップでブラウザを拡大（Ctrl/Cmd +）すると、CSSの1pxが大きくなる代わりに、CSS px基準のビューポート幅が狭くなります。そのため、vwだけで決めた文字は拡大しても画面上のサイズがほとんど変わりません。</p>
+
+      <ul>
+        <li><code>clamp(1rem, 2.5vw, 2rem)</code>：1280pxのウィンドウで32px。200%に拡大するとビューポートが640pxになって2.5vw = 16px、これが2倍で表示されて画面上は32pxのまま<strong>変化なし</strong></li>
+        <li><code>clamp(1rem, 0.75rem + 1.25vw, 2rem)</code>：1280pxのウィンドウで12 + 16 = 28px。200%に拡大すると12 + 8 = 20px、2倍で表示されて画面上は40pxとなり<strong>約1.43倍に拡大</strong></li>
+      </ul>
+
+      <p>推奨値のrem項の比重が大きいほど拡大率に近い割合で大きくなり、ユーザーがブラウザの既定のフォントサイズを変えた設定も反映されます。モバイルのピンチ操作による拡大は画面全体をそのまま拡大するので、この問題とは関係ありません。詳しくは<a href="/ja/blog-vw-accessibility.html">vw単位とWebアクセシビリティ</a>の記事を参照してください。固定サイズが必要な値は、<a href="/ja/px-to-rem.html">PX ↔ REM 変換ツール</a>でremに変換して使うことをおすすめします。</p>
+
+      <h2>9. パフォーマンスとブラウザ対応</h2>
+
+      <p>vw・vhは計算値の段階でpxに変換されるため、多用してもパフォーマンスへの影響はほとんどありません。ウィンドウサイズが変われば、どの単位を使っていてもレイアウトは再計算されます。実際に気を配るべきなのはdvhだけです。dvhはモバイルでアドレスバーが動くたびに値が変わってレイアウトを再計算するので、大きなセクションの高さにはsvhを優先して使いましょう。</p>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>機能</th>
+            <th>主要ブラウザすべてが対応した時期</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>vw・vh・vmin・vmax</td>
+            <td>2010年代半ばから対応</td>
+          </tr>
+          <tr>
+            <td>clamp()・min()・max()</td>
+            <td>2020年</td>
+          </tr>
+          <tr>
+            <td>svh・lvh・dvhなど</td>
+            <td>2022年末</td>
+          </tr>
+          <tr>
+            <td>コンテナクエリ単位（cqiなど）</td>
+            <td>2023年初め</td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <p>そのため2026年時点で代替値に意味があるのは、<code>min-height: 100vh; min-height: 100svh;</code>のように新しい単位の前にvhを1行置く程度です。<code>@supports (width: 1vw)</code>のような機能検出は必要ありません。</p>
+
+      <h2>10. よくある間違い</h2>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>間違い</th>
+            <th>結果</th>
+            <th>代わりの書き方</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>width: 100vw</code></td>
+            <td>Windowsのデスクトップで横スクロール</td>
+            <td><code>width: 100%</code>または<code>left: 0; right: 0</code></td>
+          </tr>
+          <tr>
+            <td>ヒーローに<code>height: 100vh</code></td>
+            <td>モバイルで下部がアドレスバーに隠れる</td>
+            <td><code>min-height: 100svh</code></td>
+          </tr>
+          <tr>
+            <td><code>font-size: 2.5vw</code>の単独使用</td>
+            <td>モバイルで小さすぎ、拡大しても大きくならない</td>
+            <td><code>clamp(1rem, 0.75rem + 1.25vw, 2rem)</code></td>
+          </tr>
+          <tr>
+            <td>ナビゲーション・フッターの高さにvh</td>
+            <td>横向きでは低すぎ、大きなモニターでは高すぎる</td>
+            <td><code>min-height</code>をpx・remで</td>
+          </tr>
+          <tr>
+            <td><code>minmax(20vw, 1fr)</code></td>
+            <td>画面サイズにかかわらず列数が固定される</td>
+            <td><code>minmax(min(240px, 100%), 1fr)</code></td>
+          </tr>
+          <tr>
+            <td>paddingをvwだけで指定</td>
+            <td>大きい画面で余白が大きくなりすぎる</td>
+            <td><code>clamp(1rem, 0.6087rem + 1.7391vw, 2rem)</code></td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <aside class="callout callout-success"><p class="callout-title">ビューポート単位のチェックリスト</p><ul>
+          <li>文字サイズと余白は、rem項を含むclamp()で範囲を制限したか</li>
+          <li>画面いっぱいの幅に100vwではなく100%を使ったか</li>
+          <li>ファーストビューの高さに100vhではなく100svhを使ったか</li>
+          <li>コンポーネントのサイズはvwではなくcqiで親要素の幅に合わせたか</li>
+          <li>200%拡大と横向き表示を実機で確認したか</li>
+        </ul></aside>
+
+      <h2>11. まとめ</h2>
+
+      <p>まとめると、横方向に比例させるサイズはvwとrem項を組み合わせたclamp()で、ファーストビューの高さは100vhではなく100svhで、画面いっぱいの幅は100vwではなく100%で指定するのが、2026年時点の基本です。コンポーネント単位でサイズを合わせたいならcqiを使いましょう。カンプのpx値は<a href="/ja/">PX to VW 変換ツール</a>で、可変の文字サイズは<a href="/ja/clamp-generator.html">clamp() ジェネレーター</a>で計算できます。vwがかえって逆効果になるケースは、<a href="/ja/blog-when-not-to-use-vw.html">pxをvwに変換すべきでない6つのケース</a>で確認してください。</p>

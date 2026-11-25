@@ -1,0 +1,462 @@
+<p>モバイルファースト（Mobile First）は、最も狭い画面を基準に先に設計し、画面が広くなったときに必要なものだけを足していくアプローチです。2009年にデザイナーのLuke Wroblewskiが最初に提唱し、2011年に同名の書籍『Mobile First』でまとめたこの考え方は、現在ではレスポンシブWeb開発の基本戦略として定着しています。この記事では、CSSをどの順序で書くべきか、既存のデスクトップ中心のコードをどう書き換えるか、そしてハンバーガーメニュー・下部タブバー・フォームのようにモバイルでよく作るUIをどう実装するかを扱います。メディアクエリの構文、コンテナクエリ、レスポンシブ画像といった道具そのものは、<a href="/ja/blog-responsive-design.html">レスポンシブWebデザインの基本</a>で説明しています。</p>
+
+      <h2>1. モバイルファーストとは？</h2>
+
+      <p>CSSにおけるモバイルファーストは、書く順序の問題です。メディアクエリなしで書いた基本スタイルが最も狭い画面用になり、広い画面用のルールは<code>@media (width &gt;= 768px)</code>のように「この幅以上」のときだけ追加します。反対にデスクトップファーストは、広い画面のスタイルを基本にして、<code>max-width</code>のメディアクエリで小さな画面向けに打ち消していきます。</p>
+
+      <ul>
+        <li><strong>小さな画面が基本</strong>：メディアクエリのないスタイルは、360px前後のスマートフォンの画面を基準に書きます。</li>
+        <li><strong>プログレッシブエンハンスメント</strong>：広い画面、マウス、速いネットワークのように条件がよくなったときに、レイアウトと機能を足していきます。</li>
+        <li><strong>コンテンツの優先順位</strong>：狭い画面に何を先に見せるかを決める過程で、中心となるコンテンツと行動（購入、問い合わせ）が明確になります。</li>
+      </ul>
+
+      <aside class="callout callout-tip"><p class="callout-title">モバイルファーストとデスクトップファースト</p><p><strong>モバイルファースト</strong>：小さな画面 → 大きな画面。広くなるにつれてレイアウトと機能を足す（プログレッシブエンハンスメント）<br>
+        <strong>デスクトップファースト</strong>：大きな画面 → 小さな画面。狭くなるにつれてレイアウトを解除し、機能を減らす（グレースフルデグラデーション）</p></aside>
+
+      <h2>2. なぜmin-widthで積み上げるのか</h2>
+
+      <p>モバイルファーストの利点は、漠然とした「パフォーマンス向上」ではなく、コードの構造から生まれます。代表的な理由は次のとおりです。</p>
+
+      <ul>
+        <li><strong>上書きが減る</strong>：基本スタイルがシンプルな1列レイアウトなので、大きな画面で必要なプロパティだけをmin-widthのメディアクエリで追加すれば済みます。デスクトップファーストのように、固定幅・段組み・stickyを小さな画面で解除し直すコードが減ります。</li>
+        <li><strong>中心となる行動を優先</strong>：狭い画面から設計すると、購入・問い合わせボタンのように欠かせない要素をファーストビューに置くよう、優先順位を決めることになります。</li>
+        <li><strong>SEO</strong>：Googleは2024年7月から、すべてのサイトをスマートフォン用Googlebotでクロールし、モバイル画面を基準にインデックスしています。CSSをmin-widthで書くかmax-widthで書くかは順位と無関係ですが、モバイルで本文・見出し・画像のaltが抜けていたり隠れていたりすると、その分インデックスから漏れます。</li>
+      </ul>
+
+      <aside class="callout callout-warning"><p class="callout-title">CSSのファイルサイズは減りません</p><p>メディアクエリ内のCSSも、端末に関係なくすべてダウンロードされます。モバイルファーストで書いても転送量は減らず、実際のパフォーマンス改善は画像サイズ、JavaScriptの量、ファーストビューの画像の優先度（10章）から生まれます。</p></aside>
+
+      <h2>3. 同じコンポーネントで比較</h2>
+
+      <p>サイドバーとカード一覧があるページを、2つの方法で書いてみましょう。動作はまったく同じです。1024px以上ではサイドバー＋カード3列、768〜1023pxではサイドバーなしでカード2列、それより狭ければカード1列です。まずはデスクトップファーストです。コメントの「打ち消し」は、大きな画面で決めた値を小さな画面で取り消す宣言です。</p>
+
+      <pre class="code"><code>/* デスクトップファースト */
+.layout { display: grid; grid-template-columns: 240px 1fr; gap: 2rem; }
+.sidebar { position: sticky; top: 1rem; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+
+@media (max-width: 1023px) {
+  .layout { grid-template-columns: 1fr; gap: 1rem; }               /* 打ち消し */
+  .sidebar { position: static; }                                   /* 打ち消し */
+  .cards { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+}
+
+@media (max-width: 767px) {
+  .cards { grid-template-columns: 1fr; gap: 1rem; }                /* 打ち消し */
+}</code></pre>
+
+      <p>同じ結果をモバイルファーストで書くと、基本スタイルには列の設定がまったくありません。グリッドのデフォルトが1列だからです。打ち消しの宣言がなくなり、1023pxと1024pxの間に小数の隙間もできません。</p>
+
+      <pre class="code"><code>/* モバイルファースト */
+.layout { display: grid; gap: 1rem; }
+.cards { display: grid; gap: 1rem; }
+
+@media (width &gt;= 768px) {
+  .cards { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+}
+
+@media (width &gt;= 1024px) {
+  .layout { grid-template-columns: 240px 1fr; gap: 2rem; }
+  .sidebar { position: sticky; top: 1rem; }
+  .cards { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+}</code></pre>
+
+      <p>CSSネスト（2026年時点で主要ブラウザがすべて対応）を使えば、メディアクエリをコンポーネントのルールの中に置けるので、1つのコンポーネントの画面ごとの変化を1か所で読めます。</p>
+
+      <pre class="code"><code>.cards {
+  display: grid;
+  gap: 1rem;
+
+  @media (width &gt;= 768px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (width &gt;= 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+}</code></pre>
+
+      <h2>4. 既存のコードを移行する</h2>
+
+      <p>すでにデスクトップファーストで書かれたコードは、一度に書き換えるよりもコンポーネントを1つずつ移していくほうが安全です。次の順序で進めます。</p>
+
+      <ol>
+        <li><strong>最も狭い区間を基本に引き上げる</strong>：<code>max-width: 767px</code>ブロック内の値を、メディアクエリ外の基本スタイルに移します。</li>
+        <li><strong>元の基本値をmin-widthに移す</strong>：既存のデスクトップ用の基本値は<code>@media (width &gt;= 1024px)</code>ブロックへ、中間区間の値は<code>@media (width &gt;= 768px)</code>ブロックへ移します。</li>
+        <li><strong>打ち消しの宣言を削除する</strong>：<code>position: static</code>、<code>float: none</code>、<code>width: auto</code>、<code>grid-template-columns: 1fr</code>のように初期値に戻していた宣言は不要になるので消します。</li>
+        <li><strong>空になったmax-widthブロックを整理する</strong>：中身がなくなった<code>max-width</code>のメディアクエリを削除します。</li>
+        <li><strong>幅ごとに比較する</strong>：360、768、1024、1440pxで移行前後の画面をキャプチャして比較します。</li>
+      </ol>
+
+      <aside class="callout callout-tip"><p class="callout-title">例外として残してよいケース</p><p>モバイルでだけ表示される下部固定の購入ボタンのように「狭い画面にだけ存在する」スタイルは、<code>@media (width &lt; 768px)</code>のまま残しておくほうがかえって読みやすくなります。すべてのmax-widthをなくすことが目的ではなく、大きな画面の値を打ち消すコードをなくすことが目的です。</p></aside>
+
+      <h2>5. 基準幅とテスト端末</h2>
+
+      <p>よく出会うCSS上の画面幅は次のとおりです。モバイルのデザインカンプは、主流の中で最も狭い360pxから始め、ほかの幅で崩れないかを確認する方法が一般的です。日本ではiPhoneのシェアが大きいため、375px・390〜393px・430pxでの確認も欠かせません。各幅の変換表で、デザインカンプのpx値に対応するvwをすぐに調べられます。</p>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>CSS上の幅</th>
+            <th>代表的な端末</th>
+            <th>用途</th>
+            <th>変換表</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>360px</td>
+            <td>Galaxy Sの標準モデルなど多くのAndroid</td>
+            <td>モバイルのデザインカンプ基準</td>
+            <td><a href="/ja/px-to-vw/360.html">360px変換表</a></td>
+          </tr>
+          <tr>
+            <td>375px</td>
+            <td>iPhone SE（第2・第3世代）、iPhone mini</td>
+            <td>既存の375pxデザインカンプとの互換</td>
+            <td><a href="/ja/px-to-vw/375.html">375px変換表</a></td>
+          </tr>
+          <tr>
+            <td>390〜393px</td>
+            <td>iPhone 14・15・16の標準モデル</td>
+            <td>最近のiPhoneの確認</td>
+            <td><a href="/ja/px-to-vw/390.html">390px</a>・<a href="/ja/px-to-vw/393.html">393px変換表</a></td>
+          </tr>
+          <tr>
+            <td>412px</td>
+            <td>Galaxy Aシリーズ、Pixelなど大画面のAndroid</td>
+            <td>幅の広いスマートフォンの確認</td>
+            <td><a href="/ja/px-to-vw/412.html">412px変換表</a></td>
+          </tr>
+          <tr>
+            <td>430px</td>
+            <td>iPhone Plus・Pro Max系（最新のPro Maxは440px）</td>
+            <td>最も幅の広いスマートフォンの確認</td>
+            <td><a href="/ja/px-to-vw/430.html">430px変換表</a></td>
+          </tr>
+          <tr>
+            <td>768px</td>
+            <td>タブレットの縦向き</td>
+            <td>最初のmin-width区間</td>
+            <td><a href="/ja/px-to-vw/768.html">768px変換表</a></td>
+          </tr>
+          <tr>
+            <td>1024px</td>
+            <td>タブレットの横向き、小型ノートPC</td>
+            <td>デスクトップレイアウトの開始</td>
+            <td><a href="/ja/px-to-vw/1024.html">1024px変換表</a></td>
+          </tr>
+          <tr>
+            <td>1440px</td>
+            <td>一般的なノートPC・モニター</td>
+            <td>デスクトップのデザインカンプ基準</td>
+            <td><a href="/ja/px-to-vw/1440.html">1440px変換表</a></td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <p>端末のラインナップは毎年変わるので、運用中のサイトならアクセス解析の画面解像度レポートで実際の比率を確認してください。よく使う幅は、Chrome DevToolsのデバイスモードにカスタムデバイスとして登録しておくと便利です。360pxと375pxのどちらをデザインカンプの基準にするかは、<a href="/ja/blog-mobile-font-responsive.html">モバイルフォントのレスポンシブ計算</a>で詳しく比較しています。</p>
+
+      <h2>6. タッチ領域</h2>
+
+      <p>指はマウスカーソルよりはるかに精度が低いものです。WCAG 2.2はタッチターゲットを最小24×24px（2.5.8、レベルAA）と定めており、実務では44〜48px以上が推奨されます。アイコンが小さくてもボタン自体のサイズを大きくし、hoverの効果はマウス環境でのみ適用して、タップ後にhover状態が残る問題を避けます。</p>
+
+      <pre class="code"><code>.icon-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;  /* アイコンが24pxでも押せる領域は44px */
+}
+
+/* マウスのようにhoverできる環境でのみ */
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover {
+    background: #f0f0f0;
+  }
+}</code></pre>
+
+      <h2>7. ハンバーガーメニュー</h2>
+
+      <p>画面全体を覆うモバイルメニューに<code>height: 100vh</code>を使うと、モバイルブラウザのアドレスバーの高さの分だけ、メニューの下部が切れたりはみ出したりします。アドレスバーが縮んだり広がったりするときの実際の高さに追従する<code>100dvh</code>を使いましょう。画面外に押し出したメニューには<code>visibility: hidden</code>もあわせて指定しないと、キーボードのTabやスクリーンリーダーが閉じたメニューのリンクを選択してしまいます。</p>
+
+      <pre class="code"><code>.mobile-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100dvh;      /* 100vhの代わりに：アドレスバーの高さの変化を反映 */
+  background: rgba(0, 0, 0, 0.9);
+  transform: translateX(-100%);
+  visibility: hidden;  /* 閉じたメニューのリンクがTabで選択されないように */
+  transition: transform 0.3s ease, visibility 0s linear 0.3s;
+  z-index: 1000;
+}
+
+.mobile-nav.active {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.3s ease;
+}
+
+.mobile-nav a {
+  display: block;
+  padding: 1rem 2rem;
+  color: #fff;
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+.hamburger {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1001;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: #333;
+  font-size: 1.5rem;
+}
+
+/* メニューが開いたら暗い背景の上でも見えるように */
+.hamburger[aria-expanded="true"] {
+  color: #fff;
+}
+
+.desktop-nav {
+  display: none;
+}
+
+/* メニューが開いている間は背後のページのスクロールを固定（モバイル区間のみ） */
+@media (width &lt; 768px) {
+  body:has(.mobile-nav.active) {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav,
+  .mobile-nav.active {
+    transition: none;
+  }
+}
+
+@media (width &gt;= 768px) {
+  .mobile-nav,
+  .hamburger {
+    display: none;
+  }
+
+  .desktop-nav {
+    display: flex;
+    gap: 2rem;
+  }
+}</code></pre>
+
+      <p>ボタンには、メニューが開いているかを伝える<code>aria-expanded</code>と、どの要素を開閉するかを示す<code>aria-controls</code>を付け、クリック時に状態もあわせて切り替えます。スクロール固定に使った<code>:has()</code>は、JavaScriptなしで「開いたメニューを持つbody」を選択できるセレクタです。</p>
+
+      <pre class="code"><code>&lt;button class="hamburger" type="button"
+        aria-label="メニューを開く" aria-expanded="false" aria-controls="mobile-nav"&gt;☰&lt;/button&gt;
+&lt;nav class="mobile-nav" id="mobile-nav"&gt; … &lt;/nav&gt;
+
+&lt;script&gt;
+  const button = document.querySelector('.hamburger');
+  const nav = document.getElementById('mobile-nav');
+
+  button.addEventListener('click', () =&gt; {
+    const open = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!open));
+    button.setAttribute('aria-label', open ? 'メニューを開く' : 'メニューを閉じる');
+    nav.classList.toggle('active', !open);
+  });
+&lt;/script&gt;</code></pre>
+
+      <p>100vh・100svh・100dvhの違いは、<a href="/ja/blog-viewport-units.html">ビューポート単位ガイド</a>を参照してください。</p>
+
+      <h2>8. 下部タブバーとsafe-area</h2>
+
+      <p>iPhoneの画面下部にあるホームインジケーターの領域までページで埋めるには、viewportメタタグに<code>viewport-fit=cover</code>を追加します。この設定を使う場合（またはホーム画面に追加したWebアプリ）は、画面下部に固定した要素がホームインジケーターと重なるため、<code>env(safe-area-inset-bottom)</code>の分だけ内側の余白を足す必要があります。</p>
+
+      <pre class="code"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"&gt;</code></pre>
+
+      <p>タブバーが本文の末尾を隠さないよう、<code>body</code>にも同じ高さの分だけ下の余白を付けます。アクティブなタブの色には白背景とのコントラスト比が4.5:1以上になる<code>#1565c0</code>（約5.7:1）を使い、768px以上ではタブバーを非表示にして余白も元に戻します。</p>
+
+      <pre class="code"><code>.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 0.5rem env(safe-area-inset-right) calc(0.5rem + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  background: #fff;
+  border-top: 1px solid #e0e0e0;
+  z-index: 1000;
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  color: #666;          /* 白背景とのコントラスト比 約5.7:1 */
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.bottom-nav-item[aria-current="page"] {
+  color: #1565c0;       /* 白背景とのコントラスト比 約5.7:1 */
+}
+
+body {
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@media (width &gt;= 768px) {
+  .bottom-nav {
+    display: none;
+  }
+
+  body {
+    padding-bottom: 0;
+  }
+}</code></pre>
+
+      <h2>9. モバイルのフォーム</h2>
+
+      <p>iOS Safariは、文字サイズが16pxより小さい入力欄をタップすると画面を自動で拡大します。これを防ごうとviewportに<code>maximum-scale=1</code>を入れると、ユーザーが画面を拡大できなくなりアクセシビリティ違反になるため、入力欄の文字サイズを<code>1rem</code>（16px）以上にするのが正しい解決策です。入力欄の枠線は白背景に対して3:1以上のコントラスト比（WCAG 1.4.11）が必要で、フォーカス表示は<code>outline</code>ではっきり残します。</p>
+
+      <pre class="code"><code>.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.form-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border: 2px solid #8a8a8a;  /* 白背景とのコントラスト比 約3.5:1 */
+  border-radius: 8px;
+  font-size: 1rem;            /* 16px未満だとiOS Safariが自動で拡大 */
+  background: #fff;
+}
+
+.form-input:focus-visible {
+  outline: 3px solid #1976d2;
+  outline-offset: 2px;
+  border-color: #1976d2;
+}
+
+.form-button {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 2rem;
+  border: none;
+  border-radius: 8px;
+  background: #1976d2;        /* 白文字とのコントラスト比 約4.6:1 */
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+@media (hover: hover) {
+  .form-button:hover {
+    background: #1565c0;
+  }
+}
+
+@media (width &gt;= 768px) {
+  .form-button {
+    width: auto;
+  }
+}</code></pre>
+
+      <p>モバイルでは、入力欄の属性がキーボードの種類を決めます。<code>type</code>と<code>inputmode</code>で適切なキーパッドを表示し、<code>autocomplete</code>で自動入力を、<code>enterkeyhint</code>でキーボードのEnterキーの表示を指定します。電話番号や認証コードに<code>type="number"</code>を使うと、<code>maxlength</code>が効かず、ホイールのスクロールで値が変わってしまう問題があるため、<code>inputmode="numeric"</code>を使います。</p>
+
+      <pre class="code"><code>&lt;label class="form-label" for="phone"&gt;携帯電話番号&lt;/label&gt;
+&lt;input class="form-input" id="phone" name="phone" type="tel" autocomplete="tel"&gt;
+
+&lt;label class="form-label" for="otp"&gt;認証コード&lt;/label&gt;
+&lt;input class="form-input" id="otp" name="otp" type="text"
+       inputmode="numeric" autocomplete="one-time-code" maxlength="6"&gt;
+
+&lt;label class="form-label" for="email"&gt;メールアドレス&lt;/label&gt;
+&lt;input class="form-input" id="email" name="email" type="email" autocomplete="email"&gt;
+
+&lt;label class="form-label" for="q"&gt;検索キーワード&lt;/label&gt;
+&lt;input class="form-input" id="q" name="q" type="search" enterkeyhint="search"&gt;</code></pre>
+
+      <p>色の組み合わせは<a href="/ja/contrast-checker.html">コントラスト比チェッカー</a>で確認できます。</p>
+
+      <h2>10. 画像とLCP</h2>
+
+      <p>モバイルのパフォーマンス指標のうちLCP（Largest Contentful Paint）は、ファーストビューで最も大きな要素が描画されるまでの時間で、多くの場合は上部のメイン画像が対象になります。メイン画像には遅延読み込みを使わず、<code>fetchpriority="high"</code>で優先して読み込ませ、画面サイズに合ったファイルを<code>srcset</code>で用意します。<code>width</code>・<code>height</code>属性は、画像が届く前に表示領域を確保してくれます。</p>
+
+      <pre class="code"><code>&lt;img class="hero-image"
+     src="hero-800.jpg"
+     srcset="hero-480.jpg 480w, hero-800.jpg 800w, hero-1600.jpg 1600w"
+     sizes="100vw"
+     width="1600" height="900"
+     alt="（画像の内容の説明）"
+     fetchpriority="high"&gt;</code></pre>
+
+      <p>画面ごとに高さをpxで固定する代わりに<code>aspect-ratio</code>で比率を決めれば、どの幅でも画像がゆがみません。比率の計算は<a href="/ja/aspect-ratio.html">アスペクト比計算ツール</a>でできます。</p>
+
+      <pre class="code"><code>.hero-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+@media (width &gt;= 768px) {
+  .hero-image { aspect-ratio: 16 / 9; }
+}
+
+@media (width &gt;= 1024px) {
+  .hero-image { aspect-ratio: 21 / 9; }
+}</code></pre>
+
+      <p>ファーストビューより下の画像は、ブラウザ標準の<code>loading="lazy"</code>で遅延読み込みします。JavaScriptで<code>opacity: 0</code>を指定しておく方法は、スクリプトが失敗すると画像がいつまでも表示されないため、おすすめしません。<code>srcset</code>・<code>sizes</code>と<code>&lt;picture&gt;</code>の詳しい使い方は、<a href="/ja/blog-responsive-design.html">レスポンシブWebデザインの基本</a>のレスポンシブ画像の節を参照してください。</p>
+
+      <pre class="code"><code>&lt;img src="card.jpg" width="600" height="400" alt="（画像の内容の説明）"
+     loading="lazy" decoding="async"&gt;</code></pre>
+
+      <h2>11. パフォーマンスの点検</h2>
+
+      <ul>
+        <li><strong>画像フォーマット</strong>：AVIF・WebPを使い、<code>&lt;picture&gt;</code>でJPEGを代替ファイルとして用意します。</li>
+        <li><strong>Critical CSS</strong>：ファーストビューに必要なCSSだけをインラインで入れ、残りは後から読み込みます。</li>
+        <li><strong>INP</strong>：2024年3月からFIDに代わった応答性の指標です。ボタンを押してから画面が変わるまでに時間がかかる、長いJavaScriptの処理を分割します。</li>
+        <li><strong>スクロール・タッチイベント</strong>：<code>addEventListener('touchstart', fn, { passive: true })</code>のようにpassiveオプションを指定し、スクロールが妨げられないようにします。</li>
+        <li><strong>計測</strong>：PageSpeed InsightsとLighthouseをモバイル設定で実行し、DevToolsのネットワーク制限（Slow 4G）で低速な環境を再現します。</li>
+      </ul>
+
+      <h2>12. 単位の選び方と変換ツール</h2>
+
+      <p>モバイルファーストCSSにおける単位選びは、まず「何が画面幅に比例すべきか」を決めることです。文字サイズとコンポーネント内側の余白はrem（<a href="/ja/px-to-rem.html">PX↔REM変換ツール</a>）、画面幅に合わせて伸びるべきレイアウトの値はvw（<a href="/ja/">PX↔VW変換ツール</a>）、その間をなめらかにつなぐ値はclamp()で扱います。文字サイズをclamp()で決める方法は、<a href="/ja/blog-responsive-design.html">レスポンシブWebデザインの基本</a>の可変タイポグラフィの節にまとめています。</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">360pxのモバイルデザインカンプを変換するとき</p><p>モバイルのデザインカンプが360px（または375px）基準なら、変換ツールの基準幅を360にして、画面幅に比例させるべき値（カードの間隔、上部エリアの余白、イラストのサイズなど）だけをvwに置き換えてください。本文の文字サイズはvw単独ではなく、remや<a href="/ja/clamp-generator.html">clamp()ジェネレーター</a>で最小値・最大値を決めておき、枠線や影のように画面サイズと関係のない値はpxのまま残すのが安全です（<a href="/ja/blog-when-not-to-use-vw.html">vwを使うべきでない6つのケース</a>）。よく使う値は、<a href="/ja/px-to-vw/360.html">360px基準の変換表</a>と<a href="/ja/px-to-vw/375.html">375px基準の変換表</a>ですぐに確認できます。360px基準のvwを上限なしで使うと、16pxの文字（4.444vw）が1440pxの画面では64pxになるため、モバイル用のvwの値は<code>@media (width &gt;= 768px)</code>でrem・pxに固定し直してください。</p></aside>
+
+      <h2>13. まとめ</h2>
+
+      <aside class="callout callout-success"><p class="callout-title">モバイルファーストのチェックリスト</p><ul>
+          <li>メディアクエリのない基本スタイル＝最も狭い画面</li>
+          <li>広い画面のルールは<code>width &gt;=</code>の範囲構文で追加</li>
+          <li>大きな画面の値を打ち消す宣言が残っていないか確認</li>
+          <li>360・390・412・768・1024・1440pxで画面を確認</li>
+          <li>タッチターゲットは最小24px、推奨44〜48px</li>
+          <li>全画面メニューは<code>100dvh</code>、閉じたメニューは<code>visibility: hidden</code></li>
+          <li>下部固定の要素に<code>env(safe-area-inset-bottom)</code>を反映</li>
+          <li>入力欄の文字は16px以上、適切な<code>inputmode</code>・<code>autocomplete</code></li>
+          <li>メイン画像は<code>fetchpriority="high"</code>、それ以外は<code>loading="lazy"</code></li>
+        </ul></aside>
+
+      <p>モバイルファーストは、狭い画面を基本にして、広くなったときに必要なものだけを足していく書き方の順序です。この順序を守れば打ち消しのコードが減り、モバイルユーザーが最初に目にする画面の品質を最初から確保できます。ここで使ったメディアクエリ、コンテナクエリ、レスポンシブ画像といった道具の構文は、<a href="/ja/blog-responsive-design.html">レスポンシブWebデザインの基本</a>で確認してください。</p>

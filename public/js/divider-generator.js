@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.body.removeChild(tempTextArea);
 
     const originalText = this.innerText;
-    this.innerText = "Copied!";
+    this.innerText = ({ ko: "복사됨", ja: "コピーしました" })[document.documentElement.lang] ?? "Copied!";
     this.style.background = "#4caf50";
     setTimeout(() => {
       this.innerText = originalText;

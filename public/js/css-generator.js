@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.body.removeChild(tempTextArea);
 
     const originalText = btn.innerText;
-    btn.innerText = "Copied!";
+    btn.innerText = ({ ko: "복사됨", ja: "コピーしました" })[document.documentElement.lang] ?? "Copied!";
     btn.style.background = "#4caf50";
     btn.style.color = "#fff";
     setTimeout(() => {

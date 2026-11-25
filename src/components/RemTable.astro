@@ -30,6 +30,12 @@ const t = {
     reverse: "REM to PX conversion table (16px base)",
     note: "Projects that set html { font-size: 62.5% } have 1rem = 10px, so just divide by 10 (16px = 1.6rem). Set the root font size above to 10 to convert on that basis.",
   },
+  ja: {
+    title: "px→rem 変換表(16px基準)",
+    lead: "ルートのフォントサイズがブラウザの初期値16pxのときの値です。計算式: rem = px ÷ 16",
+    reverse: "rem→px 変換表(16px基準)",
+    note: "htmlにfont-size: 62.5%を指定しているプロジェクトでは1rem = 10pxなので、pxの値を10で割るだけです(16px = 1.6rem)。上の計算ツールでルートのフォントサイズを10にすると、その基準で計算できます。",
+  },
 }[lang];
 ---
 

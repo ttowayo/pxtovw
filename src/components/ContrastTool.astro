@@ -49,12 +49,31 @@ const t = {
     copy: "Copy",
     copied: "Copied",
   },
+  ja: {
+    fg: "文字色",
+    fgPick: "文字色を選ぶ",
+    bg: "背景色",
+    bgPick: "背景色を選ぶ",
+    swap: "文字色と入れ替え",
+    ratio: "コントラスト比",
+    checks: ["通常テキスト AA", "通常テキスト AAA", "大きなテキスト AA", "大きなテキスト AAA", "アイコン・ボタンの枠線"],
+    previewLarge: "大きなテキスト 24px",
+    previewBody: "本文16pxのプレビューです。文字と背景のコントラストが低いと、日差しの下やロービジョンの方には内容が読めなくなります。",
+    previewSmall: "小さな文字 13px・キャプションや注記",
+    previewUi: "ボタンの枠線",
+    suggestTitle: "基準を満たす文字色",
+    suggestSub: "背景色はそのままで、文字色の変化が最も少なくなるように基準を満たした色です。クリックすると適用されます。",
+    code: "CSSコード",
+    copy: "コピー",
+    copied: "コピーしました",
+  },
 }[lang];
 
 /** 브라우저에서 바뀌는 문구 */
 const msg = {
   ko: { pass: "통과", fail: "미달", aaaDone: "이미 가장 높은 기준(AAA 7:1)을 통과합니다.", already: "{name} {target}:1은 이미 통과합니다.", impossible: "이 배경에서는 글자색만 바꿔서 {name} {target}:1을 맞출 수 없습니다. 배경색을 더 밝거나 어둡게 바꾸세요.", passes: "{name} 통과" },
   en: { pass: "Pass", fail: "Fail", aaaDone: "Already passes the highest level (AAA 7:1).", already: "Already passes {name} {target}:1.", impossible: "No text color can reach {name} {target}:1 on this background. Make the background lighter or darker.", passes: "Passes {name}" },
+  ja: { pass: "適合", fail: "不適合", aaaDone: "すでに最も高い基準（AAA 7:1）を満たしています。", already: "{name} {target}:1はすでに満たしています。", impossible: "この背景では、文字色を変えるだけでは{name} {target}:1を満たせません。背景色をもっと明るくするか暗くしてください。", passes: "{name}に適合" },
 }[lang];
 
 const mins = [LEVELS.aa, LEVELS.aaa, LEVELS.largeAa, LEVELS.largeAaa, LEVELS.ui];

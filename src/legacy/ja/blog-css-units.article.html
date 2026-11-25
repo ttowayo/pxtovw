@@ -1,0 +1,321 @@
+<p>CSSの単位は、何を基準にサイズを計算するかによって、画面幅・ユーザーのフォント設定・親要素から受ける影響が変わります。この記事では、px・rem・em・%・vw・vhの基準と違いを整理し、svh・dvh・ch・lh・cqiといった新しい単位や、line-height・letter-spacingに適した単位まで、いつどの単位を使うべきかを例とともに解説します。</p>
+
+      <h2>1. 絶対単位</h2>
+
+      <h3>1.1 ピクセル（px）</h3>
+      <p>pxはCSSで最もよく使われる長さの単位です。名前とは裏腹に、画面の物理的なピクセル（デバイスピクセル）と1対1で対応するわけではありません。CSSの1pxは1インチの1/96と定義された「参照ピクセル」なので、高解像度の画面（デバイスピクセル比2〜3）では1pxがデバイスピクセル2〜3個分で描画されます。ブラウザを拡大するとpxも一緒に大きくなりますが、ブラウザ設定で「フォントサイズ」を大きくしてもpxで指定した文字はそのまま、という点がremとの最大の違いです。</p>
+
+      <pre class="code"><code>.element {
+  width: 100px;
+  height: 50px;
+  border: 1px solid #d0d0d0;
+}</code></pre>
+
+      <p><strong>px単位の特徴</strong></p>
+      <ul>
+        <li><strong>固定サイズ</strong>：画面幅やユーザーのフォント設定にかかわらず、指定したCSSピクセル値を保つ</li>
+        <li><strong>予測しやすい</strong>：デザインカンプの数値をそのまま移しやすい</li>
+        <li><strong>フォント設定を無視</strong>：文字サイズをpxで指定すると、ユーザーがブラウザのフォントサイズを大きくしても大きくならない</li>
+        <li><strong>画面サイズに反応しない</strong>：狭い画面で横スクロールが発生しやすい</li>
+      </ul>
+
+      <aside class="callout callout-tip"><p class="callout-title">px単位を使う場面</p><p>ボーダー、シャドウ、角丸、最大幅のように、ユーザー設定や画面サイズによって変わってほしくない値に使いましょう。文字サイズにはremを使うのがおすすめです。</p></aside>
+
+      <p>px以外にもcm・mm・in・pt（1/72インチ）・pcは絶対単位ですが、画面用にはほとんど使わず、主に印刷用のスタイル（<code>@media print</code>）で使います。</p>
+
+      <h2>2. 相対単位</h2>
+
+      <h3>2.1 ビューポート単位（vw、vh）</h3>
+      <p>ビューポート単位は、ブラウザの表示領域（ビューポート）のサイズに比例する相対単位です。1vwはビューポート幅の1%、1vhはビューポート高さの1%です。</p>
+
+      <pre class="code"><code>.responsive-container {
+  width: 50vw;        /* ビューポート幅の50% */
+  height: 30vh;       /* ビューポート高さの30% */
+  font-size: 2vw;     /* ビューポート幅の2%（単独での使用に注意） */
+}</code></pre>
+
+      <p><strong>ビューポート単位の特徴</strong></p>
+      <ul>
+        <li><strong>画面幅に比例</strong>：画面が広くなると値も同じ比率で大きくなる</li>
+        <li><strong>カンプの比率を維持</strong>：基準幅で作ったカンプを、ほかの画面でも同じ比率で再現できる</li>
+        <li><strong>極端な値の問題</strong>：とても小さい・大きい画面では、小さすぎたり大きすぎたりする</li>
+        <li><strong>拡大の問題</strong>：ブラウザを拡大しても、vwだけで指定した文字は大きくならない</li>
+      </ul>
+
+      <aside class="callout callout-warning"><p class="callout-title">ビューポート単位の注意点</p><p>文字サイズをvwだけで決めると、320pxの画面では2vw = 6.4px、1920pxの画面では38.4pxのように極端な値になり、ブラウザを拡大しても文字が大きくならないためアクセシビリティの問題も生じます。<code>clamp(最小値, rem + vw, 最大値)</code>の形でremと組み合わせましょう。たとえば<code>clamp(1rem, 0.648rem + 1.502vw, 2rem)</code>は、375pxの画面で16px、1440pxの画面で32pxになります。<a href="/ja/clamp-generator.html">clamp ジェネレーター</a>で値をすぐに計算でき、詳しくは<a href="/ja/blog-vw-accessibility.html">vw単位とWebアクセシビリティ</a>で解説しています。</p></aside>
+
+      <h3>2.2 ルート相対単位（rem）</h3>
+      <p>remは、ルート要素（html）のフォントサイズを基準にする相対単位です。ブラウザの既定のフォントサイズは16pxなので、ルートのフォントサイズを変えていなければ1rem = 16pxです。ユーザーがブラウザ設定で既定のフォントを20pxに大きくすると、1remも20pxになります。</p>
+
+      <pre class="code"><code>html {
+  font-size: 100%;    /* ブラウザの既定値：通常16px */
+}
+
+.element {
+  font-size: 1.5rem;  /* 24px (16px × 1.5) */
+  margin: 1rem;       /* 16px */
+  padding: 0.5rem;    /* 8px (16px × 0.5) */
+}</code></pre>
+
+      <p><strong>rem単位の特徴</strong></p>
+      <ul>
+        <li><strong>アクセシビリティ</strong>：ユーザーのブラウザのフォントサイズ設定に従う（ルートのフォントサイズをpxで固定していない場合）</li>
+        <li><strong>一貫性</strong>：どこで使っても基準が同じなので、入れ子にしても値が変わらない</li>
+        <li><strong>保守性</strong>：余白・フォントの体系をremで統一すれば、比率をまとめて管理できる</li>
+        <li><strong>計算が必要</strong>：カンプのpx値を16で割って変換する必要がある</li>
+      </ul>
+
+      <h3>2.3 要素相対単位（em）</h3>
+      <p>emはフォントサイズを基準にする相対単位です。font-sizeプロパティでemを使うと<strong>親要素</strong>のフォントサイズが、margin・padding・widthなどほかのプロパティでは<strong>その要素自身</strong>のフォントサイズが基準になります。要素が入れ子になるたびに倍率が掛け合わされるので注意が必要です。親要素を基準に計算するなら<a href="/ja/px-to-em.html">PX ↔ EM 変換ツール</a>を使ってください。</p>
+
+      <pre class="code"><code>.parent {
+  font-size: 16px;
+  padding: 1em;       /* 16px */
+}
+
+.child {
+  font-size: 1.5em;   /* 24px（親の16px × 1.5） */
+  margin: 1em;        /* 24px（自身のフォントサイズ基準） */
+}
+
+/* .childの中にさらに.childが入ると倍率が累積します：16px → 24px → 36px → 54px */</code></pre>
+
+      <p><strong>em単位の特徴</strong></p>
+      <ul>
+        <li><strong>文脈に依存</strong>：font-sizeは親のフォントサイズ、それ以外のプロパティは自身のフォントサイズによって変わる</li>
+        <li><strong>倍率の累積</strong>：font-sizeにemを入れ子で使うと値が掛け合わされ、想定より大きく・小さくなる</li>
+        <li><strong>比例する余白</strong>：ボタンのパディングのように、文字サイズに合わせて一緒に大きくなるべき値に向いている</li>
+        <li><strong>デバッグしにくい</strong>：最終的な値を知るには、祖先要素のフォントサイズをすべて確認する必要がある</li>
+      </ul>
+
+      <h3>2.4 パーセント（%）</h3>
+      <p>%は「何に対するパーセントか」がプロパティによって異なります。width・left・rightは包含ブロック（通常フローでは親のコンテンツ領域）の幅、height・top・bottomは包含ブロックの高さが基準です。親の高さが決まっていない場合、heightの%はautoのように振る舞います。paddingとmarginは、上下の値も含めてすべて包含ブロックの<strong>幅</strong>を基準に計算されます。font-sizeの%は親のフォントサイズ、line-heightの%は要素自身のフォントサイズ、<code>transform: translate()</code>の%は要素自身のサイズが基準です。</p>
+
+      <pre class="code"><code>.parent {
+  width: 500px;
+  height: 300px;
+}
+
+.child {
+  width: 50%;         /* 250px (500px × 0.5) */
+  height: 80%;        /* 240px (300px × 0.8) */
+  padding-top: 10%;   /* 50px：高さ（300px）ではなく幅（500px）の10% */
+}</code></pre>
+
+      <h3>2.5 そのほか知っておきたい単位</h3>
+      <ul>
+        <li><strong>svh / lvh / dvh</strong>：モバイルのアドレスバーを考慮したビューポートの高さです。アドレスバーが表示された状態（svh）、格納された状態（lvh）、現在の状態にリアルタイムで追従する値（dvh）です。幅用のsvw・lvw・dvwもあります。全画面のセクションには、100vhではなく100svhや100dvhがおすすめです。</li>
+        <li><strong>vmin / vmax</strong>：ビューポートの幅と高さのうち、小さいほう（vmin）または大きいほう（vmax）の1%です。</li>
+        <li><strong>ch</strong>：フォントの数字「0」の幅です。本文の幅を<code>max-width: 65ch</code>のように文字数基準で制限するときに使います。日本語の全角文字は「0」より幅が広いため、同じch値に収まる文字数はより少なくなります。</li>
+        <li><strong>lh / rlh</strong>：要素（lh）またはルート（rlh）の行の高さです。行間に合わせた余白を取るときに使います。</li>
+        <li><strong>cqi / cqw</strong>：コンテナクエリ単位です。ビューポートではなく、最も近いクエリコンテナのインラインサイズ（cqi）または幅（cqw）の1%です。</li>
+      </ul>
+
+      <pre class="code"><code>.hero {
+  min-height: 100svh;        /* アドレスバーが表示された状態でも画面を超えない */
+}
+
+.article-body {
+  max-width: 65ch;           /* 数字「0」約65個分の幅 */
+}
+
+.square {
+  width: 50vmin;             /* 縦横のうち短いほうの50% */
+  aspect-ratio: 1;
+}
+
+.stack &gt; * + * {
+  margin-block-start: 1lh;   /* 行の高さ1行分あける */
+}
+
+.card-wrap {
+  container-type: inline-size;
+}
+
+.card-title {
+  /* コンテナ幅300pxで18px、600pxで24px */
+  font-size: clamp(1rem, 0.75rem + 2cqi, 1.5rem);
+}</code></pre>
+
+      <p>ビューポート単位については、<a href="/ja/blog-viewport-units.html">ビューポート単位のガイド</a>でさらに詳しく解説しています。</p>
+
+      <h3>2.6 line-heightとletter-spacingの単位</h3>
+      <p>line-heightは<code>1.5</code>のように単位なしで書くのがおすすめです。<code>1.5em</code>や<code>150%</code>は、親で計算されたpx値がそのまま子に継承されるため、子のフォントが大きくなると行が重なることがあります。単位なしの値は、要素ごとに自身のフォントサイズに合わせて計算し直されます。letter-spacingはフォントサイズに比例するようemで指定しましょう。カンプの文字間隔-2%は<code>-0.02em</code>です。</p>
+
+      <pre class="code"><code>body {
+  font-size: 1rem;
+  line-height: 1.5;          /* 16px × 1.5 = 24px */
+}
+
+h1 {
+  font-size: 2rem;           /* 32px、継承された1.5が再計算されて行の高さは48px */
+}
+
+.caption {
+  letter-spacing: -0.02em;   /* 16px基準で-0.32px、フォントが変わっても比率を維持 */
+}</code></pre>
+
+      <p><a href="/ja/line-height.html">行間計算ツール</a>と<a href="/ja/letter-spacing.html">文字間隔変換ツール</a>を使えば、Figmaの値をすぐにCSSの値に変換できます。</p>
+
+      <h2>3. 単位の比較表</h2>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>単位</th>
+            <th>基準</th>
+            <th>メリット</th>
+            <th>デメリット</th>
+            <th>使う場面</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>px</strong></td>
+            <td>CSSの参照ピクセル（1/96インチ）</td>
+            <td>予測しやすく、カンプと同じ数値</td>
+            <td>フォント設定を無視し、画面サイズに反応しない</td>
+            <td>ボーダー、シャドウ、最大幅</td>
+          </tr>
+          <tr>
+            <td><strong>vw</strong></td>
+            <td>ビューポートの幅</td>
+            <td>画面幅に比例</td>
+            <td>極端なサイズで問題が出る、100vwはスクロールバーの幅を含む</td>
+            <td>レイアウトの余白、clamp()の比例部分</td>
+          </tr>
+          <tr>
+            <td><strong>vh</strong></td>
+            <td>ビューポートの高さ</td>
+            <td>画面の高さに比例</td>
+            <td>モバイルのアドレスバーの影響を受ける</td>
+            <td>全画面レイアウト（モバイルはsvh・dvhがおすすめ）</td>
+          </tr>
+          <tr>
+            <td><strong>rem</strong></td>
+            <td>ルートのフォントサイズ</td>
+            <td>アクセシビリティ、一貫性</td>
+            <td>pxからの変換が必要</td>
+            <td>フォントサイズ、余白、間隔</td>
+          </tr>
+          <tr>
+            <td><strong>em</strong></td>
+            <td>親（font-size）または自身のフォントサイズ</td>
+            <td>フォントサイズに比例</td>
+            <td>入れ子にすると倍率が累積</td>
+            <td>ボタン・アイコンのように文字サイズに合わせて大きくなるべき余白、文字間隔、メディアクエリ</td>
+          </tr>
+          <tr>
+            <td><strong>%</strong></td>
+            <td>包含ブロック（プロパティごとに異なる）</td>
+            <td>親のサイズに合わせられる</td>
+            <td>プロパティごとに基準が違い紛らわしい</td>
+            <td>幅、可変レイアウト</td>
+          </tr>
+          <tr>
+            <td><strong>svh・dvh</strong></td>
+            <td>アドレスバーを考慮したビューポートの高さ</td>
+            <td>モバイルで正確な画面の高さ</td>
+            <td>dvhはスクロール中に値が変わる</td>
+            <td>全画面のセクション、モーダル</td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <h2>4. 実践での使い分け</h2>
+
+      <h3>4.1 レスポンシブレイアウトでの単位選び</h3>
+
+      <pre class="code"><code>/* モバイルファースト */
+.container {
+  width: 100%;              /* モバイルでは全幅 */
+  max-width: 1200px;        /* デスクトップの最大幅 */
+  margin-inline: auto;
+  padding: 1rem;            /* フォント設定に比例するパディング */
+}
+
+.card-list {
+  display: grid;
+  grid-template-columns: 1fr;   /* モバイル：1列 */
+  gap: 1rem;
+}
+
+.card {
+  padding: 1.5rem;
+  font-size: 1rem;
+}
+
+/* タブレット以上 */
+@media (min-width: 48em) {      /* 768px */
+  .card-list { grid-template-columns: repeat(2, 1fr); }
+  .card { font-size: 1.125rem; }
+}
+
+/* デスクトップ */
+@media (min-width: 64em) {      /* 1024px */
+  .card-list { grid-template-columns: repeat(3, 1fr); }
+  .card { font-size: 1.25rem; }
+}</code></pre>
+
+      <h3>4.2 アクセシビリティに配慮したフォントサイズ設定</h3>
+      <p>ユーザーがブラウザ設定でフォントを大きくすると、remの値も一緒に大きくなります。フォントサイズ設定を検出するメディアクエリはないため、ルートのフォントサイズをpxで上書きしないことが最も確実な方法です。</p>
+
+      <pre class="code"><code>/* ユーザー設定を尊重：ルートのフォントサイズをpxで固定しない */
+html {
+  font-size: 100%;  /* ブラウザの既定値（通常16px）とユーザーが変更した設定にそのまま従う */
+}
+
+/* フォントサイズの体系（ルート16px基準） */
+.text-xs { font-size: 0.75rem; }   /* 12px */
+.text-sm { font-size: 0.875rem; }  /* 14px */
+.text-base { font-size: 1rem; }    /* 16px */
+.text-lg { font-size: 1.125rem; }  /* 18px */
+.text-xl { font-size: 1.25rem; }   /* 20px */
+.text-2xl { font-size: 1.5rem; }   /* 24px */</code></pre>
+
+      <h2>5. 単位の変換式</h2>
+
+      <h3>5.1 px → vw</h3>
+      <pre class="code"><code>vw = (px ÷ 基準幅) × 100
+
+例：基準幅1440pxで100pxをvwに変換
+vw = (100 ÷ 1440) × 100 = 6.94vw</code></pre>
+
+      <h3>5.2 px → rem</h3>
+      <pre class="code"><code>rem = px ÷ ルートのフォントサイズ（既定16px）
+
+例：24pxをremに変換
+rem = 24 ÷ 16 = 1.5rem</code></pre>
+
+      <h3>5.3 px → em</h3>
+      <pre class="code"><code>em = px ÷ 基準のフォントサイズ（font-sizeは親、それ以外のプロパティは自身のフォントサイズ）
+
+例：フォントサイズ16pxのボタンのパディング12px
+em = 12 ÷ 16 = 0.75em
+
+メディアクエリはブラウザの既定のフォントサイズ（16px）基準
+768px ÷ 16 = 48em</code></pre>
+
+      <aside class="callout callout-tip"><p class="callout-title">変換ツールを活用する</p><p>基準となる画面幅さえ決めれば、<a href="/ja/">PX to VW 変換ツール</a>でカンプのpx値をすぐにvwに変換できます。remへの変換は<a href="/ja/px-to-rem.html">PX ↔ REM 変換ツール</a>、emへの変換は<a href="/ja/px-to-em.html">PX ↔ EM 変換ツール</a>、最小値と最大値のあるレスポンシブな値は<a href="/ja/clamp-generator.html">clamp ジェネレーター</a>を使ってください。</p></aside>
+
+      <h2>6. 単位選びの原則</h2>
+
+      <ul>
+        <li><strong>フォントサイズ</strong>：remを使い、ルートのフォントサイズは<code>100%</code>のままにする</li>
+        <li><strong>画面に応じて変わるフォント</strong>：<code>clamp(rem, rem + vw, rem)</code>のようにremとvwを組み合わせる</li>
+        <li><strong>余白と間隔</strong>：remを使う（一貫性）</li>
+        <li><strong>文字サイズに合わせて大きくなるべき余白</strong>：emを使う（ボタンのパディング、アイコンのサイズ）</li>
+        <li><strong>行間と文字間隔</strong>：line-heightは単位なしの数値、letter-spacingはem</li>
+        <li><strong>レイアウトの幅</strong>：%とmax-widthの組み合わせ。全幅は100vwではなく100%（スクロールバーの幅の問題を防ぐ）</li>
+        <li><strong>全画面の高さ</strong>：100vhではなく100svhまたは100dvh</li>
+        <li><strong>本文の行の長さ</strong>：chで最大幅を制限</li>
+        <li><strong>コンポーネント内部のサイズ</strong>：コンテナクエリとcqi</li>
+        <li><strong>ボーダーとシャドウ</strong>：pxを使う（固定サイズ）</li>
+        <li><strong>メディアクエリ</strong>：emを使う。メディアクエリのemはhtmlのfont-sizeではなく、ブラウザの既定のフォントサイズ（通常16px）を基準にするので、768px → 48emのように変換します。ユーザーがフォントを大きくすると、レイアウトが切り替わるポイントも一緒に移動します。</li>
+      </ul>
+
+      <p>それぞれの原則を例とともに実務のルールとしてまとめた記事は、<a href="/ja/blog-css-best-practices.html">レスポンシブCSS単位のベストプラクティス</a>で読めます。</p>
+
+      <h2>7. まとめ</h2>
+
+      <p>まとめると、フォントはrem、ボタンのように文字サイズに合わせて大きくなるべき余白はem、レイアウトの幅は%とmax-width、画面に比例させたい値はvw（できればclamp()と組み合わせて）、ボーダーのように変わってはいけない値はpxで指定するのが基本の原則です。カンプのpx値は、<a href="/ja/">PX to VW 変換ツール</a>・<a href="/ja/px-to-rem.html">PX ↔ REM 変換ツール</a>・<a href="/ja/clamp-generator.html">clamp ジェネレーター</a>ですぐに変換できます。</p>

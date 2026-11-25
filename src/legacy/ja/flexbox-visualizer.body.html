@@ -1,0 +1,178 @@
+<div class="container">
+
+      <div class="main-box">
+        <div class="main">
+          <div class="flex-container">
+            <div class="clamp-header-desc">
+              <h2>CSS Flexboxジェネレーター</h2>
+              <p>
+                コンテナとアイテムのプロパティを調整しながら、レイアウトを見て確かめて設計できます。
+              </p>
+            </div>
+            <div class="flex-main-grid">
+              <!-- Controls -->
+              <div class="control-panel">
+                <h3>📦 コンテナのプロパティ</h3>
+                <div class="property-group">
+                  <label>flex-direction</label>
+                  <div class="flex-btn-group" data-prop="flex-direction">
+                    <button class="active" data-value="row">row</button>
+                    <button data-value="row-reverse">row-reverse</button>
+                    <button data-value="column">column</button>
+                    <button data-value="column-reverse">column-reverse</button>
+                  </div>
+                </div>
+                <div class="property-group">
+                  <label>justify-content</label>
+                  <div class="flex-btn-group" data-prop="justify-content">
+                    <button class="active" data-value="flex-start">
+                      flex-start
+                    </button>
+                    <button data-value="flex-end">flex-end</button>
+                    <button data-value="center">center</button>
+                    <button data-value="space-between">space-between</button>
+                    <button data-value="space-around">space-around</button>
+                    <button data-value="space-evenly">space-evenly</button>
+                  </div>
+                </div>
+                <div class="property-group">
+                  <label>align-items</label>
+                  <div class="flex-btn-group" data-prop="align-items">
+                    <button class="active" data-value="stretch">stretch</button>
+                    <button data-value="flex-start">flex-start</button>
+                    <button data-value="flex-end">flex-end</button>
+                    <button data-value="center">center</button>
+                    <button data-value="baseline">baseline</button>
+                  </div>
+                </div>
+                <div class="property-group">
+                  <label>flex-wrap</label>
+                  <div class="flex-btn-group" data-prop="flex-wrap">
+                    <button class="active" data-value="nowrap">nowrap</button>
+                    <button data-value="wrap">wrap</button>
+                    <button data-value="wrap-reverse">wrap-reverse</button>
+                  </div>
+                </div>
+                <div class="property-group">
+                  <label>gap: <span id="gap-val">10</span>px</label>
+                  <input
+                    type="range"
+                    id="flex-gap"
+                    min="0"
+                    max="50"
+                    value="10"
+                    style="width: 100%"
+                  />
+                </div>
+                <div class="item-count-control">
+                  <button
+                    class="btn-item-action btn-remove"
+                    id="remove-item-btn"
+                  >
+                    - アイテムを削除
+                  </button>
+                  <button class="btn-item-action btn-add" id="add-item-btn">
+                    + アイテムを追加
+                  </button>
+                </div>
+              </div>
+              <!-- Preview -->
+              <div class="flex-preview-area">
+                <div
+                  id="flex-preview-box"
+                  class="flex-preview-box"
+                  style="gap: 10px"
+                >
+                  <div class="flex-item">1</div>
+                  <div class="flex-item">2</div>
+                  <div class="flex-item">3</div>
+                </div>
+                <div class="code-display">
+                  <h4
+                    style="
+                      color: #fff;
+                      margin-top: 0;
+                      margin-bottom: 10px;
+                      font-size: 12px;
+                      opacity: 0.6;
+                    "
+                  >
+                    コンテナのCSS
+                  </h4>
+                  <code id="container-code"
+                    >.container { display: flex; flex-direction: row;
+                    justify-content: flex-start; align-items: stretch;
+                    flex-wrap: nowrap; gap: 10px; }</code
+                  >
+                  <button
+                    type="button"
+                    class="btn-copy-code"
+                    data-target="container-code"
+                  >コピー</button>
+                </div>
+              </div>
+            </div>
+            <div class="clamp-guide-card">
+              <h3>📖 使い方</h3>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                  gap: 20px;
+                  font-size: 14px;
+                  line-height: 1.6;
+                  color: #555;
+                "
+              >
+                <div>
+                  <h4 style="color: #2196f3; margin-bottom: 10px">
+                    上下左右の中央揃え
+                  </h4>
+                  <p>
+                    <code>justify-content: center</code>と
+                    <code>align-items: center</code>を組み合わせると、子要素を親要素のど真ん中に配置できます。
+                  </p>
+                </div>
+                <div>
+                  <h4 style="color: #2196f3; margin-bottom: 10px">
+                    ナビゲーション（両端に配置）
+                  </h4>
+                  <p>
+                    ロゴとメニューを左右の両端に配置するには、
+                    <code>justify-content: space-between</code>を使います。
+                  </p>
+                </div>
+                <div>
+                  <h4 style="color: #2196f3; margin-bottom: 10px">
+                    レスポンシブなカード一覧
+              </select>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="tool-info-section">
+        <h2>CSS Flexboxガイド：見て覚える要素の並べ方</h2>
+        <p><strong>CSS Flexboxジェネレーター</strong>は、抽象的でわかりにくいFlexboxのプロパティを、実際の動きを見ながら学べるように作られたツールです。文字ばかりのドキュメントを読み込む代わりに、ボタンをクリックしてレイアウトがどう変わるかをリアルタイムで体験してみましょう。</p>
+
+        <h3>1. Flexbox（Flexible Box）とは？</h3>
+        <p>Flexboxは、要素を行（row）または列（column）の方向に並べ、余ったスペースを効率よく分配する、CSSの1次元レイアウトモデルです。親要素であるFlexコンテナと、その子要素であるFlexアイテムの関係を定義することで、面倒な計算をしなくても水平方向・垂直方向の配置を思いどおりに実現できます。</p>
+
+        <h3>2. 主要なプロパティの使い方</h3>
+        <ul>
+          <li><strong>Flex Direction</strong>：アイテムを並べる主軸（Main Axis）を決めます。横方向（row）か縦方向（column）かを選べます。</li>
+          <li><strong>Justify Content</strong>：主軸に沿ってアイテムをどう配置するかを決めます。左寄せ・右寄せ・中央揃えのほか、アイテム同士の間隔を均等にする配置（space-between）も可能です。</li>
+          <li><strong>Align Items</strong>：主軸と交差する軸（Cross Axis）に沿ってアイテムを揃えます。よく使われる「上下中央揃え」はここで解決できます。</li>
+          <li><strong>Flex Wrap</strong>：アイテムがコンテナの幅からはみ出したときに、折り返すかどうかを決めます。</li>
+        </ul>
+
+        <h3>3. このツールが役立つ理由</h3>
+        <p>Flexboxはとても強力ですが、<code>align-content</code>と<code>align-items</code>の違いや、<code>flex-grow</code>の仕組みなどは、最初のうちは混乱しがちです。このツールを使えば、コードを書き換えてはリロードする手間なしにさまざまな組み合わせを試し、プロジェクトですぐに使えるCSSコードを手に入れられます。</p>
+
+        <h3>4. 実務での活用のコツ</h3>
+        <p>レスポンシブなナビゲーションバー、上下中央揃えが必要なヒーローセクション、グリッド状に並ぶカードレイアウトなどを作るとき、Flexboxは最適な選択肢です。特に<code>gap</code>プロパティを使えば、marginを調整しなくてもアイテム同士の間隔をきれいに揃えられるので、ぜひ試してみてください。本格的な2次元レイアウトには、<a href="/ja/grid-generator.html">CSS Gridジェネレーター</a>もあわせてご利用ください。</p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/flexbox.js"></script>

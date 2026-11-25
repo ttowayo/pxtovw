@@ -1,0 +1,142 @@
+<div class="container">
+
+      <div class="main-box">
+        <div class="main">
+          <div class="gradient-container">
+            <div class="clamp-header-desc">
+              <h2>CSSグラデーション ジェネレーター</h2>
+              <p>
+                線形・放射状グラデーションを見ながら作成し、CSSコードをすぐにコピーできます。
+              </p>
+            </div>
+            <div
+              id="gradient-preview"
+              class="gradient-preview-area"
+              style="
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              "
+            >
+              <div class="preview-label">ライブプレビュー</div>
+            </div>
+            <div class="gradient-controls-grid">
+              <!-- Type & Angle -->
+              <div class="control-card">
+                <h3>⚙️ 設定</h3>
+                <div class="control-group">
+                  <label>グラデーションの種類</label>
+                  <div style="display: flex; gap: 10px; margin-bottom: 20px">
+                    <button
+                      type="button"
+                      class="btn-type active"
+                      data-type="linear"
+                      style="
+                        flex: 1;
+                        padding: 10px;
+                        border-radius: 8px;
+                        border: 1px solid #ddd;
+                        background: #fff;
+                        cursor: pointer;
+                        font-weight: 700;
+                      "
+                    >
+                      線形（Linear）
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-type"
+                      data-type="radial"
+                      style="
+                        flex: 1;
+                        padding: 10px;
+                        border-radius: 8px;
+                        border: 1px solid #ddd;
+                        background: #fff;
+                        cursor: pointer;
+                        font-weight: 700;
+                      "
+                    >
+                      放射状（Radial）
+                    </button>
+                  </div>
+                  <div id="angle-control-box">
+                    <label>角度: <span id="angle-val">135</span>°</label>
+                    <div class="angle-control">
+                      <input
+                        type="range"
+                        id="gradient-angle"
+                        min="0"
+                        max="360"
+                        value="135"
+                        style="flex: 1"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <h3 style="margin-top: 30px">🎁 プリセット</h3>
+                <div class="preset-grid" id="preset-grid">
+                  <!-- Presets here -->
+                </div>
+              </div>
+              <!-- Color Stops -->
+              <div class="control-card">
+                <h3>🎨 カラーストップ</h3>
+                <div id="stops-list">
+                  <!-- Stops here -->
+                </div>
+                <button type="button" class="btn-add-stop" id="add-stop-btn">
+                  + カラーストップを追加
+                </button>
+              </div>
+            </div>
+            <div class="code-display">
+              <h4>CSSコード</h4>
+              <code id="gradient-code-result"
+                >background: linear-gradient(135deg, #667eea 0%, #764ba2
+                100%);</code
+              >
+              <button
+                type="button"
+                class="btn-copy-code"
+                id="copy-gradient-btn"
+              >
+                コードをコピー
+              </button>
+            </div>
+            <div class="clamp-guide-card">
+              <h3>📖 使い方</h3>
+              <ul style="font-size: 14px; line-height: 1.8; color: #555">
+                <li>
+                  <strong>グラデーションの種類:</strong> 線形（Linear）は指定した角度の方向へ一直線に、放射状（Radial）は中心から外側へ広がるように色が変化します。
+                </li>
+                <li>
+                  <strong>カラーストップ:</strong> カラーチップをクリックすると色を変更でき、右側の数値で各色が始まる位置（%）を指定できます。
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </header>
+    </div>
+    <section class="tool-info-section">
+        <h2>CSSグラデーション ガイド：色がなめらかに移り変わる背景を作る</h2>
+        <p><strong>CSSグラデーション ジェネレーター</strong>は、2色以上の色が自然に溶け合う背景を、もっとも直感的に作れるツールです。単色の背景から一歩進んで、Webサイトに奥行きと動きを加えてみましょう。</p>
+
+        <h3>1. 線形（Linear）と放射状（Radial）の違い</h3>
+        <p>グラデーションは、色の広がり方によって大きく2種類に分けられます。</p>
+        <ul>
+          <li><strong>Linear Gradient（線形）</strong>：指定した角度（deg）に沿って、一直線に色が変化します。もっともよく使われる種類で、ボタンやヘッダーの背景に向いています。</li>
+          <li><strong>Radial Gradient（放射状）</strong>：中心点から円形または楕円形に色が広がります。光が当たったような表現や、視線を中央に集めるやわらかな演出に効果的です。</li>
+        </ul>
+
+        <h3>2. カラーストップの活用</h3>
+        <p>カラーストップは、ある色が始まる位置（%）を指定するものです。0%と100%にだけ色を置くのではなく、途中に近いトーンの色を追加すると、よりなめらかで自然なグラデーションになります。反対に、2つのカラーストップを同じ位置（例：赤 50%、青 50%）にすると、境界がくっきりしたストライプ模様も作れます。</p>
+
+        <h3>3. 洗練されたグラデーションを作るコツ</h3>
+        <p>洗練されたグラデーションを作るいちばん簡単な方法は、色相環で<strong>隣り合う色</strong>を組み合わせることです。青から紫、オレンジから黄色といった組み合わせは、まず失敗しません。一方、彩度の高い補色同士の組み合わせは目が疲れやすくなるので注意しましょう。このツールのプリセットを使えば、実績のある質の高い配色からすぐに始められます。</p>
+
+        <h3>4. ブラウザ対応とパフォーマンス</h3>
+        <p>このツールが生成するコードは、標準の<code>background: linear-gradient()</code>構文に従っています。以前はブラウザごとにベンダープレフィックス（-webkit-、-moz-など）が必要でしたが、現在の主要ブラウザでは標準の構文だけで問題なく動作します。また、背景画像の代わりにCSSグラデーションを使えばHTTPリクエストを減らせるため、ページの表示速度の改善にもつながります。</p>
+      </section>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/gradient.js"></script>

@@ -1,0 +1,13 @@
+---
+import Base from "../../layouts/Base.astro";
+import ClampTool from "../../components/ClampTool.astro";
+import head from "../../legacy/ja/clamp-generator.head.html?raw";
+import info from "../../legacy/ja/clamp-generator.info.html?raw";
+---
+
+<Base lang="ja" path="/ja/clamp-generator.html" rawHead={head} active="clamp" h1="CSS clamp() ジェネレーター" lead="画面幅に合わせてなめらかに変化するclamp()の値をすぐに作成し、プレビューで確認できます。">
+  <ClampTool lang="ja" />
+  <div class="doc">
+    <Fragment set:html={info} />
+  </div>
+</Base>

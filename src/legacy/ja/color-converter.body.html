@@ -1,0 +1,344 @@
+<div class="container">
+      
+      <div class="main-box">
+        <div class="main">
+          <div class="clamp-container">
+            <div class="clamp-header-desc">
+              <h2>HEX ↔ RGB ↔ HSL Converter</h2>
+              <p>カラーコードをリアルタイムに変換し、プレビューで色を確認できます。</p>
+            </div>
+            <style>
+              .color-main-layout {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 30px;
+                margin-top: 20px;
+              }
+              .color-layout-left,
+              .color-layout-right {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+              }
+              /* Override existing styles for 2-column layout */
+              .color-picker-section {
+                margin-bottom: 0 !important;
+                display: flex;
+                flex-direction: column;
+              }
+              .color-preview-box {
+                height: 240px !important;
+                margin-bottom: 15px !important;
+              }
+              .color-input-grid {
+                display: flex !important;
+                flex-direction: column;
+                gap: 15px;
+              }
+              .color-palette {
+                justify-content: center !important;
+                margin-top: 0 !important;
+                margin-bottom: 5px;
+              }
+              .color-card {
+                margin-top: 0 !important;
+              }
+              .variants-wrapper {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+              }
+              #color-variants {
+                flex: 1;
+                align-content: start;
+              }
+              .clamp-guide-card {
+                margin-top: 0 !important;
+              }
+              @media (max-width: 900px) {
+                .color-main-layout {
+                  grid-template-columns: 1fr;
+                }
+              }
+            </style>
+            <div class="color-main-layout">
+              <!-- Left Side -->
+              <div class="color-layout-left">
+                <div class="color-picker-section" style="text-align: center">
+                  <div
+                    id="color-preview"
+                    class="color-preview-box"
+                    style="
+                      background-color: #2196f3;
+                      position: relative;
+                      overflow: hidden;
+                      cursor: pointer;
+                      border-radius: 20px;
+                      box-shadow: 0 10px 30px rgba(33, 150, 243, 0.3);
+                    "
+                  >
+                    <div
+                      style="
+                        position: relative;
+                        z-index: 2;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        gap: 10px;
+                      "
+                    >
+                      <span
+                        style="
+                          font-size: 14px;
+                          opacity: 0.8;
+                          letter-spacing: 2px;
+                        "
+                        >PREVIEW & PICK</span
+                      >
+                      <span
+                        id="preview-hex-display"
+                        style="font-size: 32px; font-weight: 900"
+                        >#2196f3</span
+                      >
+                    </div>
+                    <input
+                      type="color"
+                      id="main-color-picker"
+                      value="#2196f3"
+                      style="
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        opacity: 0;
+                        cursor: pointer;
+                      "
+                    />
+                  </div>
+                  <div
+                    class="color-palette"
+                    style="display: flex; gap: 12px; flex-wrap: wrap"
+                  >
+                    <div
+                      class="color-chip"
+                      style="background: #f44336"
+                      data-color="#f44336"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #e91e63"
+                      data-color="#e91e63"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #9c27b0"
+                      data-color="#9c27b0"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #673ab7"
+                      data-color="#673ab7"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #3f51b5"
+                      data-color="#3f51b5"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #2196f3"
+                      data-color="#2196f3"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #00bcd4"
+                      data-color="#00bcd4"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #009688"
+                      data-color="#009688"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #4caf50"
+                      data-color="#4caf50"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #ffeb3b"
+                      data-color="#ffeb3b"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #ff9800"
+                      data-color="#ff9800"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #795548"
+                      data-color="#795548"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #000000"
+                      data-color="#000000"
+                    ></div>
+                    <div
+                      class="color-chip"
+                      style="background: #ffffff; border: 1px solid #ddd"
+                      data-color="#ffffff"
+                    ></div>
+                  </div>
+                </div>
+                <div class="color-input-grid">
+                  <div class="color-card">
+                    <h3># HEX</h3>
+                    <div class="color-field">
+                      <input
+                        type="text"
+                        id="hex-input"
+                        value="#2196f3"
+                        spellcheck="false"
+                      />
+                      <button
+                        type="button"
+                        class="copy-btn"
+                        data-target="hex-input"
+                      >コピー</button>
+                    </div>
+                  </div>
+                  <div class="color-card">
+                    <h3>RGB</h3>
+                    <div class="color-field">
+                      <input
+                        type="text"
+                        id="rgb-input"
+                        value="rgb(33, 150, 243)"
+                        spellcheck="false"
+                      />
+                      <button
+                        type="button"
+                        class="copy-btn"
+                        data-target="rgb-input"
+                      >コピー</button>
+                    </div>
+                  </div>
+                  <div class="color-card">
+                    <h3>HSL</h3>
+                    <div class="color-field">
+                      <input
+                        type="text"
+                        id="hsl-input"
+                        value="hsl(207, 90%, 54%)"
+                        spellcheck="false"
+                      />
+                      <button
+                        type="button"
+                        class="copy-btn"
+                        data-target="hsl-input"
+                      >コピー</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Right Side -->
+              <div class="color-layout-right">
+                <!-- Color Variants Section -->
+                <div class="color-card variants-wrapper">
+                  <h3 style="color: #333">
+                    🌓 Color Variants (Lighter & Darker)
+                  </h3>
+                  <div
+                    id="color-variants"
+                    style="
+                      display: grid;
+                      grid-template-columns: repeat(
+                        auto-fit,
+                        minmax(70px, 1fr)
+                      );
+                      gap: 10px;
+                      margin-top: 15px;
+                    "
+                  >
+                    <!-- Variants will be generated here -->
+                  </div>
+                </div>
+                <div class="clamp-guide-card">
+                  <h3 style="color: #2196f3; margin-top: 0">📖 使い方</h3>
+                  <ul style="font-size: 14px; line-height: 1.8; color: #555">
+                    <li>
+                      <strong>Color Picking:</strong> 左側の大きなプレビューボックスをクリックすると
+                      カラーピッカーが開き、色を視覚的に選べます。
+                    </li>
+                    <li>
+                      <strong>Sync:</strong> カラーピッカー・パレット・テキスト入力のどれを使っても、
+                      すべての値がリアルタイムに同期されます。
+                    </li>
+                    <li>
+                      <strong>Variants:</strong> 右側のパネルに、選んだ色の明るさ違いのバリエーションが表示されるので、
+                      デザイン作業に便利です。
+                    </li>
+                    <li>
+                      変換したコードはそのままコピーしてCSSで使えます。
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="tool-info-section">
+        <h2>カラーコード変換とパレットのガイド:デザインの言語としての色</h2>
+        <p>
+          <strong>HEX ↔ RGB ↔ HSL カラーコード変換ツール</strong>は、デザインシステムとコードの橋渡しをするツールです。
+          さまざまなデバイスやブラウザで同じ色を再現し、場面に合ったカラー形式を選ぶのに役立ちます。
+        </p>
+
+        <h3>1. HEX・RGB・HSL:どれを使うべき?</h3>
+        <ul>
+          <li>
+            <strong>HEX(#FFFFFF)</strong>:16進数による表記で、Webデザインで最も広く使われている形式です。
+            短くてコピーしやすい反面、透明度を調整したり、コードで色を動的に変化させたりするにはやや不便です。
+          </li>
+          <li>
+            <strong>RGB(rgb(255, 255, 255))</strong>:光の三原色である赤・緑・青の組み合わせで色を表します。
+            <code>rgba()</code>形式で透明度(アルファ)を簡単に指定できるため、長年エンジニアに使われてきた形式です。
+          </li>
+          <li>
+            <strong>HSL(hsl(0, 0%, 100%))</strong>:色相(Hue)・彩度(Saturation)・明度(Lightness)で色を表します。
+            人が色を捉える感覚に最も近く、CSSカスタムプロパティ(CSS変数)と組み合わせたときに真価を発揮します。
+          </li>
+        </ul>
+
+        <h3>2. HSL形式の大きなメリット</h3>
+        <p>
+          モダンなCSS設計ではHSL形式がおすすめです。たとえばメインカラーを
+          <code>--primary-h: 210; --primary-s: 50%; --primary-l: 60%;</code>のように定義しておけば、
+          明度(L)の値を変えるだけで、ホバー用の明るい色や無効状態用の暗い色を計算式で作れます。
+          このツールはどんな色も正確なHSL値に変換するので、こうしたテーマシステムの構築がぐっと楽になります。
+        </p>
+
+        <h3>3. カラーバリエーションの活用法</h3>
+        <p>
+          デザインでは、ひとつの基準色だけでは足りません。背景・枠線・強調テキストなどには、
+          基準色の明るさを変えたバリエーションが必要です。右側の<strong>Color Variants</strong>パネルは、
+          選んだ色をもとに調和のとれた明るさ別のパレットを自動で生成するので、デザインの統一感を保ちながら
+          表現の幅を広げられます。名前付きの色を使いたい場合は<a href="/ja/color-names.html">CSSカラーネーム一覧</a>を、
+          文字色の見やすさは<a href="/ja/contrast-checker.html">コントラスト比チェッカー</a>で確認しましょう。
+        </p>
+
+        <h3>4. 実務で役立つヒント</h3>
+        <p>
+          デザインカンプ(Figma・Adobe XDなど)からHEXコードをコピーして、このツールに入力します。
+          あとはプロジェクトに合わせてRGBやHSLに変換し、CSSファイルに貼り付けるだけです。
+          リアルタイムのプレビューで色味が正しいかをすぐに確認し、上の「使い方」も参考にしながら
+          効率的なカラーワークフローを作ってみてください。
+        </p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/color.js"></script>

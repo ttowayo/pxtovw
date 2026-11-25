@@ -1,23 +1,24 @@
 ---
 import Base from "../layouts/Base.astro";
-import { SITE_URL, type Lang } from "../data/site";
+import { LANG_PREFIX, SITE_URL, type Lang } from "../data/site";
 import { fmt } from "../lib/vw";
-import { A_SERIES, B_SERIES_ISO, B_SERIES_JIS, DPIS, MM_PER_INCH, OTHER_PAPERS, PAPER_DETAIL_IDS, findPaper, mmToPx, type Paper } from "../lib/print";
+import { A_SERIES, B_SERIES_ISO, B_SERIES_JIS, DPIS, MM_PER_INCH, OTHER_PAPERS, PAPER_DETAIL_IDS, findPaper, mmToPx, paperName, type Paper } from "../lib/print";
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const ko = lang === "ko";
-const p = ko ? "" : "/en";
+const p = LANG_PREFIX[lang];
 const path = `${p}/paper-size.html`;
 
 const px = (paper: Paper, dpi: number) => `${mmToPx(paper.w, dpi)} × ${mmToPx(paper.h, dpi)}`;
 const mm = (paper: Paper) => `${fmt(paper.w, 1)} × ${fmt(paper.h, 1)}`;
 const cm = (paper: Paper) => `${fmt(paper.w / 10, 2)} × ${fmt(paper.h / 10, 2)}`;
 const inch = (paper: Paper) => `${fmt(paper.w / MM_PER_INCH, 2)} × ${fmt(paper.h / MM_PER_INCH, 2)}`;
-const nameOf = (paper: Paper) => (ko ? paper.name : (paper.nameEn ?? paper.name));
+const nameOf = (paper: Paper) => paperName(paper, lang);
+/** 표 마지막 열의 사용자 지정 해상도 초깃값 (일본 인쇄소는 350dpi 입고가 일반적) */
+const CUSTOM_DPI = lang === "ja" ? 350 : 600;
 
 const a4 = A_SERIES.find((x) => x.id === "a4")!;
 const a3 = A_SERIES.find((x) => x.id === "a3")!;
@@ -152,11 +153,77 @@ const c = {
       { href: "/en/screen-sizes.html", title: "Device Screen Sizes", desc: "iPhone, Galaxy and iPad viewports" },
     ],
   },
+  ja: {
+    title: "A4サイズのピクセル・mm・cm｜用紙サイズ一覧（B5・B4・A3・A5）",
+    description: `A4サイズは${mm(a4)}mm、300dpiで${px(a4, 300)}px、350dpiで${px(a4, 350)}pxです。A0〜A8、JIS B列(B4・B5)、Letter、はがき・写真プリントのサイズをmm・cm・インチ・ピクセルでまとめた用紙サイズ一覧です。`,
+    keywords: "a4 サイズ ピクセル, a4 350dpi ピクセル, a4 px, a4 サイズ, b5 サイズ, b4 サイズ, a3 サイズ, a5 サイズ, 用紙サイズ 一覧, 用紙サイズ, a4 解像度, a4 300dpi, jis b5",
+    eyebrow: "用紙サイズ・ピクセルサイズ",
+    h1: "用紙サイズ一覧（A4・B5・A3のピクセルサイズ）",
+    lead: "A4・B5・A3などの用紙サイズを、mm・cm・インチと解像度別のピクセルでまとめました。Photoshop・Figma・Illustratorで印刷用のキャンバスを作るときにそのまま使えます。",
+    home: "PX to VW 変換ツール",
+    quick: "よく検索されるサイズ",
+    quickRows: [
+      ["A4", a4],
+      ["B5", b5],
+      ["A3", a3],
+      ["B4", b4],
+    ] as [string, Paper][],
+    customLabel: "ほかの解像度で計算",
+    customHint: "各表の最後の列がこの解像度に変わります",
+    colPaper: "用紙",
+    colUse: "主な用途",
+    aTitle: "A列の用紙サイズ（A0〜A8）",
+    aSub: "国際規格(ISO 216)のサイズで、日本のJIS A列も同じ寸法です。ピクセル値は短辺×長辺（縦向き）で、横向きの書類は2つの値を入れ替えてください。",
+    bTitle: "B列の用紙サイズ（B4・B5など）",
+    bSub: "日本でB4・B5として売られている用紙は、JIS規格(JIS B列)のサイズです。海外の印刷会社やソフトの「ISO B5」は少し小さいので、下の2つ目の表と区別してください。",
+    bJis: "JIS B列（日本で一般的）",
+    bIso: "ISO B列",
+    oTitle: "Letter・名刺・はがき・写真プリントのサイズ",
+    oSub: "米国規格の用紙と、よく使う印刷物のサイズです。",
+    ruleTitle: "用紙サイズのルール",
+    rules: [
+      "A列は縦横比が1 : √2（約1 : 1.414）です。半分に折っても同じ比率が保たれ、A3を半分に切るとA4が2枚、A4を半分に切るとA5が2枚になります。",
+      "A0の面積は1㎡です。数字が1つ大きくなるごとに面積が半分になります。",
+      "B列は同じ番号のA列より大きく、B5（182×257mm）はA4（210×297mm）とA5（148×210mm）の間のサイズです。",
+      "日本で使われるB列はJIS規格で、B0の面積が1.5㎡です。一方、ISOのB列はB0の短辺が1mです。そのため同じB5でも、182×257mm（JIS）と176×250mm（ISO）で大きさが違います。",
+    ],
+    pxTitle: "用紙サイズをピクセルに変換する方法",
+    pxBody: [
+      "ピクセル = mm ÷ 25.4 × DPIです。同じA4でも解像度によってピクセル数が変わるので、まず用途に合ったDPIを決めましょう。",
+    ],
+    pxList: [
+      `印刷用（350dpi）：A4は${px(a4, 350)}px。日本の印刷会社では、写真を含むカラー原稿を350dpiで入稿するよう案内していることが多いです。`,
+      `印刷用（300dpi）：A4は${px(a4, 300)}px。名刺・チラシ・冊子など、近くで見る印刷物の標準的な解像度です。`,
+      `確認用・家庭用プリント（150dpi）：A4は${px(a4, 150)}px。ファイルが軽く、一般的なプリンターでの出力には十分です。`,
+      `画面・Web（96dpi）：A4は${px(a4, 96)}px。CSSでは1インチを96pxとして計算するため、Webページの印刷用スタイルの基準になります。`,
+      `PDF・ポイント（72dpi）：A4は${px(a4, 72)}px。1pt = 1pxになる解像度なので、PDFのA4サイズ（${px(a4, 72)}pt）と同じ数値です。`,
+      `印刷会社に入稿するデータには、断裁用の塗り足しを上下左右${BLEED}mmずつ加えます。A4なら${mm(a4Bleed)}mm、300dpiで${px(a4Bleed, 300)}pxです。`,
+    ],
+    faqTitle: "よくある質問",
+    faq: [
+      { q: "A4サイズは何ピクセルですか？", a: `解像度によって変わります。350dpiで${px(a4, 350)}px、300dpiで${px(a4, 300)}px、150dpiで${px(a4, 150)}px、96dpiで${px(a4, 96)}px、72dpiで${px(a4, 72)}pxです。印刷用のデータは300〜350dpiで作るのが一般的です。` },
+      { q: "A4サイズは何cm、何mmですか？", a: `A4は${mm(a4)}mm、${cm(a4)}cm、${inch(a4)}インチです。` },
+      { q: "B5サイズはどのくらいですか？", a: `日本で使われるB5（JIS B5）は${mm(b5)}mm（${cm(b5)}cm）で、300dpiで${px(b5, 300)}px、350dpiで${px(b5, 350)}pxです。ISO規格のB5は176×250mmで少し小さくなります。` },
+      { q: "B4サイズはどのくらいですか？", a: `JIS B4は${mm(b4)}mm（${cm(b4)}cm）で、B5を2枚並べた大きさです。300dpiで${px(b4, 300)}pxです。` },
+      { q: "A3サイズはどのくらいですか？", a: `A3は${mm(a3)}mm（${cm(a3)}cm）で、A4を2枚並べた大きさです。300dpiで${px(a3, 300)}pxです。` },
+      { q: "PhotoshopでA4のキャンバスを作るには？", a: `新規ドキュメントで単位をミリメートルにして${mm(a4)}、解像度を300（または350）pixel/inchと入力します。ピクセルで直接入力するなら、300dpiで${px(a4, 300)}pxです。印刷会社に入稿するデータは、上下左右${BLEED}mmの塗り足しを加えて${mm(a4Bleed)}mmで作ります。` },
+      { q: "A4とLetterは何が違いますか？", a: "Letter（215.9×279.4mm）は米国・カナダの標準用紙で、A4より幅が約6mm広く、長さが約18mm短いサイズです。海外から届いた書類をA4で印刷すると余白がずれるのはこのためです。" },
+    ],
+    otherSizes: "用紙別の詳細ページ",
+    otherSizesSub: "よく検索されるサイズのピクセル数・用途・塗り足しを個別にまとめました。",
+    related: "あわせて使いたいツール",
+    links: [
+      { href: "/ja/px-to-cm.html", title: "ピクセル ↔ cm 変換", desc: "好きなサイズとDPIで直接計算" },
+      { href: "/ja/pt-to-px.html", title: "PT ↔ PX 変換", desc: "フォントサイズのポイントをピクセルに" },
+      { href: "/ja/aspect-ratio.html", title: "アスペクト比 計算", desc: "16:9などの比率・サイズ計算" },
+      { href: "/ja/screen-sizes.html", title: "画面サイズ一覧", desc: "iPhone・Android・iPadの画面サイズ" },
+    ],
+  },
 }[lang];
 
 const tables: { title: string; sub?: string; caption?: string; papers: Paper[]; use: boolean }[] = [
   { title: c.aTitle, sub: c.aSub, papers: A_SERIES, use: true },
-  ...(ko
+  ...(lang !== "en"
     ? [
         { title: c.bTitle, sub: c.bSub, caption: c.bJis, papers: B_SERIES_JIS, use: false },
         { title: "", caption: c.bIso, papers: B_SERIES_ISO, use: false },
@@ -185,7 +252,7 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + (ko ? "/" : "/en/") },
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + p + "/" },
       { "@type": "ListItem", position: 2, name: c.h1, item: SITE_URL + path },
     ],
   },
@@ -198,7 +265,6 @@ const jsonLd = [
   title={c.title}
   description={c.description}
   keywords={c.keywords}
-  alternate={{ ko: "/paper-size.html", en: "/en/paper-size.html" }}
   jsonLd={jsonLd}
   active="paper"
 >
@@ -225,7 +291,7 @@ const jsonLd = [
       </div>
       <div class="pp-custom">
         <label class="vt-label" for="pp-dpi">{c.customLabel}</label>
-        <input id="pp-dpi" class="field" type="number" inputmode="numeric" min="1" step="any" value="600" />
+        <input id="pp-dpi" class="field" type="number" inputmode="numeric" min="1" step="any" value={CUSTOM_DPI} />
         <span class="vt-label" aria-hidden="true">DPI</span>
         <span class="pp-hint">{c.customHint}</span>
       </div>
@@ -250,7 +316,7 @@ const jsonLd = [
                         <th scope="col">{d} DPI (px)</th>
                       ))}
                       <th scope="col">
-                        <span data-dpi-label>600</span> DPI (px)
+                        <span data-dpi-label>{CUSTOM_DPI}</span> DPI (px)
                       </th>
                       {tb.use && <th scope="col">{c.colUse}</th>}
                     </tr>
@@ -265,7 +331,7 @@ const jsonLd = [
                           <td>{px(paper, d)}</td>
                         ))}
                         <td data-mm-w={paper.w} data-mm-h={paper.h}>
-                          {px(paper, 600)}
+                          {px(paper, CUSTOM_DPI)}
                         </td>
                         {tb.use && <td class="pp-use">{paper.use?.[lang]}</td>}
                       </tr>
@@ -301,7 +367,7 @@ const jsonLd = [
         {
           PAPER_DETAIL_IDS.map((id) => {
             const tp = findPaper(id)!;
-            const tname = ko ? tp.name : (tp.nameEn ?? tp.name);
+            const tname = paperName(tp, lang);
             return <a class="chip" href={`${p}/paper-size/${id}.html`}>{tname}</a>;
           })
         }

@@ -154,6 +154,42 @@ body {
   font-weight: 700;
   letter-spacing: 0.02em;
 }
+.sh-langs {
+  position: relative;
+}
+.sh-langs[open] > .sh-btn {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.sh-lang-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 10;
+  min-width: 140px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+.sh-lang-panel a {
+  display: block;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 14px;
+  text-decoration: none;
+}
+.sh-lang-panel a:hover {
+  background: var(--surface-2);
+}
+.sh-lang-panel a.is-active {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
 .sh-all {
   position: relative;
 }

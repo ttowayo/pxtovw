@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import PrintTool from "./PrintTool.astro";
-import { SITE_URL, type Lang } from "../data/site";
+import { LANG_PREFIX, SITE_URL, type Lang } from "../data/site";
 import { fmt } from "../lib/vw";
 import { DPIS, ID_PHOTOS, convert, mmToPx } from "../lib/print";
 
@@ -10,8 +10,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const ko = lang === "ko";
-const p = ko ? "" : "/en";
+const p = LANG_PREFIX[lang];
 const path = `${p}/px-to-cm.html`;
 
 const PX_VALUES = [1, 10, 50, 100, 200, 300, 400, 500, 600, 800, 1000, 1080, 1200, 1280, 1920, 2480, 3508, 3840];
@@ -120,6 +119,57 @@ const c = {
       { href: "/en/css-unit-converter.html", title: "CSS Unit Converter", desc: "px ↔ vw, rem, em, %, pt at once" },
     ],
   },
+  ja: {
+    title: "px cm 変換ツール｜ピクセル ↔ センチ・mm・インチ、DPI別の換算表",
+    description:
+      "ピクセル(px)をcm・mm・インチに、cmをピクセルにすぐ変換できます。72・96・150・300DPI別のpx cm換算表、パスポート・証明写真のピクセルサイズ、幅×高さのサイズ変換もこのページで。",
+    keywords: "px cm 変換, ピクセル センチ 変換, ピクセル cm 変換, cm px 変換, px mm 変換, ピクセル インチ 変換, 1cm 何ピクセル, dpi 計算, 証明写真 ピクセル, パスポート写真 ピクセル",
+    eyebrow: "px to cm · cm to px",
+    h1: "ピクセル ↔ cm 変換",
+    lead: "pxを入力するとcm・mm・インチに、cmを入力するとピクセルにすぐ変換します。解像度(DPI)を合わせれば、画面用・印刷用どちらも計算できます。",
+    appName: "ピクセル cm 変換ツール",
+    appDesc: "ピクセルをcm・mm・インチに、cmをピクセルに変換するツールです。DPIを指定でき、幅×高さのサイズもまとめて変換できます。",
+    home: "PX to VW 変換ツール",
+    pxTable: "ピクセル → cm 換算表",
+    pxTableSub: "pxの値が解像度ごとに何cmになるかをまとめた表です。画面(CSS)基準なら96DPI、印刷基準なら300DPIの列を見てください。",
+    cmTable: "cm → ピクセル 換算表",
+    cmTableSub: "cmの値を解像度ごとのピクセルに換算した表です。ピクセルは小数点以下を四捨五入しています。",
+    photoTable: "パスポート・証明写真のピクセルサイズ",
+    photoTableSub: "よく使われる写真の規格をピクセルに換算した表です（韓国・米国の規格を含みます）。プリント・印刷用は300DPIが基準です。",
+    photoNote: "オンライン申請用の写真は、申請先ごとにファイルサイズや容量の条件があります。申請画面の案内もあわせて確認してください。",
+    colPhoto: "規格",
+    colSize: "サイズ（幅×高さ）",
+    formula: "ピクセル cm 変換の計算式",
+    formulaBody: [
+      "ピクセルは長さが決まった単位ではなく、点の数です。そのため、1インチに点をいくつ並べるかを表す解像度(DPIまたはPPI)がわからないとcmに換算できません。1インチは2.54cmです。",
+    ],
+    formulas: ["cm = px ÷ DPI × 2.54", "px = cm ÷ 2.54 × DPI", "mm = px ÷ DPI × 25.4", "inch = px ÷ DPI"],
+    formulaExample: "例：1920pxは96DPIで1920 ÷ 96 × 2.54 = 50.8cm、300DPIで1920 ÷ 300 × 2.54 = 16.26cmです。",
+    dpiTitle: "どのDPIで計算すればよいですか？",
+    dpiRows: [
+      ["96", "Web・画面（CSS基準）", "CSSでは1インチ＝96pxと決められています。CSSのcm・mm・in単位はこの値で計算されます。"],
+      ["72", "昔のMac・Photoshopの初期値、PDFのポイント", "1pt＝1pxになる解像度です。PDFや印刷のポイントサイズをpxで見るときに使います。"],
+      ["150", "大判ポスター・垂れ幕、家庭用プリント", "離れて見る印刷物や、手早い確認用の出力に使います。"],
+      ["300", "印刷の標準", "名刺・チラシ・冊子・写真プリントなど、近くで見る印刷物の基準です。"],
+      ["600", "高解像度の印刷・スキャン", "小さな文字や線画、書類のスキャンに使います。"],
+    ],
+    dpiCols: ["DPI", "用途", "説明"],
+    faqTitle: "よくある質問",
+    faq: [
+      { q: "1cmは何ピクセルですか？", a: "解像度によって変わります。画面基準の96DPIでは37.8px、印刷基準の300DPIでは118.11px、72DPIでは28.35pxです。計算式はpx = cm ÷ 2.54 × DPIです。" },
+      { q: "1ピクセルは何cmですか？", a: "96DPIで1pxは約0.0265cm(0.265mm)、300DPIで約0.0085cm(0.085mm)です。計算式はcm = px ÷ DPI × 2.54です。" },
+      { q: "パスポート写真は何ピクセルですか？", a: "幅3.5cm×高さ4.5cmのパスポート写真を300DPIで計算すると413×531pxです。上の計算ツールの「幅×高さのサイズ変換」に3.5と4.5を入力すると、ほかの解像度の値もすぐに確認できます。" },
+      { q: "DPIとPPIは何が違いますか？", a: "PPIは画面や画像の1インチあたりのピクセル数、DPIはプリンターが1インチに打つインクの点の数です。厳密には別物ですが、画像サイズを計算するときは同じ意味で使われることが多く、Photoshopの解像度（pixel/inch）がこの値にあたります。" },
+      { q: "CSSでcm単位を使うと実際の1cmで表示されますか？", a: "必ずしもそうではありません。CSSは1in = 96px、1cm ≈ 37.8pxとして計算するだけで、実際の画面上の大きさはデバイスのピクセル密度によって変わります。印刷時（@media print）は実際の長さとほぼ一致します。" },
+    ],
+    related: "あわせて使いたいツール",
+    links: [
+      { href: "/ja/paper-size.html", title: "用紙サイズ一覧", desc: "A4・B5・A3のサイズをmm・cm・ピクセルで" },
+      { href: "/ja/pt-to-px.html", title: "PT ↔ PX 変換", desc: "フォントサイズのポイントをピクセルに" },
+      { href: "/ja/aspect-ratio.html", title: "アスペクト比 計算", desc: "16:9などの比率・サイズ計算" },
+      { href: "/ja/css-unit-converter.html", title: "CSS単位変換", desc: "px ↔ vw・rem・em・%・ptを一括変換" },
+    ],
+  },
 }[lang];
 
 const jsonLd = [
@@ -131,7 +181,7 @@ const jsonLd = [
     description: c.appDesc,
     applicationCategory: "DesignApplication",
     operatingSystem: "All",
-    offers: { "@type": "Offer", price: "0", priceCurrency: ko ? "KRW" : "USD" },
+    offers: { "@type": "Offer", price: "0", priceCurrency: { ko: "KRW", en: "USD", ja: "JPY" }[lang] },
   },
   {
     "@context": "https://schema.org",
@@ -142,7 +192,7 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + (ko ? "/" : "/en/") },
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + p + "/" },
       { "@type": "ListItem", position: 2, name: c.h1, item: SITE_URL + path },
     ],
   },
@@ -155,7 +205,6 @@ const jsonLd = [
   title={c.title}
   description={c.description}
   keywords={c.keywords}
-  alternate={{ ko: "/px-to-cm.html", en: "/en/px-to-cm.html" }}
   jsonLd={jsonLd}
   active="px-cm"
 >
