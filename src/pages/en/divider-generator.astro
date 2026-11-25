@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import { versionAssets } from "../../lib/assets";
+import head from "../../legacy/en/divider-generator.head.html?raw";
+import body from "../../legacy/en/divider-generator.body.html?raw";
+---
+
+<Base lang="en" path="/en/divider-generator.html" rawHead={head} legacyCss active="divider" alternate={{"ko":"/divider-generator.html","en":"/en/divider-generator.html"}} h1="SVG Section Divider Generator" lead="Create wave and curved section dividers as SVG code.">
+  <Fragment set:html={versionAssets(body)} />
+</Base>

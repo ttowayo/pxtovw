@@ -1,7 +1,7 @@
 export type Lang = "ko" | "en";
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.7.0";
+export const VERSION = "v3.8.0";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -108,6 +108,7 @@ export const TOOLS: Tool[] = [
   {
     id: "flexbox",
     href: "/flexbox-visualizer.html",
+    enHref: "/en/flexbox-visualizer.html",
     group: "layout",
     label: { ko: "Flex 레이아웃", en: "Flexbox" },
     desc: { ko: "Flexbox 속성 시각화", en: "Visual flexbox builder" },
@@ -115,6 +116,7 @@ export const TOOLS: Tool[] = [
   {
     id: "grid",
     href: "/grid-generator.html",
+    enHref: "/en/grid-generator.html",
     group: "layout",
     label: { ko: "Grid 레이아웃", en: "CSS Grid" },
     desc: { ko: "그리드 설계·코드 생성", en: "Visual grid generator" },
@@ -146,6 +148,7 @@ export const TOOLS: Tool[] = [
   {
     id: "divider",
     href: "/divider-generator.html",
+    enHref: "/en/divider-generator.html",
     group: "layout",
     label: { ko: "섹션 구분선", en: "Section Divider" },
     desc: { ko: "SVG 물결·곡선 구분선", en: "SVG wave dividers" },
@@ -153,6 +156,7 @@ export const TOOLS: Tool[] = [
   {
     id: "effects",
     href: "/css-generator.html",
+    enHref: "/en/css-generator.html",
     group: "style",
     label: { ko: "그림자·효과", en: "Visual Effects" },
     desc: { ko: "Box Shadow·글래스모피즘", en: "Shadows, glassmorphism" },
@@ -160,6 +164,7 @@ export const TOOLS: Tool[] = [
   {
     id: "gradient",
     href: "/gradient-generator.html",
+    enHref: "/en/gradient-generator.html",
     group: "style",
     label: { ko: "그라데이션", en: "Gradient" },
     desc: { ko: "CSS 그라데이션 생성", en: "CSS gradient builder" },
@@ -167,6 +172,7 @@ export const TOOLS: Tool[] = [
   {
     id: "animation",
     href: "/animation-generator.html",
+    enHref: "/en/animation-generator.html",
     group: "style",
     label: { ko: "애니메이션", en: "Animation" },
     desc: { ko: "Keyframes·Cubic-Bezier", en: "Keyframes & cubic-bezier" },
@@ -174,6 +180,7 @@ export const TOOLS: Tool[] = [
   {
     id: "color",
     href: "/color-converter.html",
+    enHref: "/en/color-converter.html",
     group: "style",
     label: { ko: "색상 변환", en: "Color Converter" },
     desc: { ko: "HEX ↔ RGB ↔ HSL", en: "HEX ↔ RGB ↔ HSL" },
@@ -189,6 +196,7 @@ export const TOOLS: Tool[] = [
   {
     id: "contrast",
     href: "/contrast-checker.html",
+    enHref: "/en/contrast-checker.html",
     group: "style",
     label: { ko: "명도 대비", en: "Contrast Checker" },
     desc: { ko: "WCAG 대비 검사·색상 대비표", en: "WCAG contrast check" },
@@ -196,6 +204,7 @@ export const TOOLS: Tool[] = [
   {
     id: "css-tools",
     href: "/css-tools.html",
+    enHref: "/en/css-tools.html",
     group: "style",
     label: { ko: "CSS 압축·정렬", en: "CSS Minifier" },
     desc: { ko: "Minify·Format", en: "Minify & format" },
@@ -288,16 +297,31 @@ export const GUIDES: Record<Lang, Guide[]> = {
   ],
   en: [
     { href: "/en/how-to-use.html", title: "How to Use the PX to VW Converter", desc: "Base width, batch CSS conversion and SCSS functions", category: "start", date: "2025-07-13", updated: "2026-10-14", tool: { href: "/en/", label: "PX to VW Converter" } },
-    { href: "/en/blog-when-not-to-use-vw.html", title: "When NOT to use vw", desc: "6 cases where viewport units backfire", category: "vw", date: "2025-07-20", updated: "2026-10-15", tool: { href: "/en/", label: "PX to VW Converter" } },
+    { href: "/en/blog-1440px-conversion.html", title: "Convert a 1440px Design to vw", desc: "The formula, plus capping sizes on big screens", category: "vw", date: "2025-07-22", updated: "2026-11-25", tool: { href: "/en/px-to-vw/1440.html", label: "1440px PX to VW table" } },
+    { href: "/en/blog-mobile-font-responsive.html", title: "Responsive Font Size on Mobile", desc: "vw formula per mobile width, plus rem-based clamp()", category: "vw", date: "2025-07-23", updated: "2026-11-25", tool: { href: "/en/clamp-generator.html", label: "CSS Clamp Generator" } },
     { href: "/en/blog-clamp-vs-vw.html", title: "clamp() vs vw", desc: "Slope, intercept and why to mix in rem", category: "vw", date: "2025-07-21", updated: "2026-10-15", tool: { href: "/en/clamp-generator.html", label: "CSS Clamp Generator" } },
+    { href: "/en/blog-when-not-to-use-vw.html", title: "When NOT to use vw", desc: "6 cases where viewport units backfire", category: "vw", date: "2025-07-20", updated: "2026-10-15", tool: { href: "/en/", label: "PX to VW Converter" } },
+    { href: "/en/blog-vw-accessibility.html", title: "vw Units and Accessibility", desc: "Why vw text ignores zoom, and the rem + clamp() fix", category: "vw", date: "2025-07-24", updated: "2026-11-25", tool: { href: "/en/px-to-rem.html", label: "PX ↔ REM Converter" } },
     { href: "/en/blog-viewport-units.html", title: "Viewport units explained", desc: "vw, vh, vmin, vmax and svh vs dvh vs lvh", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: { href: "/en/", label: "PX to VW Converter" } },
     { href: "/en/blog-css-units.html", title: "CSS Units Guide", desc: "px, rem, em, %, vw, vh, svh, ch and cqi — what each is relative to", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: { href: "/en/px-to-rem.html", label: "PX ↔ REM Converter" } },
+    { href: "/en/blog-responsive-design.html", title: "Responsive Web Design Basics", desc: "Viewport, media & container queries, srcset, clamp()", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/en/clamp-generator.html", label: "CSS Clamp Generator" } },
+    { href: "/en/blog-mobile-first.html", title: "Mobile-First CSS: A Practical Guide", desc: "min-width order, menus, tab bars and mobile forms", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/en/px-to-vw/360.html", label: "360px PX to VW table" } },
+    { href: "/en/blog-css-best-practices.html", title: "Responsive CSS Unit Best Practices", desc: "10 rules for rem, em, vw and clamp()", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/en/px-to-rem.html", label: "PX ↔ REM Converter" } },
   ],
 };
 
 export const findGuide = (href: string) => [...GUIDES.ko, ...GUIDES.en].find((g) => g.href === href);
 
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string }[] }[] = [
+  {
+    version: "v3.8.0",
+    date: "2026.11.25",
+    items: [
+      { ko: "영문판 완성: 명도 대비·그라데이션·Grid·Flexbox·구분선·그림자 효과·애니메이션·색상 변환·CSS 압축 도구 9개 영문판 추가", en: "English site complete: Contrast Checker, Gradient, Grid, Flexbox, Section Divider, Visual Effects, Animation, Color Converter and CSS Minifier are now in English" },
+      { ko: "영문 가이드 6편 추가: 1440px 변환, 모바일 폰트, VW 접근성, 반응형 기초, 모바일 퍼스트, CSS 단위 모범 사례", en: "Six new English guides: 1440px conversion, mobile font sizes, vw accessibility, responsive basics, mobile-first CSS and CSS unit best practices" },
+      { ko: "영문 페이지에서 없는 주소로 들어오면 영문 404 페이지 표시", en: "Missing pages under /en/ now show an English 404 page" },
+    ],
+  },
   {
     version: "v3.7.0",
     date: "2026.11.22",

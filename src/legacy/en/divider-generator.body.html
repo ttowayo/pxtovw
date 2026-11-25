@@ -1,0 +1,212 @@
+<div class="container">
+
+      <div class="main-box">
+        <div class="main">
+          <div class="clamp-container" style="max-width: 1400px">
+            <div class="clamp-header-desc">
+              <h2>SVG Section Divider Generator</h2>
+              <p>
+                Design beautiful wave and curved section dividers visually and
+                export the code.
+              </p>
+            </div>
+            <div class="div-main-layout">
+              <!-- Left: Controls -->
+              <aside class="div-controls">
+                <div class="control-card">
+                  <h3>📐 Shape Type</h3>
+                  <div class="shape-selector">
+                    <button class="shape-btn active" data-shape="wave">
+                      <svg viewBox="0 0 100 20">
+                        <path d="M0 20 V10 Q25 0 50 10 T100 10 V20 H0 Z" />
+                      </svg>
+                      Wave
+                    </button>
+                    <button class="shape-btn" data-shape="curve">
+                      <svg viewBox="0 0 100 20">
+                        <path d="M0 20 V10 Q50 0 100 10 V20 H0 Z" />
+                      </svg>
+                      Curve
+                    </button>
+                    <button class="shape-btn" data-shape="slant">
+                      <svg viewBox="0 0 100 20">
+                        <path d="M0 20 V5 L100 15 V20 H0 Z" />
+                      </svg>
+                      Slant
+                    </button>
+                    <button class="shape-btn" data-shape="triangle">
+                      <svg viewBox="0 0 100 20">
+                        <path d="M0 20 V15 L50 5 L100 15 V20 H0 Z" />
+                      </svg>
+                      Triangle
+                    </button>
+                  </div>
+                </div>
+                <div class="control-card">
+                  <h3>⚙️ Configuration</h3>
+                  <div class="control-item">
+                    <label>Height <span id="h-val">100px</span></label>
+                    <input
+                      type="range"
+                      id="div-height"
+                      min="10"
+                      max="300"
+                      value="100"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Frequency <span id="f-val">3</span></label>
+                    <input
+                      type="range"
+                      id="div-freq"
+                      min="1"
+                      max="10"
+                      value="3"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Flip Horizontal</label>
+                    <input
+                      type="checkbox"
+                      id="div-flip-h"
+                      style="width: 20px; height: 20px"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Invert (Bottom to Top)</label>
+                    <input
+                      type="checkbox"
+                      id="div-invert"
+                      style="width: 20px; height: 20px"
+                    />
+                  </div>
+                </div>
+                <div class="control-card">
+                  <h3>🎨 Colors</h3>
+                  <div class="color-pickers">
+                    <div class="color-item">
+                      <label>Divider Color</label>
+                      <input type="color" id="div-color" value="#2196f3" />
+                    </div>
+                    <div class="color-item">
+                      <label>Background</label>
+                      <input type="color" id="bg-color" value="#f1f3f5" />
+                    </div>
+                  </div>
+                </div>
+              </aside>
+              <!-- Right: Preview & Code -->
+              <div class="div-preview-section">
+                <div class="div-canvas-container">
+                  <div class="preview-top" id="canvas-top">
+                    Upper Section Content
+                  </div>
+                  <div class="preview-divider-wrapper" id="divider-output">
+                    <!-- SVG SVG generated here -->
+                  </div>
+                  <div class="preview-bottom" id="canvas-bottom">
+                    Lower Section Content
+                  </div>
+                </div>
+                <div class="div-code-card">
+                  <h3>💻 SVG Code</h3>
+                  <button
+                    type="button"
+                    class="copy-btn-large"
+                    id="copy-div-code"
+                  >
+                    Copy SVG
+                  </button>
+                  <code id="div-code-display">
+                    <!-- Code here -->
+                  </code>
+                </div>
+                <div class="clamp-guide-card" style="margin-top: 0">
+                  <h3 style="color: #2196f3; margin-top: 0">📖 How to Use</h3>
+                  <ul style="font-size: 14px; line-height: 1.8; color: #555">
+                    <li>
+                      <strong>Shape Type:</strong> Pick the shape you want —
+                      wave, curve, slant or triangle.
+                    </li>
+                    <li>
+                      <strong>Configuration:</strong> Adjust the height and wave
+                      frequency until the proportions look right.
+                    </li>
+                    <li>
+                      <strong>Flip &amp; Invert:</strong> Mirror the shape so it
+                      fits at either the top or the bottom of a section.
+                    </li>
+                    <li>
+                      <strong>Colors:</strong> Preview the divider against the
+                      actual background colors of your site.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="tool-info-section">
+        <h2>Section Divider Guide: Beyond Boring Straight Edges</h2>
+        <p>
+          The <strong>SVG Section Divider Generator</strong> is a design tool
+          that connects the sections of your website in a more polished, modern
+          way. Move past a plain horizontal line between sections and use soft
+          curves and dynamic waves to dramatically improve your site's first
+          impression.
+        </p>
+
+        <h3>1. Why Use SVG Dividers?</h3>
+        <p>
+          Dividers made from raster images (JPG, PNG) can look blurry at high
+          resolutions and add unnecessary file weight. SVG (Scalable Vector
+          Graphics), on the other hand, is vector artwork defined by math, so it
+          stays perfectly sharp at any size, and the files are tiny enough that
+          they won't slow your pages down. Because it's just code, changing the
+          fill color or height is effortless.
+        </p>
+
+        <h3>2. Design Strategies by Shape</h3>
+        <ul>
+          <li>
+            <strong>Wave</strong>: Feels fluid and creative. Great for adding a
+            gentle flow to startup landing pages and portfolio sites.
+          </li>
+          <li>
+            <strong>Curve</strong>: Elegant and refined; ideal for smoothly
+            connecting the sections that introduce your product or services.
+          </li>
+          <li>
+            <strong>Slant</strong>: Adds a sense of speed and energy. It suits
+            bold messaging and tech-focused brands.
+          </li>
+          <li>
+            <strong>Triangle</strong>: Useful for drawing the eye to the center
+            or hinting at a direction (up or down).
+          </li>
+        </ul>
+
+        <h3>3. Practical Tips</h3>
+        <p>
+          When you add a divider, <strong>color harmony</strong> matters most.
+          Note the exact background colors of the section above and the section
+          below, and set the divider color to match. Because this generator
+          offers both Flip (horizontal mirror) and Invert (vertical mirror), you
+          can use a single shape at the start and end of a section to create a
+          symmetrical, cohesive design.
+        </p>
+
+        <h3>4. Performance and SEO</h3>
+        <p>
+          The inline SVG this tool generates doesn't trigger any extra HTTP
+          requests, which helps your performance scores in tools like
+          Lighthouse. And a clean, modern UI keeps visitors on the page longer,
+          which can have a positive effect on your search engine optimization
+          (SEO) as well.
+        </p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/divider-generator.js"></script>

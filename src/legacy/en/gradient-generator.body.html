@@ -1,0 +1,147 @@
+<div class="container">
+
+      <div class="main-box">
+        <div class="main">
+          <div class="gradient-container">
+            <div class="clamp-header-desc">
+              <h2>CSS Gradient Generator</h2>
+              <p>
+                Design linear and radial gradients visually and copy the CSS
+                instantly.
+              </p>
+            </div>
+            <div
+              id="gradient-preview"
+              class="gradient-preview-area"
+              style="
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              "
+            >
+              <div class="preview-label">LIVE PREVIEW</div>
+            </div>
+            <div class="gradient-controls-grid">
+              <!-- Type & Angle -->
+              <div class="control-card">
+                <h3>⚙️ Settings</h3>
+                <div class="control-group">
+                  <label>Gradient Type</label>
+                  <div style="display: flex; gap: 10px; margin-bottom: 20px">
+                    <button
+                      type="button"
+                      class="btn-type active"
+                      data-type="linear"
+                      style="
+                        flex: 1;
+                        padding: 10px;
+                        border-radius: 8px;
+                        border: 1px solid #ddd;
+                        background: #fff;
+                        cursor: pointer;
+                        font-weight: 700;
+                      "
+                    >
+                      Linear
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-type"
+                      data-type="radial"
+                      style="
+                        flex: 1;
+                        padding: 10px;
+                        border-radius: 8px;
+                        border: 1px solid #ddd;
+                        background: #fff;
+                        cursor: pointer;
+                        font-weight: 700;
+                      "
+                    >
+                      Radial
+                    </button>
+                  </div>
+                  <div id="angle-control-box">
+                    <label>Angle: <span id="angle-val">135</span>°</label>
+                    <div class="angle-control">
+                      <input
+                        type="range"
+                        id="gradient-angle"
+                        min="0"
+                        max="360"
+                        value="135"
+                        style="flex: 1"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <h3 style="margin-top: 30px">🎁 Presets</h3>
+                <div class="preset-grid" id="preset-grid">
+                  <!-- Presets here -->
+                </div>
+              </div>
+              <!-- Color Stops -->
+              <div class="control-card">
+                <h3>🎨 Color Stops</h3>
+                <div id="stops-list">
+                  <!-- Stops here -->
+                </div>
+                <button type="button" class="btn-add-stop" id="add-stop-btn">
+                  + Add Color Stop
+                </button>
+              </div>
+            </div>
+            <div class="code-display">
+              <h4>CSS Code</h4>
+              <code id="gradient-code-result"
+                >background: linear-gradient(135deg, #667eea 0%, #764ba2
+                100%);</code
+              >
+              <button
+                type="button"
+                class="btn-copy-code"
+                id="copy-gradient-btn"
+              >
+                Copy Code
+              </button>
+            </div>
+            <div class="clamp-guide-card">
+              <h3>📖 How to Use</h3>
+              <ul style="font-size: 14px; line-height: 1.8; color: #555">
+                <li>
+                  <strong>Gradient Type:</strong> Linear blends colors along a
+                  straight line at the angle you choose; Radial spreads them
+                  outward from the center.
+                </li>
+                <li>
+                  <strong>Color Stops:</strong> Click a swatch to change its
+                  color, and adjust the number next to it to set where (in %)
+                  that color starts.
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </header>
+    </div>
+    <section class="tool-info-section">
+        <h2>CSS Gradient Guide: Smooth, Vibrant Color Transitions</h2>
+        <p>The <strong>CSS Gradient Generator</strong> is the most intuitive way to design backgrounds where two or more colors blend into each other. Swap a flat, single-color background for a gradient and give your site an instant boost of depth and energy.</p>
+
+        <h3>1. Linear vs. Radial Gradients</h3>
+        <p>Gradients fall into two main types, depending on how the colors spread.</p>
+        <ul>
+          <li><strong>Linear Gradient</strong>: Colors transition along a straight line at a given angle (in degrees). It's the most common type and works well for buttons and header backgrounds.</li>
+          <li><strong>Radial Gradient</strong>: Colors radiate outward from a center point in a circle or ellipse. It's great for lighting effects or a soft spotlight that draws the eye.</li>
+        </ul>
+
+        <h3>2. Working with Color Stops</h3>
+        <p>A color stop defines the point (%) where a given color begins. Instead of placing colors only at 0% and 100%, add a similar tone somewhere in the middle and the blend becomes noticeably smoother and more natural. Going the other way, if you give two stops the same position (e.g. red 50%, blue 50%), you get a hard edge — perfect for crisp stripe patterns.</p>
+
+        <h3>3. Design Tips for Polished Gradients</h3>
+        <p>The easiest way to get a refined gradient is to use <strong>neighboring colors</strong> on the color wheel. Blue to purple or orange to yellow almost never fails. Be careful with highly saturated complementary colors, though — they can look harsh and tire the eye quickly. Use the built-in Presets to start from tried-and-tested, high-quality color combinations right away.</p>
+
+        <h3>4. Browser Support and Performance</h3>
+        <p>The code this tool generates uses the standard <code>background: linear-gradient()</code> syntax. Older browsers once required vendor prefixes (-webkit-, -moz-, and so on), but every modern browser handles the standard syntax perfectly on its own. And because a CSS gradient replaces a background image, it saves an HTTP request and helps keep your pages fast.</p>
+      </section>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/gradient.js"></script>

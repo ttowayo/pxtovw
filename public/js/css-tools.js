@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
+  const isKo = document.documentElement.lang === "ko";
   const input = document.getElementById("css-input");
   const output = document.getElementById("css-output");
   const minifyBtn = document.getElementById("minify-btn");
@@ -47,7 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
         input.value = text;
         updateCounts();
       } catch (err) {
-        alert("클립보드 접근 권한이 필요합니다.");
+        alert(isKo ? "클립보드 접근 권한이 필요합니다." : "Clipboard access permission is required.");
       }
     });
   }
@@ -102,7 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
       document.execCommand("copy");
       
       const originalText = this.textContent;
-      this.textContent = "✅ 복사완료";
+      this.textContent = isKo ? "✅ 복사완료" : "✅ Copied!";
       setTimeout(() => {
         this.textContent = originalText;
       }, 1000);

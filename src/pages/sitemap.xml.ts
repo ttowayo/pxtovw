@@ -10,7 +10,7 @@ import { PAPER_DETAIL_IDS } from "../lib/print";
 
 const pages = import.meta.glob("./**/*.astro");
 
-const HIDDEN = new Set(["/404.html"]);
+const HIDDEN = new Set(["/404.html", "/en/404.html"]);
 /** git 정보를 얻지 못할 때 쓰는 날짜 (v3 리뉴얼 배포일) */
 const FALLBACK = "2026-10-14";
 const TODAY = new Date().toISOString().slice(0, 10);

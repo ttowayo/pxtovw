@@ -1,0 +1,180 @@
+<div class="container">
+
+      <div class="main-box">
+        <div class="main">
+          <div class="flex-container">
+            <div class="clamp-header-desc">
+              <h2>CSS Flexbox Visualizer</h2>
+              <p>
+                Adjust container and item properties and design complex layouts
+                visually.
+              </p>
+            </div>
+            <div class="flex-main-grid">
+              <!-- Controls -->
+              <div class="control-panel">
+                <h3>📦 Container Properties</h3>
+                <div class="property-group">
+                  <label>flex-direction</label>
+                  <div class="flex-btn-group" data-prop="flex-direction">
+                    <button class="active" data-value="row">row</button>
+                    <button data-value="row-reverse">row-reverse</button>
+                    <button data-value="column">column</button>
+                    <button data-value="column-reverse">column-reverse</button>
+                  </div>
+                </div>
+                <div class="property-group">
+                  <label>justify-content</label>
+                  <div class="flex-btn-group" data-prop="justify-content">
+                    <button class="active" data-value="flex-start">
+                      flex-start
+                    </button>
+                    <button data-value="flex-end">flex-end</button>
+                    <button data-value="center">center</button>
+                    <button data-value="space-between">space-between</button>
+                    <button data-value="space-around">space-around</button>
+                    <button data-value="space-evenly">space-evenly</button>
+                  </div>
+                </div>
+                <div class="property-group">
+                  <label>align-items</label>
+                  <div class="flex-btn-group" data-prop="align-items">
+                    <button class="active" data-value="stretch">stretch</button>
+                    <button data-value="flex-start">flex-start</button>
+                    <button data-value="flex-end">flex-end</button>
+                    <button data-value="center">center</button>
+                    <button data-value="baseline">baseline</button>
+                  </div>
+                </div>
+                <div class="property-group">
+                  <label>flex-wrap</label>
+                  <div class="flex-btn-group" data-prop="flex-wrap">
+                    <button class="active" data-value="nowrap">nowrap</button>
+                    <button data-value="wrap">wrap</button>
+                    <button data-value="wrap-reverse">wrap-reverse</button>
+                  </div>
+                </div>
+                <div class="property-group">
+                  <label>gap: <span id="gap-val">10</span>px</label>
+                  <input
+                    type="range"
+                    id="flex-gap"
+                    min="0"
+                    max="50"
+                    value="10"
+                    style="width: 100%"
+                  />
+                </div>
+                <div class="item-count-control">
+                  <button
+                    class="btn-item-action btn-remove"
+                    id="remove-item-btn"
+                  >
+                    - Item
+                  </button>
+                  <button class="btn-item-action btn-add" id="add-item-btn">
+                    + Add Item
+                  </button>
+                </div>
+              </div>
+              <!-- Preview -->
+              <div class="flex-preview-area">
+                <div
+                  id="flex-preview-box"
+                  class="flex-preview-box"
+                  style="gap: 10px"
+                >
+                  <div class="flex-item">1</div>
+                  <div class="flex-item">2</div>
+                  <div class="flex-item">3</div>
+                </div>
+                <div class="code-display">
+                  <h4
+                    style="
+                      color: #fff;
+                      margin-top: 0;
+                      margin-bottom: 10px;
+                      font-size: 12px;
+                      opacity: 0.6;
+                    "
+                  >
+                    CONTAINER CSS
+                  </h4>
+                  <code id="container-code"
+                    >.container { display: flex; flex-direction: row;
+                    justify-content: flex-start; align-items: stretch;
+                    flex-wrap: nowrap; gap: 10px; }</code
+                  >
+                  <button
+                    type="button"
+                    class="btn-copy-code"
+                    data-target="container-code"
+                  >Copy</button>
+                </div>
+              </div>
+            </div>
+            <div class="clamp-guide-card">
+              <h3>📖 How to Use</h3>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                  gap: 20px;
+                  font-size: 14px;
+                  line-height: 1.6;
+                  color: #555;
+                "
+              >
+                <div>
+                  <h4 style="color: #2196f3; margin-bottom: 10px">
+                    Center Horizontally &amp; Vertically
+                  </h4>
+                  <p>
+                    Combine <code>justify-content: center</code> with
+                    <code>align-items: center</code> to place child elements
+                    dead center inside their parent.
+                  </p>
+                </div>
+                <div>
+                  <h4 style="color: #2196f3; margin-bottom: 10px">
+                    Navbar Layout (Push to Both Ends)
+                  </h4>
+                  <p>
+                    To push a logo and a menu to opposite ends, use
+                    <code>justify-content: space-between</code>.
+                  </p>
+                </div>
+                <div>
+                  <h4 style="color: #2196f3; margin-bottom: 10px">
+                    Responsive Card List
+              </select>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="tool-info-section">
+        <h2>CSS Flexbox Guide: Learn Alignment Visually</h2>
+        <p>The <strong>CSS Flexbox Visualizer</strong> is designed to help you learn flexbox's often abstract properties by seeing them in action. Instead of digging through text-heavy documentation, click a button and watch the layout change in real time.</p>
+
+        <h3>1. What Is Flexbox (Flexible Box)?</h3>
+        <p>Flexbox is a one-dimensional CSS layout model that arranges elements along a row or a column and distributes the leftover space efficiently. By defining the relationship between a parent flex container and its child flex items, you can achieve precise horizontal and vertical alignment without any manual calculations.</p>
+
+        <h3>2. Understanding the Key Properties</h3>
+        <ul>
+          <li><strong>Flex Direction</strong>: Sets the main axis that items are laid out along — horizontal (row) or vertical (column).</li>
+          <li><strong>Justify Content</strong>: Controls how items are aligned along the main axis. Beyond start, end and center, you can also distribute items with equal space between them (space-between).</li>
+          <li><strong>Align Items</strong>: Aligns items along the cross axis, perpendicular to the main axis. This is where the ever-popular "vertical centering" problem gets solved.</li>
+          <li><strong>Flex Wrap</strong>: Decides whether items wrap onto a new line when they overflow the container's width.</li>
+        </ul>
+
+        <h3>3. Why Use This Tool?</h3>
+        <p>Flexbox is extremely powerful, but concepts like the difference between <code>align-content</code> and <code>align-items</code>, or how <code>flex-grow</code> actually works, trip up a lot of developers at first. With this visualizer you can test different combinations without editing code and refreshing the page, then grab CSS that's ready to drop straight into your project.</p>
+
+        <h3>4. Practical Tips</h3>
+        <p>Flexbox is the go-to choice for responsive navigation bars, hero sections that need vertical centering, and card layouts that flow like a grid. Be sure to try the <code>gap</code> property, too — it sets clean, consistent spacing between items without any margin juggling. For true two-dimensional layouts, pair it with the <a href="/en/grid-generator.html">CSS Grid Generator</a>.</p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/flexbox.js"></script>

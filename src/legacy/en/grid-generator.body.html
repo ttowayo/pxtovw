@@ -1,0 +1,162 @@
+<div class="container">
+
+      <div class="main-box">
+        <div class="main">
+          <div class="clamp-container" style="max-width: 1400px">
+            <div class="clamp-header-desc">
+              <h2>CSS Grid Generator</h2>
+              <p>
+                Design complex grid layouts visually and generate the code
+                instantly.
+              </p>
+            </div>
+            <div class="grid-main-layout">
+              <!-- Left: Controls -->
+              <aside class="grid-controls">
+                <div class="control-section">
+                  <h3>📏 Grid Structure</h3>
+                  <div class="input-row">
+                    <label>Columns</label>
+                    <input
+                      type="number"
+                      id="grid-cols"
+                      min="1"
+                      max="12"
+                      value="3"
+                    />
+                  </div>
+                  <div class="input-row">
+                    <label>Rows</label>
+                    <input
+                      type="number"
+                      id="grid-rows"
+                      min="1"
+                      max="12"
+                      value="3"
+                    />
+                  </div>
+                </div>
+                <div class="control-section">
+                  <h3>↔️ Spacing (Gap)</h3>
+                  <div class="input-row">
+                    <label>Column Gap</label>
+                    <input
+                      type="number"
+                      id="col-gap"
+                      min="0"
+                      max="100"
+                      value="20"
+                    />
+                    <span style="font-size: 12px; color: #999">px</span>
+                  </div>
+                  <div class="input-row">
+                    <label>Row Gap</label>
+                    <input
+                      type="number"
+                      id="row-gap"
+                      min="0"
+                      max="100"
+                      value="20"
+                    />
+                    <span style="font-size: 12px; color: #999">px</span>
+                  </div>
+                </div>
+                <div class="control-section">
+                  <h3>📐 Template Sizes</h3>
+                  <div class="input-row">
+                    <label>Col Width</label>
+                    <input type="text" id="col-width" value="1" />
+                    <select id="col-unit" class="unit-select">
+                      <option value="fr">fr</option>
+                      <option value="px">px</option>
+                      <option value="%">%</option>
+                      <option value="auto">auto</option>
+                    </select>
+                  </div>
+                  <div class="input-row">
+                    <label>Row Height</label>
+                    <input type="text" id="row-height" value="1" />
+                    <select id="row-unit" class="unit-select">
+                      <option value="fr">fr</option>
+                      <option value="px">px</option>
+                      <option value="%">%</option>
+                      <option value="auto">auto</option>
+                    </select>
+                  </div>
+                  <p style="font-size: 11px; color: #999; margin-top: 10px">
+                    * Separate values with spaces (e.g. '1fr 2fr 1fr') to size
+                    each track individually.
+                  </p>
+                </div>
+              </aside>
+              <!-- Right: Preview & Code -->
+              <div class="grid-preview-section">
+                <div class="grid-canvas-container">
+                  <div id="grid-visualizer">
+                    <!-- Grid items will be generated here -->
+                  </div>
+                </div>
+                <div class="grid-code-card">
+                  <h3>💻 CSS Code</h3>
+                  <button
+                    type="button"
+                    class="copy-btn-large"
+                    id="copy-grid-code"
+                  >
+                    Copy Code
+                  </button>
+                  <code id="grid-code-display">
+                    display: grid;<br />
+                    grid-template-columns: repeat(3, 1fr);<br />
+                    grid-template-rows: repeat(3, 1fr);<br />
+                    gap: 20px 20px;
+                  </code>
+                </div>
+                <div class="clamp-guide-card" style="margin-top: 0">
+                  <h3 style="color: #2196f3; margin-top: 0">📖 How to Use</h3>
+                  <ul style="font-size: 14px; line-height: 1.8; color: #555">
+                    <li>
+                      <strong>Structure:</strong> Enter the number of columns
+                      and rows to build the base grid (up to 12 each).
+                    </li>
+                    <li>
+                      <strong>Gap:</strong> Set the horizontal and vertical
+                      spacing between grid cells independently.
+                    </li>
+                    <li>
+                      <strong>Template Sizes:</strong> Use a single value such
+                      as <code>1fr</code>, or space-separated values like
+                      <code>1fr 2fr 1fr</code> to define the size of each track
+                      individually.
+                    </li>
+                    <li>
+              </select>
+            </div>
+          </div>
+        </div>
+      </header>
+      <section class="tool-info-section">
+        <h2>CSS Grid Generator Guide: Two-Dimensional Layout Made Easy</h2>
+        <p>The <strong>CSS Grid Generator</strong> helps you design complex, precise web layouts in the most intuitive way possible. In modern web design, where you often need to control rows and columns at the same time, Grid isn't optional — it's essential.</p>
+
+        <h3>1. What Is CSS Grid?</h3>
+        <p>Grid Layout is a two-dimensional layout system that places elements into a grid of rows and columns. Where <a href="/en/flexbox-visualizer.html">Flexbox</a> excels at one-dimensional (single-direction) alignment, Grid is built for overall page structure and complex, magazine-style layouts. You declare a parent element as the grid container, define the areas its children should occupy, and the layout falls into place.</p>
+
+        <h3>2. Core Grid Concepts</h3>
+        <ul>
+          <li><strong>Grid Tracks</strong>: The rows and columns of the grid. The <code>fr</code> unit lets you divide the remaining free space proportionally.</li>
+          <li><strong>Grid Cells &amp; Areas</strong>: A single slot in the grid is a cell, and you can merge several cells into one named area.</li>
+          <li><strong>Gap</strong>: Spacing between grid items is easy to set without fiddling with margins.</li>
+          <li><strong>Repeat &amp; Auto-fill</strong>: Generate repeating structures in a single line of code, and let the number of columns adapt automatically to the screen size.</li>
+        </ul>
+
+        <h3>3. Why Use a Visual Generator?</h3>
+        <p>Grid code such as <code>grid-template-areas</code> or <code>repeat(3, 1fr)</code> can be hard to picture from text alone. With this generator you enter the number of rows and columns and shape the structure visually, so you get accurate CSS without trial and error — a real productivity boost.</p>
+
+        <h3>4. Practical Tips</h3>
+        <p>Grid is the best tool for dashboard layouts, busy news-site homepages and irregular image galleries. Combine it with the <a href="/en/aspect-ratio.html"><code>aspect-ratio</code></a> property to keep perfectly proportioned grid cells on every device.</p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/grid-generator.js"></script>

@@ -1,0 +1,116 @@
+<p>Font size is one of the trickiest parts of the mobile web. Text that looks right on a 360px screen feels relatively small on a 430–440px iPhone Pro Max, and a size chosen for a wide screen ends up too small on a narrow one. This guide covers the <strong>vw-based font calculation</strong> used in production, and how <code>clamp()</code> with rem mixed in handles both screen size and the user's font settings.</p>
+
+      <h2>1. Pick a base width</h2>
+      <p>The first decision when converting a mobile mockup is which width counts as 100vw. The base width should match the width of the mockup (artboard). CSS widths of common devices:</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Device</th>
+            <th>CSS width</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Galaxy S base models and many other Android phones</td>
+            <td>360px</td>
+          </tr>
+          <tr>
+            <td>iPhone SE (2nd/3rd gen), X, XS, 11 Pro, 12/13 mini</td>
+            <td>375px</td>
+          </tr>
+          <tr>
+            <td>Galaxy S Plus and Ultra</td>
+            <td>384–412px (varies by model and resolution setting)</td>
+          </tr>
+          <tr>
+            <td>iPhone 12, 13, 14, 16e</td>
+            <td>390px</td>
+          </tr>
+          <tr>
+            <td>iPhone 14 Pro, 15, 15 Pro, 16</td>
+            <td>393px</td>
+          </tr>
+          <tr>
+            <td>iPhone 16 Pro, 17, 17 Pro</td>
+            <td>402px</td>
+          </tr>
+          <tr>
+            <td>iPhone Air</td>
+            <td>420px</td>
+          </tr>
+          <tr>
+            <td>iPhone 14 Pro Max, 15 Plus/Pro Max, 16 Plus</td>
+            <td>430px</td>
+          </tr>
+          <tr>
+            <td>iPhone 16 Pro Max, 17 Pro Max</td>
+            <td>440px</td>
+          </tr>
+        </tbody>
+      </table></div>
+      <p>Many projects use 360px (Android) or 375px (iPhone) as the base, and mockups at 390, 393 or 402px — matching Figma's default iPhone frames — are increasingly common. Whichever width you get, the key is to check the mockup width and use that exact value as your base width.</p>
+
+      <h2>2. The vw font formula</h2>
+      <p>To convert a font size from the mockup to vw:</p>
+      <pre class="code"><code>(mockup font size ÷ base width) × 100 = vw</code></pre>
+      <p>For example, a <strong>16px</strong> body font works out differently depending on the base width:</p>
+      <pre class="code"><code>/* 360px mockup */ (16 / 360) * 100 = 4.444vw
+/* 375px mockup */ (16 / 375) * 100 = 4.267vw
+/* 390px mockup */ (16 / 390) * 100 = 4.103vw</code></pre>
+      <p>You don't have to calculate each value by hand. Here's how to use the <a href="/en/">PX to VW converter</a>:</p>
+      <ol>
+        <li>Pick the mockup width (360, 375, 390 and so on) from the <strong>Base width</strong> presets.</li>
+        <li>Type a px value and the vw value appears immediately — no convert button. Click the result to copy it.</li>
+        <li>For multiple lines of CSS, paste them into the <strong>Batch CSS converter</strong> to convert everything at once. @media conditions are left alone, and with "Keep ≤1px as px" turned on, border values stay in px too.</li>
+      </ol>
+      <p>Common values are all on one page in the <a href="/en/px-to-vw/360.html">360px</a>, <a href="/en/px-to-vw/375.html">375px</a> and <a href="/en/px-to-vw/390.html">390px</a> conversion tables.</p>
+
+      <h2>3. Actual size by device</h2>
+      <p>Convert 16px from a 375px mockup to 4.267vw, and the rendered size changes with screen width like this:</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Screen width</th>
+            <th>Actual size of 4.267vw</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>360px</td><td>15.36px</td></tr>
+          <tr><td>375px</td><td>16px</td></tr>
+          <tr><td>390px</td><td>16.64px</td></tr>
+          <tr><td>393px</td><td>16.77px</td></tr>
+          <tr><td>402px</td><td>17.15px</td></tr>
+          <tr><td>430px</td><td>18.35px</td></tr>
+          <tr><td>440px</td><td>18.77px</td></tr>
+        </tbody>
+      </table></div>
+      <p>Across phones the difference is small, but the same 4.267vw becomes about 32.8px on a 768px tablet and about 81.9px on a 1920px monitor.</p>
+
+      <h2>4. Why vw alone isn't enough</h2>
+      <p>Font sizes set only in vw grow far too large on wide screens, and they ignore browser zoom and the font-size setting. There are two ways to fix that.</p>
+
+      <h3>Option A: Cap it with a media query</h3>
+      <pre class="code"><code>p { font-size: 4.267vw; }
+
+/* Lock it from the point where 4.267vw reaches 20px (about 469px) */
+@media (min-width: 469px) {
+  p { font-size: 1.25rem; } /* 20px */
+}</code></pre>
+      <p>The switch point is "target size ÷ vw value × 100" (20 ÷ 4.267 × 100 ≈ 469px). If you cut over at an arbitrary point like 768px instead, text that was about 32.7px at 767px suddenly shrinks at 768px — watch out for that.</p>
+
+      <h3>Option B: Set a range with clamp() (recommended)</h3>
+      <pre class="code"><code>/* 16px at 375px → 20px at 768px; rem mixed in so user font settings apply */
+p { font-size: clamp(1rem, 0.7615rem + 1.0178vw, 1.25rem); }</code></pre>
+      <p>This gives 16px at 375px and below, about 16.6px at 430px, and 20px at 768px and above. Because the min and max are in rem and the preferred value mixes in rem too, the text grows when the user increases their browser font size. Enter the min/max screen widths and sizes in the <a href="/en/clamp-generator.html">clamp generator</a> to get the value instantly, and use its slider to check the actual size at each screen width. Why you should mix in rem is covered in detail in <a href="/en/blog-vw-accessibility.html">vw units and web accessibility</a>.</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">Recommended mobile font sizes</p><p>Use <strong>16px</strong> (1rem, about 4.267vw at a 375px base) for mobile body text, and keep secondary text at 14px (about 3.733vw) or larger. Headings around <strong>20–24px</strong> (about 5.333–6.4vw) work well. Keep inputs at 16px or larger: iOS automatically zooms the page when you type into an input whose font size is under 16px.</p></aside>
+
+      <h2>5. Things to watch when converting fonts</h2>
+      <ul>
+        <li><strong>Set a minimum size</strong>: use the min value of <code>clamp()</code> as a floor so text never drops below 12px, even on very narrow screens. 16px (1rem) or larger is recommended for body text.</li>
+        <li><strong>Line height</strong>: if you converted font sizes to vw, set line-height as a unitless number (e.g. <code>line-height: 1.5</code>) so it tracks the font size. Turn a px line height from the mockup into a ratio with the <a href="/en/line-height.html">line height calculator</a>.</li>
+        <li><strong>Use rem for fixed sizes</strong>: for values that should stay fixed, use rem instead of px so they follow the user's font settings. The <a href="/en/px-to-rem.html">PX to REM converter</a> does it in one step.</li>
+      </ul>
+
+      <h2>Conclusion</h2>
+      <p>A mobile font size isn't a single fixed number — it moves with the screen width. Use the mockup width as your base width when converting to vw, and when you actually ship it, set min and max sizes with a rem-based <code>clamp()</code>. That keeps text comfortable to read on almost every mobile device.</p>

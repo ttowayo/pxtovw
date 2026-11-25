@@ -1,0 +1,423 @@
+<div class="container">
+      
+      <div class="main-box">
+        <div class="main">
+          <div class="clamp-container">
+            <div class="clamp-header-desc">
+              <h2>CSS Minifier & Formatter</h2>
+              <p>
+                Minify your CSS to shrink the file size, or format it to make
+                it easy to read again.
+              </p>
+            </div>
+            <style>
+              .css-tool-main-layout {
+                display: flex;
+                gap: 24px;
+                margin-top: 30px;
+                align-items: stretch;
+              }
+              .css-tool-panel {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+              }
+              .css-tool-actions {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 15px;
+                width: 180px;
+                flex-shrink: 0;
+              }
+              .css-tool-actions button {
+                width: 100%;
+                padding: 20px 10px;
+                font-size: 16px;
+                border-radius: 12px;
+                border: none;
+                cursor: pointer;
+                font-weight: 800;
+                transition: all 0.2s;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+              }
+              .css-tool-actions button i {
+                font-size: 24px;
+                font-style: normal;
+              }
+              .btn-minify {
+                background: #212529;
+                color: #fff;
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+              }
+              .btn-minify:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+              }
+              .btn-format {
+                background: #2196f3;
+                color: #fff;
+                box-shadow: 0 10px 20px rgba(33, 150, 243, 0.2);
+              }
+              .btn-format:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 25px rgba(33, 150, 243, 0.3);
+              }
+              .css-tool-card {
+                background: #fff;
+                border-radius: 16px;
+                border: 1px solid #eee;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+                height: 650px;
+              }
+              .css-textarea {
+                width: 100%;
+                height: 500px !important;
+                padding: 20px;
+                border: none;
+                font-family: "Consolas", monospace;
+                font-size: 14px;
+                line-height: 1.6;
+                resize: none;
+                outline: none;
+                box-sizing: border-box;
+                flex: 1;
+              }
+              @media (max-width: 1024px) {
+                .css-tool-main-layout {
+                  flex-direction: column;
+                }
+                .css-tool-actions {
+                  flex-direction: row;
+                  width: 100%;
+                  justify-content: center;
+                }
+                .css-tool-actions button {
+                  width: auto;
+                  padding: 16px 40px;
+                  flex-direction: row;
+                }
+                .css-textarea {
+                  height: 350px !important;
+                }
+              }
+            </style>
+            <div class="css-tool-main-layout">
+              <div class="css-tool-panel">
+                <!-- Input Card -->
+                <div
+                  class="css-tool-card"
+                  style="
+                    background: #fff;
+                    border-radius: 16px;
+                    border: 1px solid #eee;
+                    overflow: hidden;
+                    display: flex;
+                    flex-direction: column;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+                  "
+                >
+                  <div
+                    class="card-header"
+                    style="
+                      padding: 15px 20px;
+                      background: #f8f9fa;
+                      border-bottom: 1px solid #eee;
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                    "
+                  >
+                    <h3 style="margin: 0; font-size: 15px; color: #333">
+                      📝 CSS Input
+                    </h3>
+                    <div style="display: flex; gap: 8px">
+                      <button
+                        type="button"
+                        id="clear-btn"
+                        style="
+                          padding: 5px 12px;
+                          font-size: 12px;
+                          border-radius: 6px;
+                          border: 1px solid #dee2e6;
+                          background: #fff;
+                          cursor: pointer;
+                          transition: all 0.2s;
+                        "
+                      >Clear</button>
+                      <button
+                        type="button"
+                        id="paste-btn"
+                        style="
+                          padding: 5px 12px;
+                          font-size: 12px;
+                          border-radius: 6px;
+                          border: 1px solid #dee2e6;
+                          background: #fff;
+                          cursor: pointer;
+                          transition: all 0.2s;
+                        "
+                      >
+                        Paste
+                      </button>
+                    </div>
+                  </div>
+                  <textarea
+                    id="css-input"
+                    class="css-textarea"
+                    placeholder="Paste your CSS here..."
+                    style="
+                      width: auto;
+                      padding: 20px;
+                      border: none;
+                      font-family: &quot;Consolas&quot;, monospace;
+                      font-size: 13px;
+                      line-height: 1.6;
+                      resize: none;
+                      outline: none;
+                    "
+                  ></textarea>
+                  <div
+                    style="
+                      padding: 10px 20px;
+                      background: #fff;
+                      border-top: 1px solid #f0f0f0;
+                      font-size: 12px;
+                      color: #888;
+                    "
+                  >
+                    Characters: <span id="input-char-count">0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="css-tool-actions">
+                <button type="button" class="btn-minify" id="minify-btn">
+                  <i>⚡</i>
+                  <span
+                    >Minify<br /><span
+                      style="font-size: 12px; font-weight: 500; opacity: 0.8"
+                      >(Compress)</span
+                    ></span
+                  >
+                </button>
+                <button type="button" class="btn-format" id="format-btn">
+                  <i>✨</i>
+                  <span
+                    >Format<br /><span
+                      style="font-size: 12px; font-weight: 500; opacity: 0.8"
+                      >(Beautify)</span
+                    ></span
+                  >
+                </button>
+              </div>
+              <div class="css-tool-panel">
+                <!-- Output Card -->
+                <div
+                  class="css-tool-card"
+                  style="
+                    background: #fff;
+                    border-radius: 16px;
+                    border: 1px solid #eee;
+                    overflow: hidden;
+                    display: flex;
+                    flex-direction: column;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+                  "
+                >
+                  <div
+                    class="card-header"
+                    style="
+                      padding: 15px 20px;
+                      background: #212529;
+                      border-bottom: 1px solid #333;
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                    "
+                  >
+                    <h3 style="margin: 0; font-size: 15px; color: #fff">
+                      🚀 Processed Output
+                    </h3>
+                    <button
+                      type="button"
+                      id="copy-output-btn"
+                      style="
+                        padding: 5px 15px;
+                        font-size: 12px;
+                        border-radius: 6px;
+                        border: none;
+                        background: #2196f3;
+                        color: #fff;
+                        cursor: pointer;
+                        font-weight: 700;
+                        transition: all 0.2s;
+                      "
+                    >
+                      Copy Code
+                    </button>
+                  </div>
+                  <textarea
+                    id="css-output"
+                    class="css-textarea"
+                    readonly
+                    placeholder="Your result will appear here..."
+                    style="
+                      width: auto;
+                      padding: 20px;
+                      border: none;
+                      font-family: &quot;Consolas&quot;, monospace;
+                      font-size: 13px;
+                      line-height: 1.6;
+                      resize: none;
+                      outline: none;
+                      background: #fafafa;
+                      color: #333;
+                    "
+                  ></textarea>
+                  <div
+                    style="
+                      padding: 10px 20px;
+                      background: #fff;
+                      border-top: 1px solid #f0f0f0;
+                      font-size: 12px;
+                      color: #888;
+                      display: flex;
+                      justify-content: space-between;
+                    "
+                  >
+                    <span
+                      >Characters: <span id="output-char-count">0</span></span
+                    >
+                    <span
+                      id="reduction-stat"
+                      style="color: #2b8a3e; font-weight: 700"
+                    ></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div
+              class="tool-actions"
+              style="display: none"
+              style="
+                margin-top: 30px;
+                display: flex;
+                gap: 20px;
+                justify-content: center;
+              "
+            >
+              <button
+                type="button"
+                class="btn-minify"
+                id="minify-btn"
+                style="
+                  padding: 16px 40px;
+                  font-size: 18px;
+                  border-radius: 12px;
+                  border: none;
+                  background: #212529;
+                  color: #fff;
+                  cursor: pointer;
+                  font-weight: 800;
+                  transition: all 0.2s;
+                  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+                "
+              >
+                ⚡ Minify (Compress)
+              </button>
+              <button
+                type="button"
+                class="btn-format"
+                id="format-btn"
+                style="
+                  padding: 16px 40px;
+                  font-size: 18px;
+                  border-radius: 12px;
+                  border: none;
+                  background: #2196f3;
+                  color: #fff;
+                  cursor: pointer;
+                  font-weight: 800;
+                  transition: all 0.2s;
+                  box-shadow: 0 10px 20px rgba(33, 150, 243, 0.2);
+                "
+              >
+                ✨ Format (Beautify)
+              </button>
+            </div>
+            <div class="clamp-guide-card" style="margin-top: 40px">
+              <h3>📖 How to Use</h3>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                  gap: 20px;
+                "
+              >
+                <div>
+                  <h4 style="color: #212529; margin-bottom: 10px">
+                    ⚡ CSS Minifier
+                  </h4>
+                  <p
+                    style="
+                      font-size: 13px;
+                      color: #666;
+                      line-height: 1.6;
+                      margin: 0;
+                    "
+                  >
+                    Strips out every unnecessary space, line break and comment.
+                    A smaller file loads faster and uses less bandwidth for
+                    every visitor.
+                  </p>
+                </div>
+                <div>
+                  <h4 style="color: #2196f3; margin-bottom: 10px">
+                    ✨ CSS Formatter
+                  </h4>
+                  <p
+                    style="
+                      font-size: 13px;
+                      color: #666;
+                      line-height: 1.6;
+                      margin: 0;
+                    "
+                  >
+                    Turns tangled or minified code back into standard,
+                    well-structured CSS. Consistent indentation and line breaks
+                    make it easier to read and maintain.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+        <section class="tool-info-section">
+          <h2>CSS Optimization Guide: Cleaner Code, Faster Pages</h2>
+          <p>The <strong>CSS Minifier &amp; Beautifier</strong> handles both sides of the same problem: code that is easy for people to read, and code that is fast for browsers to download. Keeping your stylesheets in good shape makes collaboration smoother, and the leaner files you ship help page speed, which in turn supports SEO and keeps visitors around.</p>
+
+          <h3>1. CSS Minifier (Compression)</h3>
+          <p>Comments, indentation and line breaks matter a lot to the developers writing a stylesheet, but the browser doesn't need any of them to parse it. The minifier removes that extra weight and can cut a CSS file by up to 80%, depending on how it was written. A smaller file downloads and renders sooner, which can bring your Largest Contentful Paint (LCP) down.</p>
+
+          <h3>2. CSS Beautifier (Formatting)</h3>
+          <p>Going the other way, when you need to dig into CSS that is already minified, or was written by someone else in a style that's hard to follow, a formatter is essential. It applies standard indentation and consistent line breaks so the structure of each rule is obvious at a glance. That makes tracking down bugs and adding new features dramatically faster.</p>
+
+          <h3>3. Converting px to vw or rem</h3>
+          <p>If you're moving an older fixed-width layout to a responsive one, hand-editing thousands of pixel values isn't realistic. Pair this tool with the <a href="/en/">PX to VW converter</a> or the <a href="/en/px-to-rem.html">PX to REM converter</a>: beautify the stylesheet first so every declaration sits on its own line, convert the pixel values against your chosen base, and minify the result again before you ship. It's a practical way to bring a legacy project up to modern, mobile-friendly standards.</p>
+
+          <h3>4. Tips for Real Projects</h3>
+          <p>Work with formatted CSS while you develop so it stays readable, and run it through the minifier right before deploying to production. On mobile connections even a single kilobyte can affect perceived performance, so make shipping minified CSS a habit. Most build pipelines can do this automatically, but when you just need a quick one-off cleanup, this tool gets it done without installing anything.</p>
+        </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/css-tools.js"></script>

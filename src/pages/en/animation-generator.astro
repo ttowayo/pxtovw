@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import { versionAssets } from "../../lib/assets";
+import head from "../../legacy/en/animation-generator.head.html?raw";
+import body from "../../legacy/en/animation-generator.body.html?raw";
+---
+
+<Base lang="en" path="/en/animation-generator.html" rawHead={head} legacyCss active="animation" alternate={{"ko":"/animation-generator.html","en":"/en/animation-generator.html"}} h1="CSS Animation Generator" lead="Build @keyframes animations and cubic-bezier easing visually.">
+  <Fragment set:html={versionAssets(body)} />
+</Base>

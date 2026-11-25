@@ -1,0 +1,497 @@
+<div class="container">
+      
+      <div class="main-box">
+        <div class="main">
+          <div class="generator-grid">
+            <!-- Box Shadow Generator -->
+            <div class="gen-card">
+              <h2><span>🌓</span> Box Shadow</h2>
+              <div class="preview-area">
+                <div id="box-shadow-preview" class="preview-box"></div>
+              </div>
+              <div class="control-group">
+                <div class="control-item">
+                  <label>X Offset <span id="box-x-val">10px</span></label>
+                  <input
+                    type="range"
+                    id="box-x"
+                    min="-50"
+                    max="50"
+                    value="10"
+                  />
+                </div>
+                <div class="control-item">
+                  <label>Y Offset <span id="box-y-val">10px</span></label>
+                  <input
+                    type="range"
+                    id="box-y"
+                    min="-50"
+                    max="50"
+                    value="10"
+                  />
+                </div>
+                <div class="control-item">
+                  <label>Blur Radius <span id="box-blur-val">20px</span></label>
+                  <input
+                    type="range"
+                    id="box-blur"
+                    min="0"
+                    max="100"
+                    value="20"
+                  />
+                </div>
+                <div class="control-item">
+                  <label
+                    >Spread Radius <span id="box-spread-val">0px</span></label
+                  >
+                  <input
+                    type="range"
+                    id="box-spread"
+                    min="-20"
+                    max="50"
+                    value="0"
+                  />
+                </div>
+                <div class="color-pickers">
+                  <div class="color-item">
+                    <label>Box Color</label>
+                    <input type="color" id="box-color" value="#ffffff" />
+                  </div>
+                  <div class="color-item">
+                    <label>Shadow Color</label>
+                    <input type="color" id="box-shadow-color" value="#000000" />
+                  </div>
+                </div>
+                <div class="control-item">
+                  <label>Opacity <span id="box-opacity-val">0.3</span></label>
+                  <input
+                    type="range"
+                    id="box-opacity"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.3"
+                  />
+                </div>
+              </div>
+              <div class="code-output">
+                <code id="box-shadow-code"
+                  >box-shadow: 10px 10px 20px 0px rgba(0, 0, 0, 0.3);</code
+                >
+                <button class="copy-code-btn" data-target="box-shadow-code">Copy</button>
+              </div>
+            </div>
+            <!-- Text Shadow Generator -->
+            <div class="gen-card">
+              <h2><span>✍️</span> Text Shadow</h2>
+              <div class="preview-area">
+                <div id="text-shadow-preview" class="preview-text">
+                  Antigravity
+                </div>
+              </div>
+              <div class="control-group">
+                <div class="control-item">
+                  <label>X Offset <span id="text-x-val">2px</span></label>
+                  <input
+                    type="range"
+                    id="text-x"
+                    min="-20"
+                    max="20"
+                    value="2"
+                  />
+                </div>
+                <div class="control-item">
+                  <label>Y Offset <span id="text-y-val">2px</span></label>
+                  <input
+                    type="range"
+                    id="text-y"
+                    min="-20"
+                    max="20"
+                    value="2"
+                  />
+                </div>
+                <div class="control-item">
+                  <label>Blur Radius <span id="text-blur-val">4px</span></label>
+                  <input
+                    type="range"
+                    id="text-blur"
+                    min="0"
+                    max="50"
+                    value="4"
+                  />
+                </div>
+                <div class="color-pickers">
+                  <div class="color-item">
+                    <label>Text Color</label>
+                    <input type="color" id="text-color" value="#333333" />
+                  </div>
+                  <div class="color-item">
+                    <label>Shadow Color</label>
+                    <input
+                      type="color"
+                      id="text-shadow-color"
+                      value="#000000"
+                    />
+                  </div>
+                </div>
+                <div class="control-item">
+                  <label>Opacity <span id="text-opacity-val">0.5</span></label>
+                  <input
+                    type="range"
+                    id="text-opacity"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.5"
+                  />
+                </div>
+              </div>
+              <div class="code-output">
+                <code id="text-shadow-code"
+                  >text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);</code
+                >
+                <button class="copy-code-btn" data-target="text-shadow-code">Copy</button>
+              </div>
+            </div>
+            <!-- Border Radius Generator -->
+            <div class="gen-card">
+              <h2><span>💧</span> Border Radius (Liquid)</h2>
+              <div class="preview-area">
+                <div
+                  id="border-radius-preview"
+                  class="preview-box"
+                  style="
+                    background: #2196f3;
+                    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+                  "
+                ></div>
+              </div>
+              <div class="control-group">
+                <div class="control-item">
+                  <label>Top Left <span id="br-tl-val">30%</span></label>
+                  <input type="range" id="br-tl" min="0" max="100" value="30" />
+                </div>
+                <div class="control-item">
+                  <label>Top Right <span id="br-tr-val">70%</span></label>
+                  <input type="range" id="br-tr" min="0" max="100" value="70" />
+                </div>
+                <div class="control-item">
+                  <label>Bottom Right <span id="br-br-val">70%</span></label>
+                  <input type="range" id="br-br" min="0" max="100" value="70" />
+                </div>
+                <div class="control-item">
+                  <label>Bottom Left <span id="br-bl-val">30%</span></label>
+                  <input type="range" id="br-bl" min="0" max="100" value="30" />
+                </div>
+                <div class="control-item">
+                  <label>Shape Factor <span id="br-f-val">30%</span></label>
+                  <input type="range" id="br-f" min="0" max="100" value="30" />
+                </div>
+              </div>
+              <div class="code-output">
+                <code id="border-radius-code"
+                  >border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;</code
+                >
+                <button class="copy-code-btn" data-target="border-radius-code">Copy</button>
+              </div>
+            </div>
+            <!-- Glassmorphism Generator -->
+            <div class="gen-card">
+              <h2><span>💎</span> Glassmorphism</h2>
+              <div class="preview-area" id="glass-preview-area">
+                <div
+                  id="glass-preview"
+                  class="preview-box"
+                  style="
+                    background: rgba(255, 255, 255, 0.2);
+                    backdrop-filter: blur(10px);
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                  "
+                ></div>
+              </div>
+              <div class="control-group">
+                <div class="control-item">
+                  <label>Blur <span id="glass-blur-val">10px</span></label>
+                  <input
+                    type="range"
+                    id="glass-blur"
+                    min="0"
+                    max="50"
+                    value="10"
+                  />
+                </div>
+                <div class="control-item">
+                  <label>Opacity <span id="glass-opacity-val">0.2</span></label>
+                  <input
+                    type="range"
+                    id="glass-opacity"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.2"
+                  />
+                </div>
+                <div class="control-item">
+                  <label
+                    >Border Opacity
+                    <span id="glass-border-val">0.3</span></label
+                  >
+                  <input
+                    type="range"
+                    id="glass-border"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.3"
+                  />
+                </div>
+              </div>
+              <div class="code-output">
+                <code id="glass-code"
+                  >background: rgba(255, 255, 255, 0.2);<br />backdrop-filter:
+                  blur(10px);<br />border: 1px solid rgba(255, 255, 255,
+                  0.3);</code
+                >
+                <button class="copy-code-btn" data-target="glass-code">Copy</button>
+              </div>
+            </div>
+            <!-- Neumorphism Generator -->
+            <div class="gen-card">
+              <h2><span>🔘</span> Neumorphism</h2>
+              <div class="preview-area" id="neu-preview-area">
+                <div
+                  id="neu-preview"
+                  class="preview-box"
+                  style="
+                    background: #e0e0e0;
+                    border-radius: 20px;
+                    box-shadow:
+                      20px 20px 60px #bebebe,
+                      -20px -20px 60px #ffffff;
+                  "
+                ></div>
+              </div>
+              <div class="control-group">
+                <div class="control-item">
+                  <label>Distance <span id="neu-dist-val">20px</span></label>
+                  <input
+                    type="range"
+                    id="neu-dist"
+                    min="0"
+                    max="50"
+                    value="20"
+                  />
+                </div>
+                <div class="control-item">
+                  <label>Intensity <span id="neu-int-val">0.15</span></label>
+                  <input
+                    type="range"
+                    id="neu-int"
+                    min="0.01"
+                    max="0.3"
+                    step="0.01"
+                    value="0.15"
+                  />
+                </div>
+                <div class="control-item">
+                  <label>Blur <span id="neu-blur-val">60px</span></label>
+                  <input
+                    type="range"
+                    id="neu-blur"
+                    min="0"
+                    max="100"
+                    value="60"
+                  />
+                </div>
+                <div class="control-item">
+                  <label>Shape</label>
+                  <select
+                    id="neu-shape"
+                    class="blog-select"
+                    style="width: 100%; height: auto"
+                  >
+                    <option value="flat">Flat</option>
+                    <option value="concave">Concave</option>
+                    <option value="convex">Convex</option>
+                  </select>
+                </div>
+              </div>
+              <div class="code-output">
+                <code id="neu-code"
+                  >background: #e0e0e0;<br />box-shadow: 20px 20px 60px
+                  #bebebe,<br />-20px -20px 60px #ffffff;</code
+                >
+                <button class="copy-code-btn" data-target="neu-code">Copy</button>
+              </div>
+            </div>
+            <!-- CSS Filter Effects Generator -->
+            <div class="gen-card">
+              <h2><span>🌈</span> CSS Filter Effects</h2>
+              <div class="preview-area">
+                <img
+                  id="filter-preview"
+                  src="/img/free-icon.svg"
+                  alt="Filter Preview"
+                  style="width: 60px; height: 60px; object-fit: cover"
+                />
+              </div>
+              <div
+                class="control-group"
+                style="max-height: 320px; overflow-y: auto; padding-right: 5px"
+              >
+                <div class="control-item">
+                  <label>Blur <span id="filter-blur-val">0px</span></label>
+                  <input
+                    type="range"
+                    id="filter-blur"
+                    min="0"
+                    max="20"
+                    value="0"
+                  />
+                </div>
+                <div class="control-item">
+                  <label
+                    >Brightness <span id="filter-bright-val">100%</span></label
+                  >
+                  <input
+                    type="range"
+                    id="filter-bright"
+                    min="0"
+                    max="200"
+                    value="100"
+                  />
+                </div>
+                <div class="control-item">
+                  <label
+                    >Contrast <span id="filter-contrast-val">100%</span></label
+                  >
+                  <input
+                    type="range"
+                    id="filter-contrast"
+                    min="0"
+                    max="200"
+                    value="100"
+                  />
+                </div>
+                <div class="control-item">
+                  <label>Grayscale <span id="filter-gray-val">0%</span></label>
+                  <input
+                    type="range"
+                    id="filter-gray"
+                    min="0"
+                    max="100"
+                    value="0"
+                  />
+                </div>
+                <div class="control-item">
+                  <label
+                    >Saturate <span id="filter-saturate-val">100%</span></label
+                  >
+                  <input
+                    type="range"
+                    id="filter-saturate"
+                    min="0"
+                    max="300"
+                    value="100"
+                  />
+                </div>
+                <div class="control-item">
+                  <label
+                    >Hue-Rotate <span id="filter-hue-val">0deg</span></label
+                  >
+                  <input
+                    type="range"
+                    id="filter-hue"
+                    min="0"
+                    max="360"
+                    value="0"
+                  />
+                </div>
+                <div class="control-item">
+                  <label>Sepia <span id="filter-sepia-val">0%</span></label>
+                  <input
+                    type="range"
+                    id="filter-sepia"
+                    min="0"
+                    max="100"
+                    value="0"
+                  />
+                </div>
+                <div class="control-item">
+                  <label>Invert <span id="filter-invert-val">0%</span></label>
+                  <input
+                    type="range"
+                    id="filter-invert"
+                    min="0"
+                    max="100"
+                    value="0"
+                  />
+                </div>
+              </div>
+              <div class="code-output">
+                <code id="filter-code">filter: none;</code>
+                <button class="copy-code-btn" data-target="filter-code">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="tool-info-section">
+        <h2>CSS Visual Effects Guide: Adding Depth to Your Designs</h2>
+        <p>
+          This <strong>CSS effects generator</strong> brings together the
+          details that make or break a modern interface: shadows, rounded
+          shapes, frosted glass, soft UI and image filters. Skip the trial and
+          error in DevTools and dial in a polished look with sliders, then copy
+          clean CSS straight into your project.
+        </p>
+
+        <h3>1. Box Shadow</h3>
+        <p>
+          Shadows give a flat layout a sense of depth and elevation. Instead of
+          a pure black shadow, try a subtle one tinted toward the element's own
+          color; it looks far more refined. Soft, wide-spreading shadows, like
+          the ones used in <strong>neumorphism</strong>, have become a popular
+          choice in recent UI design.
+        </p>
+
+        <h3>2. Border Radius</h3>
+        <p>
+          Corner rounding sets the tone of an entire site. Sharp 0px corners
+          feel trustworthy and businesslike, while softly rounded corners feel
+          friendly and modern. Because <code>border-radius</code> accepts eight
+          separate values (horizontal and vertical radii for each corner, split
+          by a slash), this tool can also create organic, blob-like
+          <strong>liquid shapes</strong>.
+        </p>
+
+        <h3>3. Glassmorphism &amp; CSS Filters</h3>
+        <ul>
+          <li>
+            <strong>Glassmorphism</strong>: apply
+            <code>backdrop-filter: blur()</code> to a semi-transparent
+            background to get a sleek frosted-glass effect. It works especially
+            well for cards, overlays and modal dialogs.
+          </li>
+          <li>
+            <strong>Filters</strong>: instantly apply grayscale, sepia, invert
+            and other effects to images or any element. <code>hue-rotate</code>
+            is particularly handy when you want to experiment with a new theme
+            color across a whole section in one go.
+          </li>
+        </ul>
+
+        <h3>4. Practical Tips</h3>
+        <p>
+          Use visual effects to build a clear
+          <strong>visual hierarchy</strong> that guides the user's eye. Give
+          your most important button a stronger shadow and less important cards
+          a lighter one, and users will know at a glance what to click first.
+          Copy the clean CSS this tool generates and drop it right into your
+          project.
+        </p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/css-generator.js"></script>

@@ -1,0 +1,223 @@
+<title>CSS Flexbox Generator | Interactive Flexbox Playground</title>
+    <link rel="canonical" href="https://pxtovw.co.kr/en/flexbox-visualizer.html" />
+    <link rel="alternate" hreflang="ko" href="https://pxtovw.co.kr/flexbox-visualizer.html" />
+    <link rel="alternate" hreflang="en" href="https://pxtovw.co.kr/en/flexbox-visualizer.html" />
+    <link rel="alternate" hreflang="x-default" href="https://pxtovw.co.kr/en/flexbox-visualizer.html" />
+    <meta name="title" content="CSS Flexbox Generator | Flexbox Playground &amp; Visualizer" />
+    <meta
+      name="description"
+      content="Free flexbox generator and playground. Toggle flex-direction, justify-content, align-items, flex-wrap and gap, see the layout update live and copy the CSS."
+    />
+    <meta
+      name="keywords"
+      content="flexbox generator, css flexbox generator, flexbox playground, flexbox visualizer, flexbox cheat sheet, justify-content, align-items, flex-direction, css layout tool"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="CSS Flexbox Generator | Interactive Flexbox Playground"
+    />
+    <meta property="og:site_name" content="PX to VW Converter - Responsive Web Tools" />
+    <meta
+      property="og:description"
+      content="Experiment with flexbox properties visually and copy the container CSS instantly."
+    />
+    <meta
+      property="og:url"
+      content="https://pxtovw.co.kr/en/flexbox-visualizer.html"
+    />
+    <meta property="og:image" content="https://pxtovw.co.kr/img/og-v3.png" />
+    <style>
+      .flex-container {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+      }
+      .flex-main-grid {
+        display: grid;
+        grid-template-columns: 350px 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+      @media (max-width: 1024px) {
+        .flex-main-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .flex-preview-area {
+        background: #f1f3f5;
+        border-radius: 20px;
+        min-height: 500px;
+        padding: 20px;
+        border: 2px dashed #dee2e6;
+        position: relative;
+        overflow: auto;
+      }
+      .flex-preview-box {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        min-height: 400px;
+        width: 100%;
+        display: flex;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 12px;
+      }
+      .flex-item {
+        background: #2563eb;
+        color: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        min-width: 60px;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 18px;
+        box-shadow: 0 4px 10px rgba(33, 150, 243, 0.3);
+        transition: all 0.3s;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+      }
+      .flex-item:hover {
+        transform: scale(1.05);
+        z-index: 2;
+      }
+      .flex-item.active {
+        background: #f12711;
+        box-shadow: 0 4px 15px rgba(241, 39, 17, 0.4);
+      }
+      .control-panel {
+        background: #fff;
+        padding: 25px;
+        border-radius: 20px;
+        border: 1px solid #eee;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+      }
+      .control-panel h3 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 16px;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 2px solid #f8f9fa;
+        padding-bottom: 10px;
+      }
+      .property-group {
+        margin-bottom: 20px;
+      }
+      .property-group label {
+        display: block;
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      .flex-btn-group {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .flex-btn-group button {
+        padding: 10px 5px;
+        font-size: 12px;
+        border: 1px solid #dee2e6;
+        background: #fff;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: #495057;
+      }
+      .flex-btn-group button:hover {
+        background: #f8f9fa;
+        border-color: #ced4da;
+      }
+      .flex-btn-group button.active {
+        background: #212529;
+        color: #fff;
+        border-color: #212529;
+        font-weight: 700;
+      }
+      .item-count-control {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px solid #f8f9fa;
+      }
+      .btn-item-action {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+        border: none;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-add {
+        background: #2563eb;
+        color: #fff;
+      }
+      .btn-remove {
+        background: #e9ecef;
+        color: #495057;
+      }
+      .btn-add:hover {
+        background: #1971c2;
+        transform: translateY(-2px);
+      }
+      .code-display {
+        background: #212529;
+        color: #adb5bd;
+        padding: 25px;
+        border-radius: 20px;
+        position: relative;
+        margin-top: 20px;
+      }
+      .code-display code {
+        display: block;
+        font-family: "Consolas", monospace;
+        font-size: 13px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+      }
+      .btn-copy-code {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 700;
+      }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CSS Flexbox Visualizer",
+        "url": "https://pxtovw.co.kr/en/flexbox-visualizer.html",
+        "description": "Adjust CSS flexbox properties visually, watch the layout change in real time and copy the generated container CSS. A layout tool for beginners and experienced developers alike.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "inLanguage": "en",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://pxtovw.co.kr/en/" },
+          { "@type": "ListItem", "position": 2, "name": "CSS Flexbox Visualizer", "item": "https://pxtovw.co.kr/en/flexbox-visualizer.html" }
+        ]
+      }
+    </script>

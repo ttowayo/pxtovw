@@ -1,0 +1,235 @@
+---
+import Base from "../../layouts/Base.astro";
+import ContrastTool from "../../components/ContrastTool.astro";
+import { SITE_URL } from "../../data/site";
+import { contrast, grade, parseHex, ratioText } from "../../lib/color";
+
+const WHITE = parseHex("#FFFFFF")!;
+const BLACK = parseHex("#000000")!;
+
+// Colors for the contrast table, darkest first within each family
+const palette: [string, string[]][] = [
+  ["Gray", ["#111827", "#374151", "#4B5563", "#6B7280", "#767676", "#999999", "#9CA3AF", "#D1D5DB"]],
+  ["Blue", ["#1D4ED8", "#2563EB", "#3B82F6", "#2196F3", "#60A5FA"]],
+  ["Red", ["#B91C1C", "#DC2626", "#EF4444"]],
+  ["Green", ["#15803D", "#16A34A", "#22C55E"]],
+  ["Orange", ["#C2410C", "#EA580C", "#F97316"]],
+  ["Yellow", ["#A16207", "#CA8A04", "#EAB308", "#FACC15"]],
+  ["Purple", ["#6D28D9", "#7C3AED", "#8B5CF6"]],
+];
+
+const GRADE_LABEL = { AAA: "AAA", AA: "AA", AA18: "Large only", fail: "Fail" };
+const cell = (hex: string, bg: typeof WHITE) => {
+  const r = contrast(parseHex(hex)!, bg);
+  return { text: ratioText(r), grade: grade(r) };
+};
+const rows = palette.flatMap(([family, hexes]) => hexes.map((hex, i) => ({ family, first: i === 0, span: hexes.length, hex, white: cell(hex, WHITE), black: cell(hex, BLACK) })));
+
+const levels = [
+  { name: "AA", sc: "1.4.3", body: "4.5:1", large: "3:1", ui: "3:1 (1.4.11)" },
+  { name: "AAA", sc: "1.4.6", body: "7:1", large: "4.5:1", ui: "-" },
+];
+
+const faq = [
+  {
+    q: "What does a 4.5:1 contrast ratio mean?",
+    a: "It means the relative luminance of the lighter color is 4.5 times that of the darker one (after adding 0.05 to each). Identical colors score 1:1 and black on white scores the maximum, 21:1. Normal text needs at least 4.5:1 to pass WCAG AA.",
+  },
+  {
+    q: "What counts as large text in pixels?",
+    a: "WCAG treats text as large at 18pt (24px) and up, or 14pt (about 18.7px) and up when bold. Large text is easier to read because the strokes are bigger and thicker, so the AA requirement drops to 3:1.",
+  },
+  {
+    q: "Should I aim for AA or AAA?",
+    a: "AA is the level that accessibility laws and audits usually require, including the ADA, Section 508 and the European Accessibility Act via EN 301 549. AAA (7:1) is strict enough to rule out most brand colors, and W3C does not recommend requiring it for all content. Always meet AA for body text, and get close to AAA on screens built for long reading.",
+  },
+  {
+    q: "Do icons and input borders have a contrast requirement?",
+    a: "Yes. WCAG 2.1 success criterion 1.4.11 Non-text Contrast requires graphics people need to see, such as icons, input borders, checkboxes and chart lines, to have at least 3:1 contrast against adjacent colors. Disabled controls and purely decorative elements are exempt.",
+  },
+  {
+    q: "Does swapping text and background colors change the ratio?",
+    a: "No. The ratio depends only on the difference in luminance, so blue text on white and white text on blue give the same value. The white-background column in the table below is also the ratio for white text on that color.",
+  },
+  {
+    q: "Is WCAG 3 changing how contrast is measured?",
+    a: "WCAG 3 is still a draft and has been exploring a different method called APCA. Until it becomes a standard, laws and audits keep using the WCAG 2.x ratios this checker uses: 4.5:1 for normal text and 3:1 for large text and UI.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "WCAG Color Contrast Checker",
+    url: SITE_URL + "/en/contrast-checker.html",
+    description: "Check the contrast ratio between text and background colors against WCAG AA and AAA, and get the closest text color that passes.",
+    applicationCategory: "DesignApplication",
+    operatingSystem: "All",
+    inLanguage: "en",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "PX to VW Converter", item: SITE_URL + "/en/" },
+      { "@type": "ListItem", position: 2, name: "Contrast Checker", item: SITE_URL + "/en/contrast-checker.html" },
+    ],
+  },
+];
+---
+
+<Base
+  lang="en"
+  path="/en/contrast-checker.html"
+  title="WCAG Color Contrast Checker | AA & AAA Ratio + Contrast Chart"
+  description="Free WCAG color contrast checker: get the contrast ratio of any text and background color, see if it passes AA (4.5:1) and AAA (7:1), and get a passing color suggestion."
+  keywords="color contrast checker, wcag contrast checker, contrast ratio calculator, accessible color contrast, aa contrast, aaa contrast, text contrast checker, color contrast chart"
+  jsonLd={jsonLd}
+  active="contrast"
+  alternate={{ ko: "/contrast-checker.html", en: "/en/contrast-checker.html" }}
+>
+  <div class="page-hero">
+    <p class="eyebrow">Accessible color contrast</p>
+    <h1>WCAG Color Contrast Checker</h1>
+    <p>Pick a text and background color to see the contrast ratio and whether it passes WCAG instantly. If it falls short, you get the closest color that passes.</p>
+  </div>
+
+  <ContrastTool lang="en" />
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>Color contrast chart on white and black</h2>
+      <p>
+        Contrast ratios of common colors used as text on a white (#FFFFFF) and a black (#000000) background. Because the ratio is the same either way round, the white
+        column is also the ratio for white text on that color.
+      </p>
+      <div class="table-scroll">
+        <table class="cv-table ct-table">
+          <thead>
+            <tr>
+              <th scope="col">Family</th>
+              <th scope="col">Color</th>
+              <th scope="col">Text on white</th>
+              <th scope="col">Text on black</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              rows.map((r) => (
+                <tr>
+                  {r.first && (
+                    <th scope="rowgroup" rowspan={r.span}>
+                      {r.family}
+                    </th>
+                  )}
+                  <td class="ct-hex">
+                    <i class="swatch" style={`background:${r.hex}`} />
+                    {r.hex}
+                  </td>
+                  <td>
+                    {r.white.text} <span class:list={["ct-grade", `is-${r.white.grade.toLowerCase()}`]}>{GRADE_LABEL[r.white.grade]}</span>
+                  </td>
+                  <td>
+                    {r.black.text} <span class:list={["ct-grade", `is-${r.black.grade.toLowerCase()}`]}>{GRADE_LABEL[r.black.grade]}</span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>
+        AA means the normal-text level (4.5:1). Large only means 3:1 or more, which is fine only for text 24px and up or bold text 18.7px and up. The lightest gray that passes AA
+        on white is #767676 (4.54:1); the popular #999999 fails at 2.84:1.
+      </p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>WCAG contrast requirements</h2>
+      <div class="table-scroll">
+        <table class="cv-table ct-table">
+          <thead>
+            <tr>
+              <th scope="col">Level</th>
+              <th scope="col">Normal text</th>
+              <th scope="col">Large text</th>
+              <th scope="col">Icons, borders and graphics</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              levels.map((l) => (
+                <tr>
+                  <th scope="row">
+                    {l.name} ({l.sc})
+                  </th>
+                  <td>{l.body}</td>
+                  <td>{l.large}</td>
+                  <td>{l.ui}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Large text</strong>: 18pt (24px) and up, or bold 14pt (about 18.7px) and up.</li>
+        <li><strong>AA</strong>: the baseline most accessibility laws and audits require.</li>
+        <li><strong>AAA</strong>: a higher target for services where readability matters most, such as government and education.</li>
+        <li><strong>Exceptions</strong>: disabled controls, decorative text, logos and text that is part of a photo are not covered.</li>
+      </ul>
+    </section>
+
+    <section class="card doc-block">
+      <h2>How the contrast ratio is calculated</h2>
+      <p><code>ratio = (L of lighter color + 0.05) ÷ (L of darker color + 0.05)</code></p>
+      <p>
+        L is relative luminance: convert R, G and B to 0–1, undo the gamma curve, then compute <code>0.2126 × R + 0.7152 × G + 0.0722 × B</code>. Green carries by far the most weight,
+        so greenish colors like yellow and lime come out brighter than you might expect and fail on white most of the time.
+      </p>
+      <p>
+        For example, white (L = 1) against #2563EB (L ≈ 0.153) gives (1 + 0.05) ÷ (0.153 + 0.05) ≈ 5.16:1, which passes AA. Displayed values are truncated to two decimals, so
+        a value just below the line such as 4.499 never shows up as 4.50.
+      </p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>How to fix low contrast</h2>
+      <ul>
+        <li><strong>Gray text</strong>: light gray for secondary copy is the most common failure. On white, use a gray darker than #767676.</li>
+        <li><strong>White text on brand colors</strong>: white on orange, yellow or light green almost always fails. Use a darker shade of the same hue as the background, or switch the text to near-black.</li>
+        <li><strong>Input placeholders</strong>: placeholder text is still text and needs 4.5:1. Default browser placeholder colors often fall short.</li>
+        <li><strong>Text over images</strong>: check against the brightest part of the photo and add a translucent overlay such as <code>rgba(0, 0, 0, 0.5)</code>.</li>
+        <li><strong>Design systems</strong>: check each step of your palette here before handoff so you don't have to change colors during development.</li>
+      </ul>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>FAQ</h2>
+      {
+        faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>Related tools</h2>
+      <div class="link-grid">
+        <a class="link-card" href="/en/color-converter.html"><strong>Color Converter</strong><span>HEX ↔ RGB ↔ HSL</span></a>
+        <a class="link-card" href="/en/color-names.html"><strong>CSS Color Names</strong><span>148 named colors with codes</span></a>
+        <a class="link-card" href="/en/blog-vw-accessibility.html"><strong>vw and accessibility</strong><span>Fixing zoom and font-size issues</span></a>
+      </div>
+    </section>
+  </div>
+</Base>

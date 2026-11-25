@@ -1,0 +1,251 @@
+<div class="container">
+      
+      <div class="main-box">
+        <div class="main">
+          <div class="clamp-container" style="max-width: 1400px">
+            <div class="clamp-header-desc">
+              <h2>CSS Animation & Keyframes Generator</h2>
+              <p>
+                Build lively CSS animations with visual keyframe controls and
+                ready-made presets.
+              </p>
+            </div>
+            <div class="anim-main-layout">
+              <!-- Left: Controls -->
+              <aside class="anim-controls">
+                <div class="control-card">
+                  <h3>⚙️ Animation Properties</h3>
+                  <div class="control-item">
+                    <label>Duration <span id="dur-val">1.0s</span></label>
+                    <input
+                      type="range"
+                      id="anim-duration"
+                      min="0.1"
+                      max="5"
+                      step="0.1"
+                      value="1"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Delay <span id="del-val">0s</span></label>
+                    <input
+                      type="range"
+                      id="anim-delay"
+                      min="0"
+                      max="3"
+                      step="0.1"
+                      value="0"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Timing Function</label>
+                    <select
+                      id="anim-timing"
+                      class="blog-select"
+                      style="width: 100%; height: auto"
+                    >
+                      <option value="ease">ease</option>
+                      <option value="linear">linear</option>
+                      <option value="ease-in">ease-in</option>
+                      <option value="ease-out">ease-out</option>
+                      <option value="ease-in-out">ease-in-out</option>
+                      <option value="cubic-bezier(0.68, -0.55, 0.265, 1.55)">
+                        Cubic-Bezier (Back)
+                      </option>
+                    </select>
+                  </div>
+                  <div class="control-item">
+                    <label>Iteration Count</label>
+                    <select
+                      id="anim-iteration"
+                      class="blog-select"
+                      style="width: 100%; height: auto"
+                    >
+                      <option value="infinite">infinite</option>
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="control-card">
+                  <h3>🎬 Keyframes (100%)</h3>
+                  <div class="control-item">
+                    <label>Translate X <span id="tx-val">0px</span></label>
+                    <input
+                      type="range"
+                      id="anim-tx"
+                      min="-200"
+                      max="200"
+                      value="0"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Translate Y <span id="ty-val">-50px</span></label>
+                    <input
+                      type="range"
+                      id="anim-ty"
+                      min="-200"
+                      max="200"
+                      value="-50"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Rotate <span id="rot-val">0deg</span></label>
+                    <input
+                      type="range"
+                      id="anim-rot"
+                      min="-360"
+                      max="360"
+                      value="0"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Scale <span id="scale-val">1.2</span></label>
+                    <input
+                      type="range"
+                      id="anim-scale"
+                      min="0"
+                      max="2"
+                      step="0.1"
+                      value="1.2"
+                    />
+                  </div>
+                  <div class="control-item">
+                    <label>Opacity <span id="op-val">1</span></label>
+                    <input
+                      type="range"
+                      id="anim-op"
+                      min="0"
+                      max="1"
+                      step="0.1"
+                      value="1"
+                    />
+                  </div>
+                </div>
+                <div class="control-card">
+                  <h3>⚡ Quick Presets</h3>
+                  <div class="preset-group">
+                    <button class="preset-btn" data-preset="shake">
+                      Shake
+                    </button>
+                    <button class="preset-btn" data-preset="pulse">
+                      Pulse
+                    </button>
+                    <button class="preset-btn" data-preset="bounce">
+                      Bounce
+                    </button>
+                    <button class="preset-btn" data-preset="heartbeat">
+                      Heartbeat
+                    </button>
+                  </div>
+                </div>
+              </aside>
+              <!-- Right: Preview & Code -->
+              <div class="anim-preview-section">
+                <div class="anim-canvas">
+                  <div id="preview-box">Box</div>
+                </div>
+                <div class="anim-code-card">
+                  <h3>💻 CSS Code</h3>
+                  <button
+                    type="button"
+                    class="copy-btn-large"
+                    id="copy-anim-code"
+                  >
+                    Copy Code
+                  </button>
+                  <code id="anim-code-display">
+                    /* Your CSS code will appear here */
+                  </code>
+                </div>
+                <div class="clamp-guide-card" style="margin-top: 0">
+                  <h3 style="color: #2196f3; margin-top: 0">📖 How to Use</h3>
+                  <ul style="font-size: 14px; line-height: 1.8; color: #555">
+                    <li>
+                      <strong>Properties:</strong> set the duration, delay,
+                      timing function (easing) and iteration count.
+                    </li>
+                    <li>
+                      <strong>Keyframes:</strong> use the sliders to define the
+                      final state of the element at the 100% point. (The 0%
+                      keyframe is automatically set to the element's default
+                      state.)
+                    </li>
+                    <li>
+                      <strong>Presets:</strong> load popular attention-grabbing
+                      animations with a single click.
+                    </li>
+                    <li>
+                      <strong>Live:</strong> every change is reflected in the
+                      preview box right away, and you can copy the complete CSS,
+                      including the `@keyframes` rule, from the code panel.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="tool-info-section">
+        <h2>CSS Animation Guide: Bringing Your Pages to Life</h2>
+        <p>
+          The <strong>CSS animation generator</strong> lets you add motion to a
+          web page without hand-writing complex code. A little well-placed
+          movement makes a static site feel alive, draws the user's eye to what
+          matters and reinforces your brand's personality.
+        </p>
+
+        <h3>1. What Are CSS Animations (@keyframes)?</h3>
+        <p>
+          A CSS animation gradually changes an element's styles from one state
+          to another. With the <code>@keyframes</code> rule you define the
+          styles at the start (0%), at any points in between, and at the end
+          (100%) of the animation, and the browser smoothly interpolates
+          everything in between.
+        </p>
+
+        <h3>2. Key Properties and Timing Functions</h3>
+        <ul>
+          <li>
+            <strong>Duration &amp; Delay</strong>: how long the animation runs
+            and how long it waits before starting. Too fast feels jittery, too
+            slow feels sluggish, so for most UI motion a value between 0.3s and
+            0.8s is a good place to start.
+          </li>
+          <li>
+            <strong>Timing Function (Easing)</strong>: controls how the speed
+            changes over the course of the animation. <code>ease-in-out</code>
+            gives a gentle start and finish, while a custom
+            <code>cubic-bezier()</code> curve lets you create more characterful
+            motion, such as the overshooting "back" effect included here.
+          </li>
+          <li>
+            <strong>Transforms</strong>: translate, rotate and scale can be
+            GPU-accelerated, which makes them the best properties for smooth
+            animations that don't weigh down browser performance.
+          </li>
+        </ul>
+
+        <h3>3. Why Micro-Interactions Matter</h3>
+        <p>
+          Great web design lives in the details. A subtle shake when a button
+          is pressed, or a gentle pulse on an element you want to highlight,
+          tells users the interface is responding to them. Placed with care,
+          these micro-interactions noticeably improve the user experience (UX).
+        </p>
+
+        <h3>4. Practical Tips</h3>
+        <p>
+          With animation, less is more. When too many things move at once,
+          users struggle to focus on the content. Use motion strategically:
+          on key calls to action (CTAs) and on elements that appear as the page
+          loads. Start from the built-in presets (Bounce, Heartbeat and more)
+          and you'll have professional-looking animations running in seconds.
+        </p>
+      </section>
+    </div>
+
+    <script src="/js/script.js"></script>
+    <script src="/js/animation-generator.js"></script>

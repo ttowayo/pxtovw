@@ -1,0 +1,26 @@
+---
+import Base from "../../layouts/Base.astro";
+import { TOOLS, toolHref } from "../../data/site";
+
+const units = TOOLS.filter((t) => t.group === "units");
+---
+
+<Base lang="en" path="/en/404.html" title="Page not found | PX to VW" description="The page you requested could not be found." noindex>
+  <div class="page-hero">
+    <p class="eyebrow">404</p>
+    <h1>Page not found</h1>
+    <p>This page has moved or no longer exists. Try one of the tools below or browse the <a href="/en/guides.html">guides</a>.</p>
+  </div>
+  <div class="wrap">
+    <div class="link-grid">
+      {
+        units.map((t) => (
+          <a class="link-card" href={toolHref(t, "en")}>
+            <strong>{t.label.en}</strong>
+            <span>{t.desc.en}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>

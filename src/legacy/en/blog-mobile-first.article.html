@@ -1,0 +1,462 @@
+<p>Mobile first is an approach where you design for the narrowest screen first and add only what's needed as the screen gets wider. Designer Luke Wroblewski proposed it in 2009 and laid it out in his 2011 book <cite>Mobile First</cite>; today it's the default strategy for responsive web development. This guide covers the order to write your CSS in, how to convert existing desktop-first code, and how to build the UI you end up making on mobile again and again — hamburger menus, bottom tab bars and forms. The tools themselves — media query syntax, container queries, responsive images — are explained in <a href="/en/blog-responsive-design.html">responsive web design basics</a>.</p>
+
+      <h2>1. What is mobile first?</h2>
+
+      <p>In CSS, mobile first is a question of writing order. The base styles, written without any media query, are for the narrowest screen, and rules for wider screens are added only "at this width and up", as in <code>@media (width &gt;= 768px)</code>. Desktop first is the reverse: wide-screen styles are the base, and <code>max-width</code> media queries undo them on small screens.</p>
+
+      <ul>
+        <li><strong>Small screen as the base</strong>: styles outside media queries target a phone screen of around 360px.</li>
+        <li><strong>Progressive enhancement</strong>: layout and features are added as conditions improve — a wider screen, a mouse, a faster network.</li>
+        <li><strong>Content priority</strong>: deciding what to show first on a narrow screen forces you to make the core content and actions (buy, contact) obvious.</li>
+      </ul>
+
+      <aside class="callout callout-tip"><p class="callout-title">Mobile first vs desktop first</p><p><strong>Mobile first</strong>: small screen → large screen. Add layout and features as the screen widens (progressive enhancement)<br>
+        <strong>Desktop first</strong>: large screen → small screen. Undo layout and strip features as the screen narrows (graceful degradation)</p></aside>
+
+      <h2>2. Why build up with min-width</h2>
+
+      <p>The benefit of mobile first isn't a vague "better performance" — it comes from how the code is structured. The main reasons:</p>
+
+      <ul>
+        <li><strong>Fewer overrides</strong>: the base style is a simple one-column layout, so you only add the properties large screens need inside min-width media queries. You write far less code undoing fixed widths, multi-column layouts and sticky positioning on small screens, as desktop first requires.</li>
+        <li><strong>Key actions first</strong>: designing for the narrow screen first makes you prioritize putting essentials like buy and contact buttons on the first screen.</li>
+        <li><strong>SEO</strong>: since July 2024, Google crawls every site with the smartphone Googlebot and indexes the mobile version. Whether your CSS uses min-width or max-width has nothing to do with rankings, but any body text, headings or image alt text that is missing or hidden on mobile is missing from the index too.</li>
+      </ul>
+
+      <aside class="callout callout-warning"><p class="callout-title">Your CSS file doesn't get smaller</p><p>CSS inside media queries is downloaded on every device regardless. Writing mobile first doesn't reduce what's transferred; real performance gains come from image sizes, the amount of JavaScript, and prioritizing the above-the-fold image (section 10).</p></aside>
+
+      <h2>3. The same component, both ways</h2>
+
+      <p>Let's write a page with a sidebar and a card list both ways. The behavior is identical: at 1024px and up, a sidebar plus three card columns; at 768–1023px, no sidebar and two card columns; narrower than that, one card column. First, desktop first. The "undo" comments mark declarations that cancel a value set for large screens.</p>
+
+      <pre class="code"><code>/* Desktop first */
+.layout { display: grid; grid-template-columns: 240px 1fr; gap: 2rem; }
+.sidebar { position: sticky; top: 1rem; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+
+@media (max-width: 1023px) {
+  .layout { grid-template-columns: 1fr; gap: 1rem; }               /* undo */
+  .sidebar { position: static; }                                   /* undo */
+  .cards { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+}
+
+@media (max-width: 767px) {
+  .cards { grid-template-columns: 1fr; gap: 1rem; }                /* undo */
+}</code></pre>
+
+      <p>Written mobile first, the same result has no column settings in the base styles at all, because a grid defaults to one column. The undo declarations disappear, and so does the fractional gap between 1023px and 1024px.</p>
+
+      <pre class="code"><code>/* Mobile first */
+.layout { display: grid; gap: 1rem; }
+.cards { display: grid; gap: 1rem; }
+
+@media (width &gt;= 768px) {
+  .cards { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+}
+
+@media (width &gt;= 1024px) {
+  .layout { grid-template-columns: 240px 1fr; gap: 2rem; }
+  .sidebar { position: sticky; top: 1rem; }
+  .cards { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+}</code></pre>
+
+      <p>With CSS nesting (supported by every major browser as of 2026), you can put media queries inside the component's rule and read how one component changes across screens in a single place.</p>
+
+      <pre class="code"><code>.cards {
+  display: grid;
+  gap: 1rem;
+
+  @media (width &gt;= 768px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (width &gt;= 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+}</code></pre>
+
+      <h2>4. Converting existing code</h2>
+
+      <p>For code already written desktop first, it's safer to migrate one component at a time than to switch everything at once. Work through these steps:</p>
+
+      <ol>
+        <li><strong>Promote the narrowest range to the base</strong>: move the values inside the <code>max-width: 767px</code> block into the base styles, outside any media query.</li>
+        <li><strong>Move the old base into min-width</strong>: move the former desktop base values into an <code>@media (width &gt;= 1024px)</code> block, and the middle-range values into an <code>@media (width &gt;= 768px)</code> block.</li>
+        <li><strong>Delete undo declarations</strong>: declarations that reset to defaults — <code>position: static</code>, <code>float: none</code>, <code>width: auto</code>, <code>grid-template-columns: 1fr</code> — are no longer needed, so remove them.</li>
+        <li><strong>Clean up empty max-width blocks</strong>: delete any <code>max-width</code> media queries left empty.</li>
+        <li><strong>Compare by width</strong>: screenshot the page at 360, 768, 1024 and 1440px before and after the change and compare.</li>
+      </ol>
+
+      <aside class="callout callout-tip"><p class="callout-title">Exceptions worth keeping</p><p>Styles that exist only on narrow screens — like a sticky buy button that appears only on mobile — are actually easier to read left in <code>@media (width &lt; 768px)</code>. The goal isn't to eliminate every max-width; it's to eliminate code that undoes large-screen values.</p></aside>
+
+      <h2>5. Base widths and test devices</h2>
+
+      <p>These are the CSS viewport widths you'll run into most often. A common approach is to start the mobile design at 360px, the narrowest width in wide use, and then check that nothing breaks at the other widths. Each width's conversion table lets you look up design px values in vw directly.</p>
+
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>CSS width</th>
+            <th>Typical devices</th>
+            <th>Use</th>
+            <th>Conversion table</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>360px</td>
+            <td>Base Galaxy S models and many other Android phones</td>
+            <td>Mobile design base</td>
+            <td><a href="/en/px-to-vw/360.html">360px table</a></td>
+          </tr>
+          <tr>
+            <td>375px</td>
+            <td>iPhone SE (2nd/3rd gen), iPhone mini</td>
+            <td>Compatibility with older 375px designs</td>
+            <td><a href="/en/px-to-vw/375.html">375px table</a></td>
+          </tr>
+          <tr>
+            <td>390–393px</td>
+            <td>iPhone 14, 15, 16 base models</td>
+            <td>Checking recent iPhones</td>
+            <td><a href="/en/px-to-vw/390.html">390px</a> · <a href="/en/px-to-vw/393.html">393px table</a></td>
+          </tr>
+          <tr>
+            <td>412px</td>
+            <td>Galaxy A series, Pixel and other large Android phones</td>
+            <td>Checking wide phones</td>
+            <td><a href="/en/px-to-vw/412.html">412px table</a></td>
+          </tr>
+          <tr>
+            <td>430px</td>
+            <td>iPhone Plus and Pro Max models (the latest Pro Max is 440px)</td>
+            <td>Checking the widest phones</td>
+            <td><a href="/en/px-to-vw/430.html">430px table</a></td>
+          </tr>
+          <tr>
+            <td>768px</td>
+            <td>Tablets in portrait</td>
+            <td>First min-width range</td>
+            <td><a href="/en/px-to-vw/768.html">768px table</a></td>
+          </tr>
+          <tr>
+            <td>1024px</td>
+            <td>Tablets in landscape, small laptops</td>
+            <td>Desktop layout begins</td>
+            <td><a href="/en/px-to-vw/1024.html">1024px table</a></td>
+          </tr>
+          <tr>
+            <td>1440px</td>
+            <td>Typical laptops and monitors</td>
+            <td>Desktop design base</td>
+            <td><a href="/en/px-to-vw/1440.html">1440px table</a></td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <p>Device lineups change every year, so for a live site check the screen resolution report in your analytics to see the real distribution. It also helps to save the widths you use most as custom devices in Chrome DevTools device mode. Whether to use 360px or 375px as your design base is compared in detail in <a href="/en/blog-mobile-font-responsive.html">responsive mobile font sizing</a>.</p>
+
+      <h2>6. Touch targets</h2>
+
+      <p>A finger is far less precise than a mouse cursor. WCAG 2.2 sets a minimum touch target of 24×24px (2.5.8, Level AA), and 44–48px or more is recommended in practice. Even if the icon is small, make the button itself larger, and apply hover effects only in mouse environments to avoid hover states sticking after a tap.</p>
+
+      <pre class="code"><code>.icon-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;  /* the icon may be 24px, but the tappable area is 44px */
+}
+
+/* Only where hover is possible, like with a mouse */
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover {
+    background: #f0f0f0;
+  }
+}</code></pre>
+
+      <h2>7. Hamburger menu</h2>
+
+      <p>If you give a full-screen mobile menu <code>height: 100vh</code>, the bottom of the menu gets cut off or overflows by the height of the mobile browser's address bar. Use <code>100dvh</code>, which follows the actual height as the address bar collapses and expands. A menu pushed off-screen also needs <code>visibility: hidden</code>, so keyboard Tab and screen readers can't land on links in the closed menu.</p>
+
+      <pre class="code"><code>.mobile-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100dvh;      /* instead of 100vh: tracks address bar changes */
+  background: rgba(0, 0, 0, 0.9);
+  transform: translateX(-100%);
+  visibility: hidden;  /* keeps closed-menu links out of the Tab order */
+  transition: transform 0.3s ease, visibility 0s linear 0.3s;
+  z-index: 1000;
+}
+
+.mobile-nav.active {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.3s ease;
+}
+
+.mobile-nav a {
+  display: block;
+  padding: 1rem 2rem;
+  color: #fff;
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+.hamburger {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1001;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: #333;
+  font-size: 1.5rem;
+}
+
+/* Stay visible on the dark background when the menu is open */
+.hamburger[aria-expanded="true"] {
+  color: #fff;
+}
+
+.desktop-nav {
+  display: none;
+}
+
+/* Lock page scrolling behind the open menu (mobile range only) */
+@media (width &lt; 768px) {
+  body:has(.mobile-nav.active) {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav,
+  .mobile-nav.active {
+    transition: none;
+  }
+}
+
+@media (width &gt;= 768px) {
+  .mobile-nav,
+  .hamburger {
+    display: none;
+  }
+
+  .desktop-nav {
+    display: flex;
+    gap: 2rem;
+  }
+}</code></pre>
+
+      <p>Give the button <code>aria-expanded</code> to announce whether the menu is open and <code>aria-controls</code> to point at the element it toggles, and update the state on click. The <code>:has()</code> used for the scroll lock selects "a body that contains an open menu" without any JavaScript.</p>
+
+      <pre class="code"><code>&lt;button class="hamburger" type="button"
+        aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"&gt;☰&lt;/button&gt;
+&lt;nav class="mobile-nav" id="mobile-nav"&gt; … &lt;/nav&gt;
+
+&lt;script&gt;
+  const button = document.querySelector('.hamburger');
+  const nav = document.getElementById('mobile-nav');
+
+  button.addEventListener('click', () =&gt; {
+    const open = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!open));
+    button.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
+    nav.classList.toggle('active', !open);
+  });
+&lt;/script&gt;</code></pre>
+
+      <p>For the differences between 100vh, 100svh and 100dvh, see the <a href="/en/blog-viewport-units.html">viewport units guide</a>.</p>
+
+      <h2>8. Bottom tab bar and safe-area</h2>
+
+      <p>To let the page fill the area behind the iPhone's home indicator at the bottom of the screen, add <code>viewport-fit=cover</code> to the viewport meta tag. With this setting (or in a web app added to the home screen), elements fixed to the bottom of the screen overlap the home indicator, so you need to add <code>env(safe-area-inset-bottom)</code> of extra padding.</p>
+
+      <pre class="code"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"&gt;</code></pre>
+
+      <p>Give <code>body</code> the same amount of bottom padding so the tab bar doesn't cover the end of the content. The active tab color is <code>#1565c0</code>, which has better than 4.5:1 contrast on white (about 5.7:1); at 768px and up the tab bar is hidden and the padding reset.</p>
+
+      <pre class="code"><code>.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 0.5rem env(safe-area-inset-right) calc(0.5rem + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  background: #fff;
+  border-top: 1px solid #e0e0e0;
+  z-index: 1000;
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  color: #666;          /* about 5.7:1 on white */
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.bottom-nav-item[aria-current="page"] {
+  color: #1565c0;       /* about 5.7:1 on white */
+}
+
+body {
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@media (width &gt;= 768px) {
+  .bottom-nav {
+    display: none;
+  }
+
+  body {
+    padding-bottom: 0;
+  }
+}</code></pre>
+
+      <h2>9. Mobile forms</h2>
+
+      <p>iOS Safari automatically zooms in when you tap an input whose font size is smaller than 16px. Adding <code>maximum-scale=1</code> to the viewport to stop this prevents users from zooming at all, which is an accessibility failure — the right fix is to keep input text at <code>1rem</code> (16px) or larger. Input borders need at least 3:1 contrast against a white background (WCAG 1.4.11), and focus should stay clearly visible with an <code>outline</code>.</p>
+
+      <pre class="code"><code>.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.form-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border: 2px solid #8a8a8a;  /* about 3.5:1 on white */
+  border-radius: 8px;
+  font-size: 1rem;            /* below 16px, iOS Safari zooms in automatically */
+  background: #fff;
+}
+
+.form-input:focus-visible {
+  outline: 3px solid #1976d2;
+  outline-offset: 2px;
+  border-color: #1976d2;
+}
+
+.form-button {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 2rem;
+  border: none;
+  border-radius: 8px;
+  background: #1976d2;        /* about 4.6:1 with white text */
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+@media (hover: hover) {
+  .form-button:hover {
+    background: #1565c0;
+  }
+}
+
+@media (width &gt;= 768px) {
+  .form-button {
+    width: auto;
+  }
+}</code></pre>
+
+      <p>On mobile, input attributes decide which keyboard appears. Use <code>type</code> and <code>inputmode</code> to bring up the right keypad, <code>autocomplete</code> for autofill, and <code>enterkeyhint</code> to set the label on the keyboard's Enter key. Using <code>type="number"</code> for phone numbers or verification codes means <code>maxlength</code> is ignored and the mouse wheel can change the value, so use <code>inputmode="numeric"</code> instead.</p>
+
+      <pre class="code"><code>&lt;label class="form-label" for="phone"&gt;Phone number&lt;/label&gt;
+&lt;input class="form-input" id="phone" name="phone" type="tel" autocomplete="tel"&gt;
+
+&lt;label class="form-label" for="otp"&gt;Verification code&lt;/label&gt;
+&lt;input class="form-input" id="otp" name="otp" type="text"
+       inputmode="numeric" autocomplete="one-time-code" maxlength="6"&gt;
+
+&lt;label class="form-label" for="email"&gt;Email&lt;/label&gt;
+&lt;input class="form-input" id="email" name="email" type="email" autocomplete="email"&gt;
+
+&lt;label class="form-label" for="q"&gt;Search&lt;/label&gt;
+&lt;input class="form-input" id="q" name="q" type="search" enterkeyhint="search"&gt;</code></pre>
+
+      <p>You can check color combinations with the <a href="/en/contrast-checker.html">contrast checker</a>.</p>
+
+      <h2>10. Images and LCP</h2>
+
+      <p>LCP (Largest Contentful Paint), one of the key mobile performance metrics, is the time it takes to render the largest element on the first screen — usually the hero image at the top. Don't lazy-load the hero image; fetch it first with <code>fetchpriority="high"</code>, and serve a file sized for the screen with <code>srcset</code>. The <code>width</code> and <code>height</code> attributes reserve space before the image arrives.</p>
+
+      <pre class="code"><code>&lt;img class="hero-image"
+     src="hero-800.jpg"
+     srcset="hero-480.jpg 480w, hero-800.jpg 800w, hero-1600.jpg 1600w"
+     sizes="100vw"
+     width="1600" height="900"
+     alt="(describe what the image shows)"
+     fetchpriority="high"&gt;</code></pre>
+
+      <p>Instead of fixing the height in px for each screen, set a ratio with <code>aspect-ratio</code> and the image won't distort at any width. The <a href="/en/aspect-ratio.html">aspect ratio calculator</a> handles the ratio math.</p>
+
+      <pre class="code"><code>.hero-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+@media (width &gt;= 768px) {
+  .hero-image { aspect-ratio: 16 / 9; }
+}
+
+@media (width &gt;= 1024px) {
+  .hero-image { aspect-ratio: 21 / 9; }
+}</code></pre>
+
+      <p>Lazy-load images below the fold with the browser's built-in <code>loading="lazy"</code>. Setting <code>opacity: 0</code> with JavaScript and fading images in is not recommended — if the script fails, the images never appear. For details on <code>srcset</code>, <code>sizes</code> and <code>&lt;picture&gt;</code>, see the responsive images section of <a href="/en/blog-responsive-design.html">responsive web design basics</a>.</p>
+
+      <pre class="code"><code>&lt;img src="card.jpg" width="600" height="400" alt="(describe what the image shows)"
+     loading="lazy" decoding="async"&gt;</code></pre>
+
+      <h2>11. Performance checks</h2>
+
+      <ul>
+        <li><strong>Image formats</strong>: use AVIF or WebP, with JPEG as a fallback via <code>&lt;picture&gt;</code>.</li>
+        <li><strong>Critical CSS</strong>: inline only the CSS the first screen needs and load the rest later.</li>
+        <li><strong>INP</strong>: the responsiveness metric that replaced FID in March 2024. Break up long JavaScript tasks that delay the screen from updating after a tap.</li>
+        <li><strong>Scroll and touch events</strong>: pass the passive option, as in <code>addEventListener('touchstart', fn, { passive: true })</code>, so scrolling isn't blocked.</li>
+        <li><strong>Measurement</strong>: run PageSpeed Insights and Lighthouse with mobile settings, and reproduce slow conditions with DevTools network throttling (Slow 4G).</li>
+      </ul>
+
+      <h2>12. Choosing units and the converter</h2>
+
+      <p>In mobile-first CSS, choosing a unit starts with deciding what should scale with the screen width. Font sizes and padding inside components get rem (<a href="/en/px-to-rem.html">PX to REM converter</a>), layout values that should stretch with the screen get vw (<a href="/en/">PX to VW converter</a>), and values that should transition smoothly between the two get clamp(). How to set font sizes with clamp() is covered in the fluid typography section of <a href="/en/blog-responsive-design.html">responsive web design basics</a>.</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">Converting a 360px mobile mockup</p><p>If the mobile design is built at 360px (or 375px), set the converter's base width to 360 and convert only values that should scale with the screen width (card gaps, header spacing, illustration sizes and so on) to vw. For body text, use rem or set a minimum and maximum with the <a href="/en/clamp-generator.html">clamp() generator</a> rather than vw alone, and leave values unrelated to screen size, like borders and shadows, in px (<a href="/en/blog-when-not-to-use-vw.html">6 cases where you should NOT convert px to vw</a>). Common values are listed in the <a href="/en/px-to-vw/360.html">360px conversion table</a> and the <a href="/en/px-to-vw/375.html">375px conversion table</a>. Leave 360px-based vw uncapped and 16px text (4.444vw) becomes 64px on a 1440px screen, so re-pin mobile vw values in rem or px inside <code>@media (width &gt;= 768px)</code>.</p></aside>
+
+      <h2>13. Summary</h2>
+
+      <aside class="callout callout-success"><p class="callout-title">Mobile-first checklist</p><ul>
+          <li>Base styles without media queries = the narrowest screen</li>
+          <li>Wide-screen rules added with <code>width &gt;=</code> range syntax</li>
+          <li>No leftover declarations undoing large-screen values</li>
+          <li>Screens checked at 360, 390, 412, 768, 1024 and 1440px</li>
+          <li>Touch targets at least 24px, 44–48px recommended</li>
+          <li>Full-screen menus use <code>100dvh</code>; closed menus get <code>visibility: hidden</code></li>
+          <li><code>env(safe-area-inset-bottom)</code> applied to bottom-fixed elements</li>
+          <li>Input text 16px or larger, with the right <code>inputmode</code> and <code>autocomplete</code></li>
+          <li>Hero image gets <code>fetchpriority="high"</code>; the rest get <code>loading="lazy"</code></li>
+        </ul></aside>
+
+      <p>Mobile first is a writing order: the narrow screen is the base, and you add only what's needed as it widens. Stick to that order and you write less undo code, and you take care of the screen mobile users see first right from the start. For the syntax of the tools used here — media queries, container queries, responsive images — see <a href="/en/blog-responsive-design.html">responsive web design basics</a>.</p>

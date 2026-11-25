@@ -1,0 +1,87 @@
+<p>The sites we build should work for everyone, without friction. Yet <strong>vw (viewport width)</strong> — a unit we reach for because it's convenient — can produce a site where people with low vision simply can't make the text bigger. This article looks at the accessibility (a11y) problems with vw and how to fix them, with real numbers.</p>
+
+      <h2>1. Why vw text doesn't get bigger</h2>
+      <p>When you zoom a desktop browser with Ctrl +, each CSS px gets larger and the viewport's width in CSS px shrinks by the same factor. Zoom a 1440px window to 200% and the viewport becomes 720px. So text sized only in vw, like <code>font-size: 4vw</code>, is halved in CSS px and then drawn at 2×, which leaves it exactly the same size on screen. Raising the "font size" in browser settings doesn't affect vw either.</p>
+
+      <aside class="callout callout-warning"><p class="callout-title">WCAG 1.4.4 Resize Text (AA)</p><p>Under WCAG 2.2, text must be resizable up to 200% without assistive technology and without loss of content or functionality. Font sizes set only in vw make this criterion hard to meet.</p></aside>
+
+      <h2>2. Before and after zoom: the numbers</h2>
+      <p>Here's the on-screen text size for each approach in a 1440px-wide browser window:</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>CSS</th>
+            <th>Default</th>
+            <th>200% zoom</th>
+            <th>400% zoom</th>
+            <th>32px font setting</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>4vw</code></td>
+            <td>57.6px</td>
+            <td>57.6px (1×)</td>
+            <td>57.6px (1×)</td>
+            <td>57.6px (1×)</td>
+          </tr>
+          <tr>
+            <td><code>calc(1rem + 1vw)</code></td>
+            <td>30.4px</td>
+            <td>46.4px (~1.53×)</td>
+            <td>78.4px (~2.58×)</td>
+            <td>46.4px (~1.53×)</td>
+          </tr>
+          <tr>
+            <td><code>clamp(0.875rem, 0.5rem + 1.5vw, 1.25rem)</code></td>
+            <td>20px</td>
+            <td>37.6px (1.88×)</td>
+            <td>56px (2.8×)</td>
+            <td>37.6px (1.88×)</td>
+          </tr>
+          <tr>
+            <td><code>1.25rem</code></td>
+            <td>20px</td>
+            <td>40px (2×)</td>
+            <td>80px (4×)</td>
+            <td>40px (2×)</td>
+          </tr>
+        </tbody>
+      </table></div>
+      <p>Text sized only in vw doesn't grow no matter what the user does. Mixing in rem lets it grow, but the vw part still doesn't scale with zoom, so the larger the vw share, the less the text grows. Some interpret the criterion as met if text reaches 2× at the browser's maximum zoom (500% in most browsers), but audits usually check at 200% zoom, so it's safer to keep the vw share small.</p>
+
+      <h2>3. Fix 1: Combine rem and vw</h2>
+      <p>The simplest fix is to add <code>rem</code>, which follows the user's settings, to <code>vw</code>, which follows the screen width.</p>
+
+      <pre class="code"><code>/* 1rem (16px by default) plus 1% of the viewport width */
+h1 { font-size: calc(1rem + 1vw); }</code></pre>
+
+      <p>Now when the user zooms the browser or increases the default font size, the <code>1rem</code> part grows with it. The vw part still doesn't, though, so as the table shows, 200% zoom on a 1440px screen only makes the text about 1.53× larger. There's also no min or max, so it keeps growing on large screens.</p>
+
+      <h2>4. Fix 2: clamp() with rem</h2>
+      <p>When you use <code>clamp()</code>, base all three values on rem.</p>
+
+      <pre class="code"><code>/* rem in all three values: 14px at 400px and below → 20px at 800px and above */
+p { font-size: clamp(0.875rem, 0.5rem + 1.5vw, 1.25rem); }</code></pre>
+
+      <p>Keep the max at <strong>no more than 2.5× the min</strong>. At 500% zoom, text renders at no less than 5× the min, and the unzoomed size never exceeds the max — so if the max is at most 2.5× the min, the text is guaranteed to reach at least 2× somewhere along the zoom range. The example above is 20 ÷ 14 ≈ 1.43×, so it passes. To get values for the screen range you need, use the <a href="/en/clamp-generator.html">clamp generator</a> with the unit set to rem.</p>
+
+      <h2>5. Don't block zoom</h2>
+      <p>Adding <code>user-scalable=no</code> or <code>maximum-scale=1</code> to the viewport meta tag disables pinch-zoom on mobile and seriously hurts accessibility. iOS Safari has ignored these settings since iOS 10, but other browsers may actually block zooming.</p>
+      <pre class="code"><code>&lt;!-- Not recommended --&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"&gt;
+
+&lt;!-- Recommended --&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></pre>
+
+      <h2>6. Other accessibility considerations</h2>
+      <ul>
+        <li><strong>Reflow (WCAG 1.4.10)</strong>: content must be readable without horizontal scrolling at a width of 320 CSS px (a 1280px screen at 400% zoom). Widths fixed in vw and <code>width: 100vw</code> are common causes of horizontal scroll. See <a href="/en/blog-when-not-to-use-vw.html">6 cases where you should not convert px to vw</a> for examples.</li>
+        <li><strong>Sufficient contrast</strong>: keep normal text at a contrast ratio of at least 4.5:1 against its background. Large text (24px and up, or about 18.7px and up if bold) is allowed 3:1, but if responsive sizing shrinks text below that, the 4.5:1 requirement applies. Check it with the <a href="/en/contrast-checker.html">contrast checker</a>.</li>
+        <li><strong>Line breaking</strong>: so words don't break awkwardly as elements get narrower, use <code>overflow-wrap: break-word</code> (or <code>word-break: keep-all</code> for CJK text) where appropriate.</li>
+      </ul>
+
+      <aside class="callout callout-tip"><p class="callout-title">Accessibility checklist</p><p>When you're done, press <strong>Ctrl + +</strong> (⌘ + + on Mac) to zoom to 200%, and set the browser's font size to "Very large". If the text grows with it and nothing gets clipped or overlaps, you've done a good job on accessibility.</p></aside>
+
+      <h2>Conclusion</h2>
+      <p>A truly responsive site responds not just to devices but to people. Keep the convenience of vw, but mix rem into font sizes, never block zoom, and make a habit of checking at 200% zoom and with a larger font setting. To convert mockup px values to rem, use the <a href="/en/px-to-rem.html">PX to REM converter</a>; for the difference between clamp() and vw, see <a href="/en/blog-clamp-vs-vw.html">clamp() vs vw</a>.</p>

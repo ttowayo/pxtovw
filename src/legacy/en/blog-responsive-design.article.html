@@ -1,0 +1,323 @@
+<p>Responsive web design was defined by Ethan Marcotte in his 2010 A List Apart article as three ingredients: fluid grids, flexible images and media queries. This guide walks through those three, the viewport setup, and the tools every major browser supports as of 2026 — range-syntax media queries, container queries, <code>srcset</code> and <code>sizes</code>, and <code>clamp()</code> — with example code for each. The order of writing styles from the smallest screen up, and common mobile UI patterns, are covered separately in the <a href="/en/blog-mobile-first.html">mobile-first CSS guide</a>.</p>
+
+      <h2>1. The three ingredients of responsive design</h2>
+
+      <p>Responsive Web Design (RWD) means one set of HTML and CSS that rearranges itself to fit the screen width. Marcotte's three ingredients still hold up, and most CSS features that came later are simply easier ways to implement them.</p>
+
+      <ul>
+        <li><strong>Fluid grids</strong>: column widths are set as proportions (%, <code>fr</code>) instead of fixed px, so they grow and shrink with the screen. Today CSS Grid and Flexbox do this job.</li>
+        <li><strong>Flexible images</strong>: images never grow wider than their parent, and the browser downloads a file sized for the screen (<code>srcset</code>, <code>sizes</code>, <code>&lt;picture&gt;</code>).</li>
+        <li><strong>Media queries</strong>: styles change based on conditions such as screen width, input method or user preferences.</li>
+      </ul>
+
+      <p>Add <strong>container queries</strong>, which respond to the width of the area a component sits in, and <strong>clamp()</strong>, which scales font sizes smoothly without any media queries, and you have the 2026 responsive toolkit.</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">Responsive vs adaptive</p><p><strong>Responsive</strong>: a single codebase continuously rearranges the layout as the screen width changes<br>
+        <strong>Adaptive</strong>: a handful of fixed-width layouts are built ahead of time, and the one that fits the screen (or device) is served</p></aside>
+
+      <h2>2. The viewport meta tag</h2>
+
+      <p>Without a viewport meta tag, mobile browsers render the page at roughly 980px wide and then shrink it to fit the screen. In that state even a 360px phone reports a 980px viewport, so your media queries don't fire as intended. Every responsive page needs this line in its <code>&lt;head&gt;</code> first:</p>
+
+      <pre class="code"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></pre>
+
+      <aside class="callout callout-warning"><p class="callout-title">Don't disable zoom</p><p>Adding <code>user-scalable=no</code> or <code>maximum-scale=1</code> stops low-vision users from pinch-zooming, which fails WCAG 1.4.4 (Resize Text). If the problem you're trying to solve is the page zooming in when an input is tapped, fix it by giving inputs a font size of at least 16px instead. The <code>viewport-fit=cover</code> setting, which lets the page extend behind the iPhone home indicator, is covered in the bottom tab bar section of the <a href="/en/blog-mobile-first.html">mobile-first guide</a>.</p></aside>
+
+      <h2>3. Media query syntax</h2>
+
+      <p>A media query applies the CSS inside it only when its condition matches. Media queries don't add specificity to selectors, so when specificity is equal, the rule written later wins.</p>
+
+      <h3>3.1 Basic form</h3>
+
+      <p>A media type and conditions are joined with <code>and</code>; if you omit the media type it defaults to <code>all</code>. The example below enlarges text only when the screen is at least 768px wide.</p>
+
+      <pre class="code"><code>@media [media type] and (condition) {
+  /* CSS rules */
+}
+
+/* Example: applies only at 768px and up */
+@media (width &gt;= 768px) {
+  .element {
+    font-size: 1.125rem;
+  }
+}</code></pre>
+
+      <h3>3.2 Media types</h3>
+
+      <ul>
+        <li><strong>all</strong>: every device (the default when omitted)</li>
+        <li><strong>screen</strong>: computer, tablet and phone screens</li>
+        <li><strong>print</strong>: printing and print preview</li>
+        <li><strong>speech</strong>: in the spec, but not supported by major browsers or screen readers. Screen readers read the screen styles as-is, so in practice all, screen and print are all you need.</li>
+      </ul>
+
+      <h3>3.3 Range syntax</h3>
+
+      <p>The old <code>max-width: 768px</code> and <code>min-width: 768px</code> both include 768px, so the two rules overlap at exactly 768px. Switching to 767px to avoid that leaves a gap: under zoom or on high-density screens, a fractional width like 767.5px belongs to neither rule. Range syntax uses comparison operators to express boundaries precisely, and every major browser has supported it since 2023.</p>
+
+      <pre class="code"><code>/* Old style: both rules match at 768px */
+@media (max-width: 768px) { }
+@media (min-width: 768px) { }
+
+/* Range syntax: clear boundaries */
+@media (width &lt; 768px) { }            /* below 768px */
+@media (width &gt;= 768px) { }           /* 768px and up */
+@media (768px &lt;= width &lt; 1024px) { }  /* 768px up to, but not including, 1024px */
+@media (height &lt; 600px) { }           /* short screens (e.g. phones in landscape) */</code></pre>
+
+      <h3>3.4 Input method: hover and pointer</h3>
+
+      <p>Screen width alone can't tell you whether someone is using a mouse or a finger. A wide tablet is still a touch device, and on touch devices <code>:hover</code> styles often stick after a single tap. The <code>hover</code> and <code>pointer</code> features let you split styles by input method.</p>
+
+      <pre class="code"><code>/* Only where there's a precise pointer that can hover, like a mouse */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    background: #1565c0;
+  }
+}
+
+/* Imprecise pointers like a finger: enlarge the touch target */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+  }
+}</code></pre>
+
+      <h3>3.5 User preferences and display features</h3>
+
+      <p>You can also respond to settings the user chose in their operating system. <code>prefers-reduced-motion</code> in particular is used to tone down animation for people who get dizzy from motion, so any site with transition effects should include it.</p>
+
+      <pre class="code"><code>/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --text: #e8e8e8;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Orientation */
+@media (orientation: landscape) { }
+
+/* High-density displays */
+@media (resolution &gt;= 2dppx) { }</code></pre>
+
+      <h2>4. Choosing breakpoints</h2>
+
+      <p>Base breakpoints on where your content starts to look awkward, not on a list of specific devices. Slowly widen the browser window, find the width where lines of text get too long or the gaps between cards get too big, and put a breakpoint near there. If you need a starting point, the easiest setup to maintain is base styles with no media query for the narrowest screen, adding rules only as the width grows:</p>
+
+      <pre class="code"><code>/* Base: narrowest screen (no media query) */
+.page { padding: 1rem; }
+
+@media (width &gt;= 768px)  { /* tablet and up */ }
+@media (width &gt;= 1024px) { /* desktop and up */ }
+@media (width &gt;= 1440px) { /* large desktop */ }</code></pre>
+
+      <p>An <code>em</code> in a media query is calculated from the user's default browser font size, so with <code>(width &gt;= 48em)</code>, a user who enlarges their default font also gets the layout for the next narrower screen. At the default setting (16px), 48em equals 768px. The reasoning behind building up from small screens, and how to do it, is explained in detail in the <a href="/en/blog-mobile-first.html">mobile-first CSS guide</a>.</p>
+
+      <h2>5. Layouts without media queries</h2>
+
+      <p>Layouts that say "several per row if there's room, otherwise one at a time" — like a list of cards — can be built without media queries. You don't have to pick breakpoints one by one, and the layout adapts on its own even when dropped into a narrow area like a sidebar.</p>
+
+      <h3>5.1 Grid auto-fit and minmax()</h3>
+
+      <p>This creates as many columns as can each get at least 300px and distributes the leftover space evenly. Wrapping the minimum in <code>min(300px, 100%)</code> prevents horizontal scrolling when the container is narrower than 300px (a 320px screen with 1rem padding on each side leaves 288px).</p>
+
+      <pre class="code"><code>.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 1rem;
+}</code></pre>
+
+      <h3>5.2 Flexbox flex-basis</h3>
+
+      <p>In Flexbox, <code>flex-basis</code> plays the same role. When there isn't room for two items side by side (300px × 2 + a 16px gap = about 616px), items automatically wrap to one per row, so no media query is needed. Try it yourself in the <a href="/en/flexbox-visualizer.html">Flexbox visualizer</a>.</p>
+
+      <pre class="code"><code>.flex-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.flex-item {
+  flex: 1 1 300px;  /* starts at 300px, grows and shrinks with the space */
+  min-width: 0;     /* stops long words or code from pushing the item wider */
+}</code></pre>
+
+      <h3>5.3 When you need a fixed column count</h3>
+
+      <p>If the design spells out the column count — say, two columns on tablet and three on desktop — state it explicitly with media queries. The default is one column, so you only need to add rules for wider screens. You can preview the grid structure in the <a href="/en/grid-generator.html">CSS Grid generator</a>.</p>
+
+      <pre class="code"><code>.card-grid-fixed {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (width &gt;= 768px) {
+  .card-grid-fixed { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (width &gt;= 1024px) {
+  .card-grid-fixed { grid-template-columns: repeat(3, 1fr); }
+}</code></pre>
+
+      <h2>6. Container queries</h2>
+
+      <p>Media queries are based on the width of the whole screen. So if the same card is used in both a wide main column and a narrow sidebar, they can't handle the case where the screen is wide but the card's slot is narrow. Container queries change styles based on a parent element's width instead, and every major browser has supported them since 2023.</p>
+
+      <p>In the example below, <code>.card-list</code> is declared as a container, so the <code>.card</code> elements inside it lay out the image and text side by side only when the list area is at least 480px wide. Note that a container query can only restyle the container's descendants, not the container itself.</p>
+
+      <pre class="code"><code>.card-list {
+  container-type: inline-size;
+}
+
+.card {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@container (width &gt;= 480px) {
+  .card {
+    grid-template-columns: 160px 1fr;
+    align-items: start;
+  }
+}</code></pre>
+
+      <aside class="callout callout-tip"><p class="callout-title">Splitting the work between media and container queries</p><p>Handle the page skeleton (header, whether there's a sidebar, number of main columns) with media queries, and the internal layout of reusable components (cards, product lists, widgets) with container queries. That way each component displays correctly wherever it's placed.</p></aside>
+
+      <h2>7. Responsive images</h2>
+
+      <h3>7.1 Base CSS and size attributes</h3>
+
+      <p>This is the basic rule that keeps images from overflowing their parent. Also add <code>width</code> and <code>height</code> attributes to the HTML <code>&lt;img&gt;</code> to tell the browser the original aspect ratio — it can then reserve space before the image arrives, preventing layout shift while loading (CLS).</p>
+
+      <pre class="code"><code>img {
+  max-width: 100%;
+  height: auto;
+}</code></pre>
+
+      <h3>7.2 srcset and sizes</h3>
+
+      <p>When you serve the same image at different sizes, list each file's actual width (<code>w</code>) in <code>srcset</code>, and in <code>sizes</code> describe how wide the image will be displayed at each screen width. The browser combines this with the device's pixel density and downloads only the single best-fitting file. The <code>sizes</code> below matches the three/two/one-column grid from 5.3, and uses the <code>min-width</code> notation inside the HTML attribute for the widest compatibility.</p>
+
+      <pre class="code"><code>&lt;img
+  src="photo-800.jpg"
+  srcset="photo-480.jpg 480w, photo-800.jpg 800w, photo-1200.jpg 1200w, photo-1600.jpg 1600w"
+  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+  width="1600" height="900"
+  alt="A bridge over a river at sunset"
+  loading="lazy" decoding="async"&gt;</code></pre>
+
+      <h3>7.3 The picture element</h3>
+
+      <p>Use <code>&lt;picture&gt;</code> when you want to show a differently composed image depending on the screen (art direction), or give a different file only to browsers that support a newer format like AVIF. If it's the same image at different sizes, the <code>srcset</code> from 7.2 is the better fit. In <code>alt</code>, describe what the image actually shows rather than writing something like "responsive image".</p>
+
+      <pre class="code"><code>&lt;picture&gt;
+  &lt;source media="(min-width: 768px)" srcset="hero-wide.avif" type="image/avif"&gt;
+  &lt;source media="(min-width: 768px)" srcset="hero-wide.jpg"&gt;
+  &lt;source srcset="hero-square.avif" type="image/avif"&gt;
+  &lt;img src="hero-square.jpg" width="800" height="800" alt="A latte and a laptop by a café window"&gt;
+&lt;/picture&gt;</code></pre>
+
+      <h3>7.4 Background images</h3>
+
+      <p>Swap decorative background images with media queries in CSS. Only the image from the matching rule is downloaded, so putting the smallest file in the base style and switching to larger files on wider screens wastes the least data. If the image conveys content, use an <code>&lt;img&gt;</code> with <code>alt</code> instead of a background.</p>
+
+      <pre class="code"><code>.banner {
+  background-image: url("banner-small.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+@media (width &gt;= 768px) {
+  .banner { background-image: url("banner-medium.jpg"); }
+}
+
+@media (width &gt;= 1024px) {
+  .banner { background-image: url("banner-large.jpg"); }
+}</code></pre>
+
+      <h2>8. Fluid typography</h2>
+
+      <h3>8.1 Setting font sizes with clamp()</h3>
+
+      <p><code>clamp(minimum, preferred, maximum)</code> scales the font size smoothly with the screen width while never going below the minimum or above the maximum. Include <code>rem</code> in the preferred value so text still grows when the user zooms or changes their browser font size; with <code>vw</code> alone, zooming leaves the size unchanged. The values below are calculated to hit the minimum on a 360px screen and the maximum on a 1440px screen.</p>
+
+      <pre class="code"><code>/* Don't pin the root in px, e.g. html { font-size: 16px; }.
+   It overrides the user's browser font-size setting. */
+
+h1 { font-size: clamp(1.5rem, 1.167rem + 1.481vw, 2.5rem); }   /* 24px@360 → 40px@1440 */
+h2 { font-size: clamp(1.25rem, 1.083rem + 0.741vw, 1.75rem); } /* 20px@360 → 28px@1440 */
+p  { font-size: clamp(1rem, 0.917rem + 0.37vw, 1.25rem); }     /* 16px@360 → 20px@1440 */</code></pre>
+
+      <p>Enter the minimum and maximum screen widths and font sizes and the <a href="/en/clamp-generator.html">clamp() generator</a> does this math for you; check px-to-rem conversions with the <a href="/en/px-to-rem.html">PX to REM converter</a>. The accessibility problems of sizing text with vw alone are covered in depth in <a href="/en/blog-vw-accessibility.html">VW units and web accessibility</a>.</p>
+
+      <h3>8.2 Line length and line height</h3>
+
+      <p>When body text stretches all the way across a wide screen, readers struggle to find the start of the next line. Give the text area a maximum width, and set line-height as a unitless number so the ratio holds when the font size changes. To carry line-height and letter-spacing values over from a design file, use the <a href="/en/line-height.html">line height calculator</a> and the <a href="/en/letter-spacing.html">letter spacing converter</a>.</p>
+
+      <pre class="code"><code>.content {
+  max-inline-size: 40em;  /* keeps lines from getting too long */
+  margin-inline: auto;
+  padding-inline: 1rem;
+  line-height: 1.7;       /* unitless: proportional to font size */
+}</code></pre>
+
+      <h2>9. How to test</h2>
+
+      <h3>9.1 Developer tools</h3>
+
+      <ul>
+        <li><strong>Chrome DevTools device mode</strong>: try different screen widths, and save the widths you check often (360, 390, 412px, etc.) as custom devices.</li>
+        <li><strong>Firefox Responsive Design Mode</strong>: resizes the viewport and also simulates touch events.</li>
+        <li><strong>Safari Responsive Design Mode and Web Inspector</strong>: change the screen size from the Develop menu in macOS Safari, and remotely debug a real iPhone connected over USB with Web Inspector (the Xcode Simulator works too).</li>
+        <li><strong>Real devices</strong>: the address bar collapsing and expanding, portrait/landscape rotation and touch accuracy can only be checked on real hardware.</li>
+      </ul>
+
+      <h3>9.2 Zoom and font-size tests</h3>
+
+      <p>A responsive layout must hold up not just at different screen widths but also when the user has enlarged the text. Check these two things:</p>
+
+      <ol>
+        <li><strong>Browser zoom at 200%</strong> (Ctrl or Cmd + <code>+</code>): does the text actually get close to twice as large, and does the layout reflow into a single column without horizontal scrolling?</li>
+        <li><strong>Browser default font size set to "Very large"</strong> (Chrome Settings › Appearance › Font size): does text sized in rem grow, and is text inside buttons left uncut?</li>
+      </ol>
+
+      <p>A heading sized only in vw, like the one below, doesn't change size in either test. Zooming to 200% on desktop halves the CSS viewport width, which halves the <code>5vw</code> value too — that cancels out the 2× zoom, so the size on screen stays the same. A clamp() that mixes in rem grows by the rem portion.</p>
+
+      <pre class="code"><code>/* Doesn't respond to zoom or font settings */
+.title-bad  { font-size: 5vw; }
+
+/* The rem portion follows zoom and font settings (24px@360 → 40px@1440) */
+.title-good { font-size: clamp(1.5rem, 1.167rem + 1.481vw, 2.5rem); }</code></pre>
+
+      <p>Cases where you're better off not using vw are collected in <a href="/en/blog-when-not-to-use-vw.html">6 cases where you should NOT convert px to vw</a>.</p>
+
+      <h2>10. Using the PX to VW converter</h2>
+
+      <p>Choosing a unit starts with one question: should this value scale with the screen width? Font sizes and padding inside components get rem, layout values that should stretch with the screen get vw, and values that need to transition smoothly between the two get clamp(). For vw values, enter your design's base width in the <a href="/en/">PX to VW converter</a>, type in the px value, and the result appears instantly.</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">Working from a 1440px mockup</p><p>If the design is built at 1440px, set the converter's base width to 1440 and apply vw only to layout values in the desktop range (<code>@media (width &gt;= 1024px)</code>). Carry 1440px-based vw all the way down to mobile and 16px text (1.111vw) shrinks to 4px on a 360px screen. Convert the mobile range separately against 360px (<a href="/en/px-to-vw/360.html">360px conversion table</a>), and guarantee a minimum font size with the <a href="/en/clamp-generator.html">clamp() generator</a>. For the full process, see the <a href="/en/blog-1440px-conversion.html">1440px mockup conversion guide</a>.</p></aside>
+
+      <h2>11. Summary</h2>
+
+      <aside class="callout callout-success"><p class="callout-title">Responsive web design checklist</p><ul>
+          <li>Viewport meta tag <code>width=device-width, initial-scale=1</code> (zoom not disabled)</li>
+          <li>Range-syntax media queries so boundaries don't overlap</li>
+          <li>Touch environments separated with <code>hover</code> and <code>pointer</code></li>
+          <li>Breakpoints set where the content starts to look awkward</li>
+          <li>Repeating card lists laid out with auto-fit or flex-basis, no media queries</li>
+          <li>Reusable components handled with container queries</li>
+          <li>Images given <code>srcset</code>, <code>sizes</code>, <code>width</code> and <code>height</code></li>
+          <li>Font sizes set with a clamp() that includes rem</li>
+          <li>Layout checked at 200% zoom and with a large font setting</li>
+        </ul></aside>
+
+      <p>Responsive sites are built on three ingredients — fluid grids, flexible images and media queries — plus newer tools like container queries and clamp(). To see the order in which to use these tools to build a real mobile screen, continue with the <a href="/en/blog-mobile-first.html">mobile-first CSS guide</a>.</p>

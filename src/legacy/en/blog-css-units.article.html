@@ -42,7 +42,7 @@
         <li><strong>Zoom problem</strong>: text sized only in vw does not grow when the browser is zoomed</li>
       </ul>
 
-      <aside class="callout callout-warning"><p class="callout-title">Viewport unit cautions</p><p>Font sizes set only in vw produce extremes — 2vw is 6.4px on a 320px screen but 38.4px on a 1920px one — and text does not grow on zoom, which hurts accessibility. Mix vw with rem as <code>clamp(min, rem + vw, max)</code>. For example <code>clamp(1rem, 0.648rem + 1.502vw, 2rem)</code> gives 16px at 375px wide and 32px at 1440px. The <a href="/en/clamp-generator.html">clamp generator</a> calculates values for you, and <a href="/blog-vw-accessibility.html">VW units and web accessibility</a> covers this in depth.</p></aside>
+      <aside class="callout callout-warning"><p class="callout-title">Viewport unit cautions</p><p>Font sizes set only in vw produce extremes — 2vw is 6.4px on a 320px screen but 38.4px on a 1920px one — and text does not grow on zoom, which hurts accessibility. Mix vw with rem as <code>clamp(min, rem + vw, max)</code>. For example <code>clamp(1rem, 0.648rem + 1.502vw, 2rem)</code> gives 16px at 375px wide and 32px at 1440px. The <a href="/en/clamp-generator.html">clamp generator</a> calculates values for you, and <a href="/en/blog-vw-accessibility.html">VW units and web accessibility</a> covers this in depth.</p></aside>
 
       <h3>2.2 Root-relative units (rem)</h3>
       <p>rem is relative to the root element's (html) font size. With the browser default of 16px and no override, 1rem = 16px. If the user sets their browser font to 20px, 1rem becomes 20px too.</p>
@@ -314,7 +314,7 @@ Media queries are based on the browser default font size (16px)
         <li><strong>Media queries</strong>: use em. The em in a media query is based on the browser default font size (usually 16px), not html's font-size, so 768px becomes 48em. When users enlarge their font, layout breakpoints move with it.</li>
       </ul>
 
-      <p>Each principle with worked examples is collected in <a href="/blog-css-best-practices.html">responsive CSS unit best practices</a>.</p>
+      <p>Each principle with worked examples is collected in <a href="/en/blog-css-best-practices.html">responsive CSS unit best practices</a>.</p>
 
       <h2>7. Summary</h2>
 

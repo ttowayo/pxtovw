@@ -1,35 +1,82 @@
 ---
 import { LEVELS, contrast, parseHex, ratioText } from "../lib/color";
+import type { Lang } from "../data/site";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "ko" } = Astro.props;
 
 const FG = "#2563EB";
 const BG = "#FFFFFF";
 const initial = contrast(parseHex(FG)!, parseHex(BG)!);
 
-const checks = [
-  { min: LEVELS.aa, label: "일반 텍스트 AA" },
-  { min: LEVELS.aaa, label: "일반 텍스트 AAA" },
-  { min: LEVELS.largeAa, label: "큰 텍스트 AA" },
-  { min: LEVELS.largeAaa, label: "큰 텍스트 AAA" },
-  { min: LEVELS.ui, label: "아이콘·버튼 테두리" },
-];
+const t = {
+  ko: {
+    fg: "글자색",
+    fgPick: "글자색 고르기",
+    bg: "배경색",
+    bgPick: "배경색 고르기",
+    swap: "글자색과 바꾸기",
+    ratio: "대비율",
+    checks: ["일반 텍스트 AA", "일반 텍스트 AAA", "큰 텍스트 AA", "큰 텍스트 AAA", "아이콘·버튼 테두리"],
+    previewLarge: "큰 텍스트 24px",
+    previewBody: "본문 16px 미리보기입니다. 글자와 배경의 대비가 낮으면 햇빛 아래나 저시력 사용자에게 내용이 보이지 않습니다.",
+    previewSmall: "작은 글씨 13px · 캡션과 안내 문구",
+    previewUi: "버튼 테두리",
+    suggestTitle: "기준을 통과하는 글자색",
+    suggestSub: "배경색은 그대로 두고 글자색만 가장 적게 바꿔 기준을 맞춘 색입니다. 누르면 적용됩니다.",
+    code: "CSS 코드",
+    copy: "복사",
+    copied: "복사했습니다",
+  },
+  en: {
+    fg: "Text color",
+    fgPick: "Pick text color",
+    bg: "Background color",
+    bgPick: "Pick background color",
+    swap: "Swap colors",
+    ratio: "Contrast ratio",
+    checks: ["Normal text AA", "Normal text AAA", "Large text AA", "Large text AAA", "Icons & UI borders"],
+    previewLarge: "Large text 24px",
+    previewBody: "This is a 16px body text preview. When text and background contrast is too low, content disappears in sunlight and for people with low vision.",
+    previewSmall: "Small text 13px · captions and hints",
+    previewUi: "Button border",
+    suggestTitle: "Text colors that pass",
+    suggestSub: "The background stays as is; these are the closest text colors that meet each level. Click one to apply it.",
+    code: "CSS code",
+    copy: "Copy",
+    copied: "Copied",
+  },
+}[lang];
+
+/** 브라우저에서 바뀌는 문구 */
+const msg = {
+  ko: { pass: "통과", fail: "미달", aaaDone: "이미 가장 높은 기준(AAA 7:1)을 통과합니다.", already: "{name} {target}:1은 이미 통과합니다.", impossible: "이 배경에서는 글자색만 바꿔서 {name} {target}:1을 맞출 수 없습니다. 배경색을 더 밝거나 어둡게 바꾸세요.", passes: "{name} 통과" },
+  en: { pass: "Pass", fail: "Fail", aaaDone: "Already passes the highest level (AAA 7:1).", already: "Already passes {name} {target}:1.", impossible: "No text color can reach {name} {target}:1 on this background. Make the background lighter or darker.", passes: "Passes {name}" },
+}[lang];
+
+const mins = [LEVELS.aa, LEVELS.aaa, LEVELS.largeAa, LEVELS.largeAaa, LEVELS.ui];
+const checks = mins.map((min, i) => ({ min, label: t.checks[i] }));
 ---
 
-<section class="vt" data-ct>
+<section class="vt" data-ct data-msg={JSON.stringify(msg)}>
   <div class="vt-pair">
     <div class="card vt-card">
-      <div class="vt-card-head"><h2><label for="ct-fg">글자색</label></h2></div>
+      <div class="vt-card-head"><h2><label for="ct-fg">{t.fg}</label></h2></div>
       <div class="ct-color">
-        <input type="color" id="ct-fg-pick" value={FG.toLowerCase()} aria-label="글자색 고르기" />
+        <input type="color" id="ct-fg-pick" value={FG.toLowerCase()} aria-label={t.fgPick} />
         <input id="ct-fg" class="field" type="text" value={FG} maxlength="7" spellcheck="false" autocomplete="off" />
       </div>
     </div>
     <div class="card vt-card">
       <div class="vt-card-head">
-        <h2><label for="ct-bg">배경색</label></h2>
-        <button type="button" class="btn" id="ct-swap">글자색과 바꾸기</button>
+        <h2><label for="ct-bg">{t.bg}</label></h2>
+        <button type="button" class="btn" id="ct-swap">{t.swap}</button>
       </div>
       <div class="ct-color">
-        <input type="color" id="ct-bg-pick" value={BG.toLowerCase()} aria-label="배경색 고르기" />
+        <input type="color" id="ct-bg-pick" value={BG.toLowerCase()} aria-label={t.bgPick} />
         <input id="ct-bg" class="field" type="text" value={BG} maxlength="7" spellcheck="false" autocomplete="off" />
       </div>
     </div>
@@ -37,7 +84,7 @@ const checks = [
 
   <div class="vt-pair">
     <div class="card vt-card">
-      <p class="ct-ratio-label">대비율</p>
+      <p class="ct-ratio-label">{t.ratio}</p>
       <p class="ct-ratio" id="ct-ratio" aria-live="polite">{ratioText(initial)}</p>
       <ul class="ct-checks">
         {
@@ -45,35 +92,35 @@ const checks = [
             <li data-min={c.min}>
               <span>{c.label}</span>
               <span class="ct-min">{c.min}:1</span>
-              <b class:list={["ct-badge", initial >= c.min ? "is-pass" : "is-fail"]}>{initial >= c.min ? "통과" : "미달"}</b>
+              <b class:list={["ct-badge", initial >= c.min ? "is-pass" : "is-fail"]}>{initial >= c.min ? msg.pass : msg.fail}</b>
             </li>
           ))
         }
       </ul>
     </div>
     <div class="card ct-preview" id="ct-preview" style={`color:${FG};background:${BG}`}>
-      <p class="ct-preview-large">큰 텍스트 24px</p>
-      <p class="ct-preview-body">본문 16px 미리보기입니다. 글자와 배경의 대비가 낮으면 햇빛 아래나 저시력 사용자에게 내용이 보이지 않습니다.</p>
-      <p class="ct-preview-small">작은 글씨 13px · 캡션과 안내 문구</p>
-      <span class="ct-preview-ui">버튼 테두리</span>
+      <p class="ct-preview-large">{t.previewLarge}</p>
+      <p class="ct-preview-body">{t.previewBody}</p>
+      <p class="ct-preview-small">{t.previewSmall}</p>
+      <span class="ct-preview-ui">{t.previewUi}</span>
     </div>
   </div>
 
   <div class="card vt-section">
-    <h2 class="section-title">기준을 통과하는 글자색</h2>
-    <p class="section-sub">배경색은 그대로 두고 글자색만 가장 적게 바꿔 기준을 맞춘 색입니다. 누르면 적용됩니다.</p>
+    <h2 class="section-title">{t.suggestTitle}</h2>
+    <p class="section-sub">{t.suggestSub}</p>
     <div class="ct-suggest" id="ct-suggest"></div>
   </div>
 
   <div class="card vt-section">
     <div class="vt-snippet-head">
-      <h2 class="section-title">CSS 코드</h2>
-      <button type="button" class="btn" data-copy-target="ct-code">복사</button>
+      <h2 class="section-title">{t.code}</h2>
+      <button type="button" class="btn" data-copy-target="ct-code">{t.copy}</button>
     </div>
     <pre class="code" id="ct-code">color: {FG};
 background-color: {BG};</pre>
   </div>
-  <div class="toast" id="ct-toast" role="status" data-label="복사했습니다"></div>
+  <div class="toast" id="ct-toast" role="status" data-label={t.copied}></div>
 </section>
 
 <script>
@@ -84,6 +131,8 @@ background-color: {BG};</pre>
   if (root) init(root);
 
   function init(root: HTMLElement) {
+    const msg = JSON.parse(root.dataset.msg!) as Record<"pass" | "fail" | "aaaDone" | "already" | "impossible" | "passes", string>;
+    const fill = (s: string, name: string, target?: number) => s.replace("{name}", name).replace("{target}", String(target ?? ""));
     const fields = {
       fg: { text: byId<HTMLInputElement>("ct-fg"), pick: byId<HTMLInputElement>("ct-fg-pick") },
       bg: { text: byId<HTMLInputElement>("ct-bg"), pick: byId<HTMLInputElement>("ct-bg-pick") },
@@ -116,7 +165,7 @@ background-color: {BG};</pre>
       root.querySelectorAll<HTMLElement>(".ct-checks li").forEach((li) => {
         const pass = r >= +li.dataset.min!;
         const badge = li.querySelector(".ct-badge")!;
-        badge.textContent = pass ? "통과" : "미달";
+        badge.textContent = pass ? msg.pass : msg.fail;
         badge.className = `ct-badge ${pass ? "is-pass" : "is-fail"}`;
       });
       preview.style.color = fg;
@@ -124,18 +173,18 @@ background-color: {BG};</pre>
       byId("ct-code").textContent = `color: ${fg};\nbackground-color: ${bg};`;
 
       if (r >= LEVELS.aaa) {
-        suggest.innerHTML = `<p class="ct-note">이미 가장 높은 기준(AAA 7:1)을 통과합니다.</p>`;
+        suggest.innerHTML = `<p class="ct-note">${msg.aaaDone}</p>`;
       } else {
         suggest.innerHTML = [
           { target: LEVELS.aa, name: "AA" },
           { target: LEVELS.aaa, name: "AAA" },
         ]
           .map(({ target, name }) => {
-            if (r >= target) return `<p class="ct-note">${name} ${target}:1은 이미 통과합니다.</p>`;
+            if (r >= target) return `<p class="ct-note">${fill(msg.already, name, target)}</p>`;
             const rgb = nearestPassing(colors.fg, colors.bg, target);
-            if (!rgb) return `<p class="ct-note">이 배경에서는 글자색만 바꿔서 ${name} ${target}:1을 맞출 수 없습니다. 배경색을 더 밝거나 어둡게 바꾸세요.</p>`;
+            if (!rgb) return `<p class="ct-note">${fill(msg.impossible, name, target)}</p>`;
             const hex = toHex(rgb);
-            return `<button type="button" class="ct-suggest-btn" data-hex="${hex}"><i style="background:${hex}"></i><span>${name} 통과</span><b>${hex}</b><em>${ratioText(contrast(rgb, colors.bg))}</em></button>`;
+            return `<button type="button" class="ct-suggest-btn" data-hex="${hex}"><i style="background:${hex}"></i><span>${fill(msg.passes, name)}</span><b>${hex}</b><em>${ratioText(contrast(rgb, colors.bg))}</em></button>`;
           })
           .join("");
       }

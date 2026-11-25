@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import { versionAssets } from "../../lib/assets";
+import head from "../../legacy/en/grid-generator.head.html?raw";
+import body from "../../legacy/en/grid-generator.body.html?raw";
+---
+
+<Base lang="en" path="/en/grid-generator.html" rawHead={head} legacyCss active="grid" alternate={{"ko":"/grid-generator.html","en":"/en/grid-generator.html"}} h1="CSS Grid Generator" lead="Design grid layouts visually and generate the code.">
+  <Fragment set:html={versionAssets(body)} />
+</Base>
