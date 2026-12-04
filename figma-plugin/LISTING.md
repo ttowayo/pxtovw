@@ -100,10 +100,13 @@ Design → Code / Developer tools
 
 ## 에셋 파일
 
-| 파일 | 용도 | 내보내기 |
+| 파일 | 용도 | 상태 |
 |---|---|---|
-| `assets/cover.svg` | 커버 이미지 | Figma에 import → PNG 1920×960으로 export |
-| `assets/icon.svg` | 플러그인 아이콘 | PNG 128×128으로 export |
+| `assets/cover.png` | 커버 이미지 | 준비됨 — 1920×960 (원본 cover.svg는 2:1 비율로 수정됨, PNG 재생성 시 sharp 사용) |
+| `assets/icon.png` | 플러그인 아이콘 | 준비됨 — 128×128 |
+| `assets/screenshot-*.png` | 스크린샷 3장 | 준비됨 — 영어 헤드라인 + 한글 부제, 플러그인 UI는 KO 상태. EN UI 스크린샷으로 교체하면 글로벌 노출에 유리 (선택) |
+
+Figma Community는 리스팅이 전 세계 하나라 언어별 에셋 업로드가 없다. "영어 메인 + 한글 서브" 구성이 지금 방식이며 관행과도 같다.
 
 커버는 배경색·문구를 Figma에서 바로 수정할 수 있도록 텍스트 레이어로 되어 있습니다.
 한국어 폰트가 없으면 Malgun Gothic 계열로 교체하세요.
