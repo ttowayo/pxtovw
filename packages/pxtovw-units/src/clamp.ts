@@ -1,4 +1,4 @@
-import { fmt } from "./vw";
+import { fmt } from "./vw.js";
 
 export interface ClampInput {
   /** 이 화면 너비(px)부터 크기가 변하기 시작 */
