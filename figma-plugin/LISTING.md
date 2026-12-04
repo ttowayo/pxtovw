@@ -102,7 +102,7 @@ Design → Code / Developer tools
 
 | 파일 | 용도 | 상태 |
 |---|---|---|
-| `assets/cover.png` | 커버 이미지 | 준비됨 — 1920×960 (원본 cover.svg는 2:1 비율로 수정됨, PNG 재생성 시 sharp 사용) |
+| `assets/cover.png` | 커버 이미지 | 준비됨 — 1920×1080 (게시 폼 권장 크기. PNG 재생성 시 sharp 사용) |
 | `assets/icon.png` | 플러그인 아이콘 | 준비됨 — 128×128 |
 | `assets/screenshot-*.png` | 스크린샷 4장 | 준비됨 — 1~3은 영어 헤드라인 + 한글 부제·KO UI, `screenshot-4-en.png`는 EN UI (리스팅 첫 장으로 추천) |
 
