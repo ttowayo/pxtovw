@@ -104,7 +104,7 @@ Design → Code / Developer tools
 |---|---|---|
 | `assets/cover.png` | 커버 이미지 | 준비됨 — 1920×960 (원본 cover.svg는 2:1 비율로 수정됨, PNG 재생성 시 sharp 사용) |
 | `assets/icon.png` | 플러그인 아이콘 | 준비됨 — 128×128 |
-| `assets/screenshot-*.png` | 스크린샷 3장 | 준비됨 — 영어 헤드라인 + 한글 부제, 플러그인 UI는 KO 상태. EN UI 스크린샷으로 교체하면 글로벌 노출에 유리 (선택) |
+| `assets/screenshot-*.png` | 스크린샷 4장 | 준비됨 — 1~3은 영어 헤드라인 + 한글 부제·KO UI, `screenshot-4-en.png`는 EN UI (리스팅 첫 장으로 추천) |
 
 Figma Community는 리스팅이 전 세계 하나라 언어별 에셋 업로드가 없다. "영어 메인 + 한글 서브" 구성이 지금 방식이며 관행과도 같다.
 
