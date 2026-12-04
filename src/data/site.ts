@@ -8,7 +8,7 @@ export const LANG_NAME: Record<Lang, string> = { ko: "한국어", en: "English",
 export type Alternate = Partial<Record<Lang, string>>;
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.9.0";
+export const VERSION = "v3.9.1";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -364,6 +364,14 @@ export const findGuide = (href: string) => [...GUIDES.ko, ...GUIDES.en, ...GUIDE
 
 /** 변경 이력. ja가 없는 항목은 일본어 페이지에서 영문으로 표시 */
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string; ja?: string }[] }[] = [
+  {
+    version: "v3.9.1",
+    date: "2026.12.04",
+    items: [
+      { ko: "AI 검색용 llms.txt 추가: 도구·가이드·변환표 목록을 AI 검색엔진이 읽기 쉽게 정리", en: "Added /llms.txt for AI search engines: a machine-readable index of every tool, guide and conversion table", ja: "AI検索向けのllms.txtを追加：すべてのツール・ガイド・変換表の一覧" },
+      { ko: "robots.txt에 AI 크롤러(GPTBot·ClaudeBot·PerplexityBot 등) 허용을 명시", en: "robots.txt now explicitly allows AI crawlers (GPTBot, ClaudeBot, PerplexityBot and others)", ja: "robots.txtにAIクローラー(GPTBot・ClaudeBot・PerplexityBotなど)の許可を明記" },
+    ],
+  },
   {
     version: "v3.9.0",
     date: "2026.11.25",
