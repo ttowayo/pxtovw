@@ -1,0 +1,507 @@
+---
+import Base from "../layouts/Base.astro";
+import { BASES, LANG_PREFIX, SITE_URL, basePath, basePathEn, basePathJa, type Lang } from "../data/site";
+import { DEVICE_GROUPS, DEVICE_MODELS, DEVICES_CHECKED, findModel, type Device } from "../data/devices";
+import { fmt, pxToVw } from "../lib/vw";
+import { nearestCommon } from "../lib/ratio";
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const { model, group, device } = findModel(slug);
+const p = LANG_PREFIX[lang];
+const path = `${p}/screen-sizes/${slug}.html`;
+const hub = `${p}/screen-sizes.html`;
+const href = (s: string) => `${p}/screen-sizes/${s}.html`;
+
+const name = model.name[lang];
+const [w, h] = device.css;
+const [pw, ph] = device.phys;
+const dpr = device.dpr;
+const inch = model.inch ?? device.inch;
+const size = ([a, b]: [number, number]) => `${a} × ${b}`;
+const css = size(device.css);
+const phys = size(device.phys);
+const isPhone = group.kind === "phone";
+
+/** 화면 비율: 휴대폰은 x:9, 그 밖에는 4:3 같은 흔한 비율이나 소수 비율 */
+const common = nearestCommon(h, w);
+const exact = common ? Math.abs(common.w / common.h - h / w) < 0.005 : false;
+const ratio = isPhone ? `${fmt((h / w) * 9, 1)}:9` : common ? `${exact ? "" : "≈ "}${common.w}:${common.h}` : `${fmt(h / w, 2)}:1`;
+
+const baseWidths = new Set(BASES.map((b) => b.width));
+const basePathFor = { ko: basePath, en: basePathEn, ja: basePathJa }[lang];
+const hasTable = baseWidths.has(w);
+/** 그 너비의 PX → VW 변환표가 있으면 표로, 없으면 변환기에 기준 너비를 넣어 연결 */
+const vwHref = hasTable ? basePathFor(w) : `${p}/?base=${w}`;
+const vw = (px: number) => fmt(pxToVw(px, w), 3);
+const VW_PX = [10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 56, 64, 80, 100, 120];
+const vwCols = [VW_PX.slice(0, 8), VW_PX.slice(8)];
+
+/** 표시 너비(CSS px)에 맞춰 준비할 이미지 너비. DPR이 소수인 기기는 올림 */
+const img = (cssPx: number) => Math.ceil(cssPx * dpr);
+const half = Math.round(w / 2);
+
+const deviceName = (d: Device) => (lang === "ja" && d.nameJa) || (lang !== "ko" && d.nameEn) || d.name;
+/** 같은 종류(휴대폰끼리, 태블릿끼리)에서 뷰포트 너비가 같은 행 */
+const sameWidth = DEVICE_GROUPS.filter((g) => g.kind === group.kind)
+  .flatMap((g) => g.devices)
+  .filter((d) => d.css[0] === w);
+
+const prev = model.prev ? findModel(model.prev) : null;
+const prevName = prev?.model.name[lang];
+const prevSame = prev ? prev.device.css[0] === w && prev.device.css[1] === h : false;
+const dw = prev ? w - prev.device.css[0] : 0;
+const dh = prev ? h - prev.device.css[1] : 0;
+const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+/** 출시 연도 문구. "2024~"처럼 끝이 열린 범위는 "2024년부터"로 */
+const open = model.year.endsWith("~");
+const y = model.year.replace(/~$/, "");
+const released = {
+  ko: open ? `${y}년부터 출시` : `${y}년 출시`,
+  en: open ? `since ${y}` : `released ${y.replace("~", "–")}`,
+  ja: open ? `${y}年〜発売` : `${y.replace("~", "〜")}年発売`,
+}[lang];
+/** 태블릿 범위의 시작. 세로 너비가 768px보다 좁은 기기(아이패드 미니 744px)도 범위에 들어가게 */
+const tabMin = w < 768 ? 600 : 768;
+
+const groupModels = DEVICE_MODELS.filter((m) => m.group === model.group && m.slug !== slug);
+const otherGroups = DEVICE_GROUPS.filter((g) => g.id !== group.id && DEVICE_MODELS.some((m) => m.group === g.id));
+const firstOf = (groupId: string) => DEVICE_MODELS.find((m) => m.group === groupId)!;
+
+const c = {
+  ko: {
+    title: `${name} 해상도·뷰포트 크기 | ${css}px (CSS), 해상도 ${phys}px`,
+    description: `${name}의 CSS 뷰포트 크기는 ${css}px, 화면 해상도는 ${phys}px, DPR은 ${dpr}입니다. ${w}px 기준 px → vw 변환값, 준비할 이미지 크기, 미디어 쿼리 작성법까지 정리했습니다.`,
+    keywords: `${name} 해상도, ${name} 뷰포트, ${name} 화면 크기, ${name} 뷰포트 크기, ${name} css 해상도, ${name} DPR, ${name} 픽셀`,
+    eyebrow: "기기별 해상도 · 뷰포트",
+    h1: `${name} 해상도 · 뷰포트 크기`,
+    intro: `${name}의 CSS 뷰포트 크기는 ${css}px이고, 화면 해상도는 ${phys}px입니다. 미디어 쿼리와 vw는 해상도가 아니라 뷰포트 너비 ${w}px을 기준으로 계산됩니다.`,
+    home: "PX to VW 변환기",
+    parent: "기기별 해상도 표",
+    quick: "한눈에 보기",
+    qViewport: "뷰포트 (CSS px)",
+    qPhys: "해상도 (px)",
+    qDpr: "기기 픽셀 비율",
+    qScreen: "화면",
+    landscape: `가로 방향 ${h} × ${w}`,
+    physNote: "물리 픽셀 수",
+    dprNote: `CSS 1px = 물리 픽셀 ${dpr} × ${dpr}`,
+    screenNote: `비율 ${ratio} · ${released}`,
+    checked: `세로 방향, 출고 기본 화면 설정 기준이며 ${DEVICES_CHECKED}에 확인한 값입니다. 화면 확대나 해상도 설정을 바꾸면 뷰포트 크기가 달라집니다.`,
+    vwTitle: `${w}px 기준 PX → VW 변환`,
+    vwSub: `${name}에서 1vw는 ${fmt(w / 100, 2)}px이고, 1px은 ${fmt(100 / w, 4)}vw입니다. 시안을 ${w}px 너비로 만들었다면 아래 값을 그대로 쓰면 됩니다.`,
+    vwMore: hasTable ? `${w}px 기준 전체 변환표 보기` : `${w}px 기준으로 변환기 열기`,
+    imgTitle: "준비할 이미지 크기",
+    imgSub: `DPR이 ${dpr}이므로 화면에 보이는 크기의 ${dpr}배 크기로 이미지를 준비해야 선명합니다.`,
+    imgCols: ["표시 너비 (CSS px)", "필요한 이미지 너비"],
+    imgRows: [
+      [`화면 전체 너비 (${w}px)`, `${img(w)}px`],
+      [`화면 절반 (${half}px)`, `${img(half)}px`],
+      ["썸네일 120px", `${img(120)}px`],
+    ],
+    mqTitle: "미디어 쿼리는 어떻게 쓰나요?",
+    mqText: [
+      `기기 하나만 겨냥한 미디어 쿼리는 새 기종이 나올 때마다 깨지므로 권하지 않습니다. ${name}의 너비 ${w}px이 들어가는 범위로 잡으세요.`,
+      isPhone
+        ? "브라우저 주소 표시줄과 하단 막대 때문에 실제로 보이는 높이는 표의 값보다 작습니다. 화면을 꽉 채울 때는 100vh 대신 100dvh나 100svh를 쓰세요."
+        : "가로로 돌리면 두 값이 바뀌고, 화면을 나눠 쓰면 뷰포트는 더 좁아집니다. 너비 범위로 분기해야 두 경우 모두 맞습니다.",
+    ],
+    mqCode: isPhone
+      ? `/* 휴대폰 범위: ${name}(${w}px) 포함 */\n@media (max-width: 767px) {\n  .title { font-size: ${vw(24)}vw; } /* ${w}px 시안의 24px */\n}\n\n/* 화면 높이를 꽉 채울 때 */\n.hero { min-height: 100dvh; }`
+      : `/* 태블릿 범위: ${name}(${w}px) 포함 */\n@media (min-width: ${tabMin}px) and (max-width: 1279px) {\n  .grid { grid-template-columns: repeat(2, 1fr); }\n}\n\n/* 가로 방향 (${h} × ${w}) */\n@media (min-width: 1024px) and (orientation: landscape) {\n  .grid { grid-template-columns: repeat(3, 1fr); }\n}`,
+    sameTitle: `뷰포트 너비가 ${w}px인 기종`,
+    sameSub: `아래 기종은 뷰포트 너비가 같아서 ${name}에 맞춘 레이아웃이 가로로는 똑같이 보입니다.`,
+    cols: ["기기", "뷰포트 (CSS px)", "해상도 (px)", "DPR"],
+    prevTitle: "이전 기종과 비교",
+    prevText: prev
+      ? prevSame
+        ? `${name}의 뷰포트 크기(${css}px)는 이전 기종 ${prevName}의 값과 같습니다. ${prevName} 기준으로 만든 레이아웃은 수정 없이 그대로 맞습니다.`
+        : `${name}의 뷰포트는 이전 기종 ${prevName}(${size(prev.device.css)}px)에서 가로 ${signed(dw)}px, 세로 ${signed(dh)}px 달라졌습니다. vw로 만든 레이아웃은 비율이 유지되지만, px로 고정한 요소는 여백이 달라지므로 확인이 필요합니다.`
+      : "",
+    prevLink: prevName ? `${prevName} 해상도 보기` : "",
+    faqTitle: "자주 묻는 질문",
+    faq: [
+      { q: `${name} 뷰포트 크기는 얼마인가요?`, a: `${name}의 CSS 뷰포트 크기는 세로 방향 ${css}px, 가로 방향 ${h} × ${w}px입니다. 미디어 쿼리와 vw 계산에는 이 값을 씁니다.` },
+      { q: `${name} 해상도는 얼마인가요?`, a: `화면 해상도는 ${phys}px(물리 픽셀)이고 화면 크기는 ${inch}인치입니다. DPR이 ${dpr}이라 CSS에서는 ${css}px로 다뤄집니다.` },
+      { q: `${name}에서 1vw는 몇 px인가요?`, a: `뷰포트 너비 ${w}px의 1%인 ${fmt(w / 100, 2)}px입니다. 16px은 ${vw(16)}vw, 24px은 ${vw(24)}vw입니다.` },
+      { q: `${name} 기준 시안은 몇 px로 만드나요?`, a: `프레임 너비를 ${w}px로 만들면 됩니다. 시안의 px 값을 ${w}로 나눠 100을 곱하면 vw가 되고, 다른 너비의 기기에서도 같은 비율로 보입니다.` },
+    ],
+    related: "함께 쓰는 도구",
+    links: [
+      { href: hub, title: "기기별 해상도 표 전체", desc: "아이폰·갤럭시·픽셀·아이패드 한눈에" },
+      { href: `${p}/?base=${w}`, title: "PX to VW 변환기", desc: `${w}px 기준으로 바로 변환` },
+      { href: `${p}/clamp-generator.html`, title: "Clamp 생성기", desc: "화면 너비에 따라 변하는 글자 크기" },
+      { href: `${p}/blog-viewport-units.html`, title: "뷰포트 단위 가이드", desc: "vw·vh와 svh·dvh·lvh 차이" },
+    ],
+    others: `다른 ${group.title.ko} 기종`,
+    otherGroups: "다른 기기",
+    all: "전체 표",
+  },
+  en: {
+    title: `${name} Viewport Size & Screen Resolution | ${css} CSS px`,
+    description: `The ${name} has a CSS viewport of ${css} px, a screen resolution of ${phys} px and a DPR of ${dpr}. Includes px to vw values for a ${w}px base, image export sizes and media query tips.`,
+    keywords: `${name} viewport size, ${name} screen size css, ${name} resolution, ${name} screen resolution, ${name} dpr, ${name} css pixels, ${name} dimensions px`,
+    eyebrow: "Device viewport sizes",
+    h1: `${name} Viewport Size and Resolution`,
+    intro: `The ${name} has a CSS viewport of ${css} px and a screen resolution of ${phys} px. Media queries and vw units use the ${w}px viewport width, not the resolution.`,
+    home: "PX to VW Converter",
+    parent: "Device Screen Sizes",
+    quick: "At a glance",
+    qViewport: "Viewport (CSS px)",
+    qPhys: "Resolution (px)",
+    qDpr: "Device pixel ratio",
+    qScreen: "Screen",
+    landscape: `Landscape ${h} × ${w}`,
+    physNote: "Physical pixels",
+    dprNote: `1 CSS px = ${dpr} × ${dpr} physical pixels`,
+    screenNote: `${ratio} ratio · ${released}`,
+    checked: `Portrait orientation at factory default display settings, checked in ${DEVICES_CHECKED}. Changing display zoom or screen resolution changes the viewport size.`,
+    vwTitle: `PX to VW at a ${w}px base`,
+    vwSub: `On the ${name}, 1vw is ${fmt(w / 100, 2)}px and 1px is ${fmt(100 / w, 4)}vw. If your mockup is ${w}px wide, use the values below as they are.`,
+    vwMore: hasTable ? `Full ${w}px conversion table` : `Open the converter at a ${w}px base`,
+    imgTitle: "Image sizes to export",
+    imgSub: `With a DPR of ${dpr}, images need ${dpr}× the displayed size to look sharp.`,
+    imgCols: ["Displayed width (CSS px)", "Image width needed"],
+    imgRows: [
+      [`Full width (${w}px)`, `${img(w)}px`],
+      [`Half width (${half}px)`, `${img(half)}px`],
+      ["120px thumbnail", `${img(120)}px`],
+    ],
+    mqTitle: "How to write media queries for it",
+    mqText: [
+      `Targeting one device breaks every time a new model ships. Use a range that includes the ${name}'s ${w}px width instead.`,
+      isPhone
+        ? "The browser's address bar and bottom toolbar make the visible height smaller than the value above. For full-height sections use 100dvh or 100svh instead of 100vh."
+        : "Landscape swaps the two values, and split-screen windows make the viewport narrower. Branching on width ranges handles both.",
+    ],
+    mqCode: isPhone
+      ? `/* Phone range, includes the ${name} (${w}px) */\n@media (max-width: 767px) {\n  .title { font-size: ${vw(24)}vw; } /* 24px on a ${w}px mockup */\n}\n\n/* Full-height section */\n.hero { min-height: 100dvh; }`
+      : `/* Tablet range, includes the ${name} (${w}px) */\n@media (min-width: ${tabMin}px) and (max-width: 1279px) {\n  .grid { grid-template-columns: repeat(2, 1fr); }\n}\n\n/* Landscape (${h} × ${w}) */\n@media (min-width: 1024px) and (orientation: landscape) {\n  .grid { grid-template-columns: repeat(3, 1fr); }\n}`,
+    sameTitle: `Devices with a ${w}px wide viewport`,
+    sameSub: `These devices share the same viewport width, so a layout built for the ${name} looks the same across them horizontally.`,
+    cols: ["Device", "Viewport (CSS px)", "Resolution (px)", "DPR"],
+    prevTitle: "Compared with the previous model",
+    prevText: prev
+      ? prevSame
+        ? `The ${name} has the same viewport size (${css} px) as the ${prevName}. Layouts built for the ${prevName} fit without changes.`
+        : `The ${name} viewport changed by ${signed(dw)}px in width and ${signed(dh)}px in height from the ${prevName} (${size(prev.device.css)} px). Layouts in vw keep their proportions, but elements fixed in px get different margins and are worth checking.`
+      : "",
+    prevLink: prevName ? `${prevName} viewport size` : "",
+    faqTitle: "Frequently asked questions",
+    faq: [
+      { q: `What is the viewport size of the ${name}?`, a: `The ${name} has a CSS viewport of ${css} px in portrait and ${h} × ${w} px in landscape. Use these values for media queries and vw math.` },
+      { q: `What is the screen resolution of the ${name}?`, a: `The screen resolution is ${phys} physical pixels on a ${inch}-inch display. With a DPR of ${dpr}, CSS treats it as ${css} px.` },
+      { q: `How many pixels is 1vw on the ${name}?`, a: `1vw is 1% of the ${w}px viewport width: ${fmt(w / 100, 2)}px. So 16px is ${vw(16)}vw and 24px is ${vw(24)}vw.` },
+      { q: `What frame size should a ${name} mockup use?`, a: `Make the frame ${w}px wide. Divide any px value by ${w} and multiply by 100 to get vw, which keeps the same proportions on other screen widths.` },
+    ],
+    related: "Related tools",
+    links: [
+      { href: hub, title: "All device screen sizes", desc: "iPhone, Galaxy, Pixel and iPad at a glance" },
+      { href: `${p}/?base=${w}`, title: "PX to VW Converter", desc: `Convert at a ${w}px base` },
+      { href: `${p}/clamp-generator.html`, title: "Clamp Generator", desc: "Fluid font sizes with clamp()" },
+      { href: `${p}/blog-viewport-units.html`, title: "Viewport units explained", desc: "vw, vh, svh, dvh and lvh" },
+    ],
+    others: `Other ${group.title.en} models`,
+    otherGroups: "Other devices",
+    all: "Full chart",
+  },
+  ja: {
+    title: `${name}の画面サイズ・ビューポート｜${css}px（CSS）・解像度${phys}px`,
+    description: `${name}のCSSビューポートサイズは${css}px、画面解像度は${phys}px、DPRは${dpr}です。${w}px基準のpx → vw変換値、用意する画像サイズ、メディアクエリの書き方までまとめました。`,
+    keywords: `${name} 画面サイズ, ${name} ビューポート, ${name} 解像度, ${name} ビューポートサイズ, ${name} CSS ピクセル, ${name} DPR, ${name} 画面幅 px`,
+    eyebrow: "Device viewport sizes",
+    h1: `${name}の画面サイズ・ビューポート`,
+    intro: `${name}のCSSビューポートサイズは${css}px、画面解像度は${phys}pxです。メディアクエリやvwは、解像度ではなくビューポート幅の${w}pxを基準に計算されます。`,
+    home: "PX to VW 変換ツール",
+    parent: "画面サイズ一覧",
+    quick: "ひと目でわかるサイズ",
+    qViewport: "ビューポート（CSS px）",
+    qPhys: "解像度（px）",
+    qDpr: "デバイスピクセル比",
+    qScreen: "画面",
+    landscape: `横向き ${h} × ${w}`,
+    physNote: "物理ピクセル数",
+    dprNote: `CSSの1px = 物理ピクセル ${dpr} × ${dpr}`,
+    screenNote: `比率 ${ratio}・${released}`,
+    checked: `縦向き・工場出荷時の画面設定での値で、${DEVICES_CHECKED}に確認しました。表示サイズや画面解像度の設定を変えると、ビューポートサイズも変わります。`,
+    vwTitle: `${w}px基準のPX → VW変換`,
+    vwSub: `${name}では1vwが${fmt(w / 100, 2)}px、1pxが${fmt(100 / w, 4)}vwです。デザインカンプを${w}px幅で作っているなら、下の値をそのまま使えます。`,
+    vwMore: hasTable ? `${w}px基準の変換表をすべて見る` : `${w}px基準で変換ツールを開く`,
+    imgTitle: "用意する画像サイズ",
+    imgSub: `DPRが${dpr}なので、表示サイズの${dpr}倍の画像を用意するとくっきり表示されます。`,
+    imgCols: ["表示幅（CSS px）", "必要な画像の幅"],
+    imgRows: [
+      [`画面の全幅（${w}px）`, `${img(w)}px`],
+      [`画面の半分（${half}px）`, `${img(half)}px`],
+      ["サムネイル 120px", `${img(120)}px`],
+    ],
+    mqTitle: "メディアクエリはどう書けばいいですか？",
+    mqText: [
+      `1機種だけを狙ったメディアクエリは、新機種が出るたびに崩れるのでおすすめしません。${name}の幅${w}pxを含む範囲で指定してください。`,
+      isPhone
+        ? "ブラウザのアドレスバーや下部のツールバーがあるため、実際に見える高さは上の値より小さくなります。画面いっぱいに表示したいときは、100vhではなく100dvhや100svhを使います。"
+        : "横向きにすると縦横の値が入れ替わり、画面を分割するとビューポートはさらに狭くなります。幅の範囲で分岐すれば、どちらの場合にも対応できます。",
+    ],
+    mqCode: isPhone
+      ? `/* スマホの範囲：${name}（${w}px）を含む */\n@media (max-width: 767px) {\n  .title { font-size: ${vw(24)}vw; } /* ${w}pxカンプの24px */\n}\n\n/* 画面の高さいっぱいに表示 */\n.hero { min-height: 100dvh; }`
+      : `/* タブレットの範囲：${name}（${w}px）を含む */\n@media (min-width: ${tabMin}px) and (max-width: 1279px) {\n  .grid { grid-template-columns: repeat(2, 1fr); }\n}\n\n/* 横向き（${h} × ${w}） */\n@media (min-width: 1024px) and (orientation: landscape) {\n  .grid { grid-template-columns: repeat(3, 1fr); }\n}`,
+    sameTitle: `ビューポート幅が${w}pxの機種`,
+    sameSub: `次の機種はビューポート幅が同じなので、${name}に合わせたレイアウトは横方向では同じように表示されます。`,
+    cols: ["機種", "ビューポート（CSS px）", "解像度（px）", "DPR"],
+    prevTitle: "前モデルとの比較",
+    prevText: prev
+      ? prevSame
+        ? `${name}は前モデルの${prevName}とビューポートサイズ（${css}px）が同じです。${prevName}基準で作ったレイアウトは、そのまま使えます。`
+        : `${name}のビューポートは、前モデルの${prevName}（${size(prev.device.css)}px）から幅が${signed(dw)}px、高さが${signed(dh)}px変わりました。vwで組んだレイアウトは比率が保たれますが、pxで固定した要素は余白が変わるため確認が必要です。`
+      : "",
+    prevLink: prevName ? `${prevName}の画面サイズを見る` : "",
+    faqTitle: "よくある質問",
+    faq: [
+      { q: `${name}のビューポートサイズはいくつですか？`, a: `${name}のCSSビューポートサイズは、縦向きで${css}px、横向きで${h} × ${w}pxです。メディアクエリやvwの計算にはこの値を使います。` },
+      { q: `${name}の解像度はいくつですか？`, a: `画面解像度は${phys}px（物理ピクセル）、画面サイズは${inch}インチです。DPRが${dpr}なので、CSSでは${css}pxとして扱われます。` },
+      { q: `${name}で1vwは何pxですか？`, a: `ビューポート幅${w}pxの1%にあたる${fmt(w / 100, 2)}pxです。16pxは${vw(16)}vw、24pxは${vw(24)}vwになります。` },
+      { q: `${name}基準のデザインカンプは何pxで作りますか？`, a: `フレームの幅を${w}pxにします。カンプのpx値を${w}で割って100を掛けるとvwになり、幅の違う端末でも同じ比率で表示されます。` },
+    ],
+    related: "あわせて使いたいツール",
+    links: [
+      { href: hub, title: "画面サイズ一覧", desc: "iPhone・Galaxy・Pixel・iPadをひと目で" },
+      { href: `${p}/?base=${w}`, title: "PX to VW 変換ツール", desc: `${w}px基準ですぐに変換` },
+      { href: `${p}/clamp-generator.html`, title: "Clamp生成ツール", desc: "画面幅に応じて変わるフォントサイズ" },
+      { href: `${p}/blog-viewport-units.html`, title: "CSSビューポート単位の使い方", desc: "vw・vhとsvh・dvh・lvhの違い" },
+    ],
+    others: `ほかの${group.title.ja}`,
+    otherGroups: "ほかのデバイス",
+    all: "一覧表",
+  },
+}[lang];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: c.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + p + "/" },
+      { "@type": "ListItem", position: 2, name: c.parent, item: SITE_URL + hub },
+      { "@type": "ListItem", position: 3, name: name, item: SITE_URL + path },
+    ],
+  },
+];
+---
+
+<Base lang={lang} path={path} title={c.title} description={c.description} keywords={c.keywords} jsonLd={jsonLd} active="screens">
+  <div class="page-hero">
+    <nav class="breadcrumb" aria-label="breadcrumb">
+      <a href={`${p}/`}>{c.home}</a> › <a href={hub}>{c.parent}</a> › {name}
+    </nav>
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.h1}</h1>
+    <p>{c.intro}</p>
+  </div>
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>{c.quick}</h2>
+      <div class="pp-quick">
+        <div class="pp-quick-item">
+          <span>{c.qViewport}</span>
+          <strong>{css}</strong>
+          <span>{c.landscape}</span>
+        </div>
+        <div class="pp-quick-item">
+          <span>{c.qPhys}</span>
+          <strong>{phys}</strong>
+          <span>{c.physNote}</span>
+        </div>
+        <div class="pp-quick-item">
+          <span>{c.qDpr}</span>
+          <strong>DPR {dpr}</strong>
+          <span>{c.dprNote}</span>
+        </div>
+        <div class="pp-quick-item">
+          <span>{c.qScreen}</span>
+          <strong>{inch}″</strong>
+          <span>{c.screenNote}</span>
+        </div>
+      </div>
+      <p class="dv-note">{c.checked}</p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.vwTitle}</h2>
+      <p>{c.vwSub}</p>
+      <div class="dv-tables">
+        {
+          vwCols.map((col) => (
+            <table class="cv-table">
+              <thead>
+                <tr>
+                  <th scope="col">px</th>
+                  <th scope="col">vw</th>
+                </tr>
+              </thead>
+              <tbody>
+                {col.map((px) => (
+                  <tr>
+                    <td>{px}px</td>
+                    <td>{vw(px)}vw</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))
+        }
+      </div>
+      <p class="dv-more"><a href={vwHref}>{c.vwMore} →</a></p>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.mqTitle}</h2>
+      {c.mqText.map((text) => <p>{text}</p>)}
+      <pre class="code">{c.mqCode}</pre>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.imgTitle}</h2>
+      <p>{c.imgSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table">
+          <thead>
+            <tr>{c.imgCols.map((col) => <th scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              c.imgRows.map(([label, value]) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  <td>{value}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.sameTitle}</h2>
+      <p>{c.sameSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>{c.cols.map((col) => <th scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              sameWidth.map((d) => (
+                <tr>
+                  <th scope="row">{deviceName(d)}</th>
+                  <td>{size(d.css)}</td>
+                  <td>{size(d.phys)}</td>
+                  <td>{d.dpr}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      {
+        prev && (
+          <>
+            <h3>{c.prevTitle}</h3>
+            <p>{c.prevText}</p>
+            <p class="dv-more">
+              <a href={href(prev.model.slug)}>{c.prevLink} →</a>
+            </p>
+          </>
+        )
+      }
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>{c.faqTitle}</h2>
+      {
+        c.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.related}</h2>
+      <div class="link-grid">
+        {
+          c.links.map((l) => (
+            <a class="link-card" href={l.href}>
+              <strong>{l.title}</strong>
+              <span>{l.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      {
+        groupModels.length > 0 && (
+          <>
+            <h2>{c.others}</h2>
+            <div class="chip-row dv-chips">
+              {groupModels.map((m) => (
+                <a class="chip" href={href(m.slug)}>
+                  {m.name[lang]}
+                </a>
+              ))}
+            </div>
+          </>
+        )
+      }
+      <h2>{c.otherGroups}</h2>
+      <div class="chip-row">
+        {
+          otherGroups.map((g) => (
+            <a class="chip" href={href(firstOf(g.id).slug)}>
+              {firstOf(g.id).name[lang]}
+            </a>
+          ))
+        }
+        <a class="chip" href={hub}>{c.all}</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style is:global>
+  .dv-tables {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+  }
+  @media (max-width: 520px) {
+    .dv-tables {
+      grid-template-columns: 1fr;
+    }
+  }
+  .dv-note {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .doc-block .dv-more {
+    margin: 12px 0 0;
+    font-weight: 600;
+  }
+  .dv-chips {
+    margin-bottom: 20px;
+  }
+</style>

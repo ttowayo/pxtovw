@@ -1,7 +1,7 @@
 {
   "name": "pxtovw-units",
-  "version": "1.0.0",
-  "description": "Pixel ↔ vw/rem/%, pt/px, dp/sp, paper size and color contrast conversion utilities — the same math behind pxtovw.co.kr",
+  "version": "1.0.1",
+  "description": "px ↔ vw/rem, fluid clamp(), mm/cm/pt ↔ px by DPI, Android dp/sp, aspect ratio and WCAG contrast helpers. Zero dependencies, typed, tree-shakeable — the math behind pxtovw.co.kr",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -27,5 +27,5 @@
   "devDependencies": {
     "typescript": "^5.6.0"
   },
-  "keywords": ["px", "vw", "rem", "dp", "sp", "aspect-ratio", "paper-size", "css-units", "converter", "figma", "responsive"]
+  "keywords": ["px-to-vw", "px-to-rem", "px", "vw", "rem", "viewport", "clamp", "fluid-typography", "css-units", "unit-converter", "dpi", "paper-size", "dp", "sp", "aspect-ratio", "wcag", "contrast", "responsive", "figma", "converter"]
 }

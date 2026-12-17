@@ -1,0 +1,153 @@
+<p>Instead of converting every px value in a mockup to vw by hand, <code>postcss-px-to-viewport</code> does it at build time. You write CSS in px, exactly as the mockup says, and the output comes out in vw. This guide covers which package to install today, how to set the options, and which values should stay out of automatic conversion.</p>
+
+      <h2>1. What the plugin does</h2>
+      <p>It converts px values in your CSS to vw, based on the mockup width you set as <code>viewportWidth</code>. The formula is the same one you would use by hand.</p>
+      <pre class="code"><code>vw = px ÷ mockup width × 100
+
+/* Input (375px mockup) */
+.card {
+  width: 100px;
+  padding: 12px 20px;
+  font-size: 16px;
+  border: 1px solid #ddd;
+}
+
+/* Output */
+.card {
+  width: 26.66667vw;
+  padding: 3.2vw 5.33333vw;
+  font-size: 4.26667vw;
+  border: 1px solid #ddd;
+}</code></pre>
+      <p>The 1px border is left alone, because values of 1px and below are not converted by default. You can check any value against the <a href="/en/px-to-vw/375.html">375px conversion table</a> or the <a href="/en/">PX to VW Converter</a>.</p>
+
+      <h2>2. Which package to install</h2>
+      <p>There are two packages with nearly the same name.</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Last release</th>
+            <th>PostCSS 8</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>postcss-px-to-viewport</code></td><td>1.1.1 (July 2019)</td><td>Works, with a warning</td></tr>
+          <tr><td><code>postcss-px-to-viewport-8-plugin</code></td><td>1.2.5 (March 2024)</td><td>Supported</td></tr>
+        </tbody>
+      </table></div>
+      <p>The original has had no release since 2019, and under PostCSS 8 it prints this warning on every build:</p>
+      <pre class="code"><code>postcss-px-to-viewport: postcss.plugin was deprecated.
+Migration guide: https://evilmartians.com/chronicles/postcss-8-plugin-migration</code></pre>
+      <p>Vite, Next.js and current webpack setups all run PostCSS 8, so for a new project install <code>postcss-px-to-viewport-8-plugin</code>. The option names are the same as the original, so an existing config carries over as it is.</p>
+      <pre class="code"><code>npm install -D postcss postcss-px-to-viewport-8-plugin</code></pre>
+
+      <h2>3. Basic setup</h2>
+      <p>Projects that use a PostCSS config file (webpack, Next.js and others) add it to <code>postcss.config.js</code>.</p>
+      <pre class="code"><code>// postcss.config.js
+module.exports = {
+  plugins: {
+    "postcss-px-to-viewport-8-plugin": {
+      viewportWidth: 375,          // mockup width
+      unitPrecision: 5,            // decimal places
+      minPixelValue: 1,            // leave 1px and below alone
+      exclude: [/node_modules/],   // skip library CSS
+    },
+  },
+};</code></pre>
+      <p>In Vite it goes under <code>css.postcss</code> in <code>vite.config.ts</code>.</p>
+      <pre class="code"><code>// vite.config.ts
+import { defineConfig } from "vite";
+import pxToViewport from "postcss-px-to-viewport-8-plugin";
+
+export default defineConfig({
+  css: {
+    postcss: {
+      plugins: [
+        pxToViewport({
+          viewportWidth: 375,
+          unitPrecision: 5,
+          minPixelValue: 1,
+          exclude: [/node_modules/],
+        }),
+      ],
+    },
+  },
+});</code></pre>
+
+      <h2>4. All options</h2>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Default</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>unitToConvert</code></td><td><code>"px"</code></td><td>Unit to convert</td></tr>
+          <tr><td><code>viewportWidth</code></td><td><code>320</code></td><td>Mockup width. The 8-plugin also accepts a function that receives the file path</td></tr>
+          <tr><td><code>unitPrecision</code></td><td><code>5</code></td><td>Decimal places in the result</td></tr>
+          <tr><td><code>propList</code></td><td><code>["*"]</code></td><td>Properties to convert. <code>!</code> excludes, <code>*</code> is a wildcard</td></tr>
+          <tr><td><code>viewportUnit</code></td><td><code>"vw"</code></td><td>Output unit</td></tr>
+          <tr><td><code>fontViewportUnit</code></td><td><code>"vw"</code></td><td>Output unit for font properties</td></tr>
+          <tr><td><code>selectorBlackList</code></td><td><code>[]</code></td><td>Selectors to skip (substring match, or a RegExp)</td></tr>
+          <tr><td><code>minPixelValue</code></td><td><code>1</code></td><td>Values at or below this are not converted</td></tr>
+          <tr><td><code>mediaQuery</code></td><td><code>false</code></td><td>Whether to convert px inside media query conditions</td></tr>
+          <tr><td><code>replace</code></td><td><code>true</code></td><td>When false, keeps the px declaration and adds the vw one after it</td></tr>
+          <tr><td><code>exclude</code></td><td>none</td><td>Files to skip (a RegExp or an array of them)</td></tr>
+          <tr><td><code>include</code></td><td>none</td><td>When set, only matching files are converted</td></tr>
+          <tr><td><code>landscape</code></td><td><code>false</code></td><td>Also generate a landscape media query</td></tr>
+          <tr><td><code>landscapeUnit</code></td><td><code>"vw"</code></td><td>Output unit for landscape</td></tr>
+          <tr><td><code>landscapeWidth</code></td><td><code>568</code></td><td>Base width for landscape</td></tr>
+        </tbody>
+      </table></div>
+      <p>Leave <code>mediaQuery</code> off. Turning it on converts the 768px in <code>@media (min-width: 768px)</code> to vw as well, and the breakpoint stops meaning anything.</p>
+
+      <h2>5. Keeping values out of the conversion</h2>
+      <p>Some values cause trouble when they become vw. There are four ways to leave them out.</p>
+      <pre class="code"><code>pxToViewport({
+  viewportWidth: 375,
+  // 1) By property: keep borders and font sizes in px
+  propList: ["*", "!border*", "!font-size"],
+  // 2) By selector: any rule containing .keep-px
+  selectorBlackList: [".keep-px"],
+  // 3) By file: third-party libraries
+  exclude: [/node_modules/],
+});</code></pre>
+      <pre class="code"><code>/* 4) By line: comments */
+.modal {
+  max-width: 480px; /* px-to-viewport-ignore */
+  /* px-to-viewport-ignore-next */
+  min-height: 44px;
+  padding: 20px;    /* this line is converted */
+}</code></pre>
+      <aside class="callout callout-warning"><p class="callout-title">Do not leave font sizes in plain vw</p><p>Text sized in vw does not respond to browser zoom (Ctrl +) or the user's font size setting, which can fail accessibility requirements. It is safer to take <code>font-size</code> out with <code>propList</code> and write font sizes in rem or <code>clamp()</code> yourself. See <a href="/en/blog-vw-accessibility.html">vw Units and Accessibility</a> for the details.</p></aside>
+
+      <h2>6. Different mockup widths for mobile and desktop</h2>
+      <p>If the mobile mockup is 375px and the desktop one is 1920px, pass <code>viewportWidth</code> as a function so each file gets its own base. Only the 8-plugin supports this.</p>
+      <pre class="code"><code>pxToViewport({
+  // 375 for paths containing /mobile/, 1920 for everything else
+  viewportWidth: (file) => (file.includes("/mobile/") ? 375 : 1920),
+  exclude: [/node_modules/],
+});</code></pre>
+      <p>To convert only the mobile styles and keep desktop in px, name the files to convert with something like <code>include: [/\/src\/mobile\//]</code>. If one file splits mobile and desktop with media queries, it can only use a single base width, so either split the file or calculate the desktop range yourself.</p>
+
+      <h2>7. Limits to know before you rely on it</h2>
+      <ul>
+        <li><strong>Everything keeps growing on large screens.</strong> vw has no upper limit, so 16px text from a 375px mockup becomes 82px on a 1920px monitor. Unless the page is mobile-only, cap the range, for example with a <code>max-width</code> on the content area and px or rem inside it.</li>
+        <li><strong>Inline styles and JavaScript values are not converted.</strong> The plugin only processes CSS files. Values in <code>style="width: 100px"</code> or set from a script have to be converted to vw by hand.</li>
+        <li><strong>1px lines can disappear.</strong> Lowering <code>minPixelValue</code> to 0 turns a 1px border into 0.26667vw, which is invisible on narrow screens. Keep the default of 1.</li>
+        <li><strong>The output is harder to inspect.</strong> The source says px but DevTools shows vw. When a value looks wrong, compare it with px divided by the base width, times 100.</li>
+      </ul>
+
+      <h2>8. Converting without the plugin</h2>
+      <p>If you have no build step, or only need to convert a few files once, you do not need a plugin.</p>
+      <ul>
+        <li>Paste the code into the batch CSS conversion in the <a href="/en/">PX to VW Converter</a> to get the vw version. It has options to keep values of 1px and below, and to leave the original value as a comment.</li>
+        <li>For scripting, the npm package <code>pxtovw-units</code> exposes the same logic as <code>convertCss()</code>.</li>
+        <li>With Sass, a function such as <code>@function vw($px) { @return math.div($px, 375) * 100vw; }</code> lets you apply vw only where you want it. You pick the values yourself, so no exceptions are needed.</li>
+      </ul>
+
+      <h2>Summary</h2>
+      <p>For a new project, use <code>postcss-px-to-viewport-8-plugin</code>, set <code>viewportWidth</code> to the mockup width, exclude libraries with <code>exclude</code>, and keep borders and font sizes out with <code>propList</code>. <a href="/en/blog-when-not-to-use-vw.html">When NOT to use vw</a> goes further into which values should not become vw.</p>

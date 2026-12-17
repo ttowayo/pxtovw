@@ -1,0 +1,114 @@
+<p>A breakpoint is the viewport width where a layout changes. The numbers matter less than the reason behind them. This guide puts framework defaults next to real device viewport widths, then walks through choosing values for your own project.</p>
+
+      <h2>1. Breakpoints follow the viewport width</h2>
+      <p>A <code>min-width</code> media query looks at the CSS viewport width, not the screen resolution. An iPhone 17 has a 1206px wide panel but a 402px wide viewport, so <code>@media (min-width: 768px)</code> does not apply to it. You can look up each device in the <a href="/en/screen-sizes.html">device screen and viewport sizes chart</a>.</p>
+      <p>There are two ways to write them. Mobile-first starts with the narrow layout and adds wider ones with <code>min-width</code>; desktop-first does the opposite with <code>max-width</code>. Every framework default below is a <code>min-width</code> value.</p>
+
+      <h2>2. Framework default breakpoints</h2>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Tailwind CSS</th>
+            <th>Bootstrap 5</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>sm</td><td>640px (40rem)</td><td>576px</td></tr>
+          <tr><td>md</td><td>768px (48rem)</td><td>768px</td></tr>
+          <tr><td>lg</td><td>1024px (64rem)</td><td>992px</td></tr>
+          <tr><td>xl</td><td>1280px (80rem)</td><td>1200px</td></tr>
+          <tr><td>2xl / xxl</td><td>1536px (96rem)</td><td>1400px</td></tr>
+        </tbody>
+      </table></div>
+      <p>Material Design 3 names ranges instead of single values.</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Window size class</th>
+            <th>Width</th>
+            <th>Typical devices</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Compact</td><td>Under 600</td><td>Phones in portrait</td></tr>
+          <tr><td>Medium</td><td>600 – 839</td><td>Tablets in portrait, unfolded foldables</td></tr>
+          <tr><td>Expanded</td><td>840 – 1199</td><td>Tablets in landscape, small laptops</td></tr>
+          <tr><td>Large</td><td>1200 – 1599</td><td>Laptops and desktops</td></tr>
+          <tr><td>Extra-large</td><td>1600 and up</td><td>Large monitors</td></tr>
+        </tbody>
+      </table></div>
+      <p>All three systems agree on two boundaries: 600–768px between phones and tablets, and 1024–1200px between tablets and desktops.</p>
+
+      <h2>3. Where real devices sit</h2>
+      <p>A breakpoint works best in a gap between device widths, so that devices of the same kind get the same layout.</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>Device</th>
+            <th>Viewport width</th>
+            <th>Examples</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Phones in portrait (recent models)</td><td>360 – 440px</td><td>Galaxy S26 360, iPhone 17 402, iPhone 17 Pro Max 440</td></tr>
+          <tr><td>Tablets in portrait</td><td>744 – 1032px</td><td>iPad mini 744, iPad Air 11-inch 820, iPad Pro 13-inch 1032</td></tr>
+          <tr><td>Tablets in landscape</td><td>1024 – 1376px</td><td>Older iPads 1024, iPad mini 1133, iPad Air 11-inch 1180</td></tr>
+          <tr><td>Laptops</td><td>1280 – 1728px</td><td>MacBook Air 13-inch 1470, a 1920 monitor at 125% scaling 1536</td></tr>
+          <tr><td>Desktop monitors</td><td>1920px and up</td><td>Full HD 1920, QHD 2560</td></tr>
+        </tbody>
+      </table></div>
+      <p>Phones end at 440px and tablets start at 744px. Any boundary in between gives the same result, so both 600px and 768px separate phones from tablets. The difference is the iPad mini: at 744px it gets the phone layout if the boundary is 768px. Move the boundary down to somewhere between 600 and 740px if the iPad mini should get the tablet layout.</p>
+
+      <h2>4. Three ranges are enough to start</h2>
+      <p>Start with phone, tablet and desktop, then add a breakpoint only where the content actually breaks. That keeps the stylesheet manageable.</p>
+      <pre class="code"><code>/* Base: phones (0 – 767px) */
+.grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+/* Tablets (768px and up) */
+@media (min-width: 768px) {
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+}
+
+/* Desktops (1280px and up) */
+@media (min-width: 1280px) {
+  .grid { grid-template-columns: repeat(4, 1fr); }
+}</code></pre>
+      <p>Whether the desktop boundary is 1024px or 1280px depends on how you treat a tablet in landscape. If the desktop navigation fits comfortably at 1024–1376px, use 1024px; if it feels cramped, use 1280px.</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">Keep the values in one place</p><p>CSS custom properties cannot be used in a media query condition. Define breakpoints where they are resolved at build time, such as Sass variables, PostCSS <code>@custom-media</code> or the Tailwind theme, so a change only needs one edit.</p></aside>
+
+      <h2>5. Choose by content, not by device</h2>
+      <p>Slowly widen the browser window. The width where the layout starts to look wrong is that design's breakpoint. Things to watch for:</p>
+      <ul>
+        <li>When a line of body text runs past about 75 characters, split it into columns or cap the width.</li>
+        <li>When a card gets narrower than about 280px, reduce the number of columns.</li>
+        <li>When a horizontal menu wraps onto a second line, switch to a menu button just before that width.</li>
+        <li>When a table no longer fits, let it scroll sideways or turn rows into cards.</li>
+      </ul>
+
+      <h2>6. Fill the space between breakpoints with fluid values</h2>
+      <p>Every breakpoint adds styles to maintain. Font sizes and spacing can change smoothly across the whole range with <code>clamp()</code> instead of media queries, which lets you get by with fewer breakpoints.</p>
+      <pre class="code"><code>/* 24px at 375px → 40px at 1440px */
+h1 { font-size: clamp(1.5rem, 1.148rem + 1.502vw, 2.5rem); }
+
+/* Column count without media queries */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }</code></pre>
+      <p>The <a href="/en/clamp-generator.html">Clamp Generator</a> gives you the <code>clamp()</code> value from two viewport widths and two sizes. Reusable components should respond to the width of the slot they sit in rather than the screen, which is what container queries are for.</p>
+      <pre class="code"><code>.card-wrap { container-type: inline-size; }
+
+@container (min-width: 480px) {
+  .card { display: grid; grid-template-columns: 160px 1fr; }
+}</code></pre>
+
+      <h2>7. Common mistakes</h2>
+      <ul>
+        <li><strong>Overlapping conditions.</strong> <code>max-width: 768px</code> and <code>min-width: 768px</code> both apply at exactly 768px. The range syntax <code>@media (width &lt; 768px)</code> and <code>@media (width &gt;= 768px)</code> does not overlap, and every current browser supports it.</li>
+        <li><strong>Targeting a single device.</strong> A condition such as <code>(min-width: 402px) and (max-width: 402px)</code> breaks with the next model. Use ranges.</li>
+        <li><strong>Confusing resolution with viewport.</strong> A 1920 × 1080 monitor at 125% Windows scaling has a 1536px viewport. If the desktop mockup is 1920px wide, check 1536px as well.</li>
+        <li><strong>Ignoring height.</strong> A phone in landscape is only 360–440px tall. Sticky headers and full-screen sections need a height condition such as <code>(max-height: 480px)</code> too.</li>
+        <li><strong>Too many breakpoints.</strong> With six or more, every range needs checking and maintenance gets harder. See whether a fluid value can replace one first.</li>
+      </ul>
+
+      <h2>Summary</h2>
+      <p>Start with two breakpoints, 768px and 1280px (or 1024px), and add more only where the content breaks. Fill the space in between with <code>clamp()</code> and auto-fill grids, and handle the inside of components with container queries. The order for writing mobile-first styles is covered in <a href="/en/blog-mobile-first.html">Mobile-First CSS: A Practical Guide</a>, and the basics of media and container queries in <a href="/en/blog-responsive-design.html">Responsive Web Design Basics</a>.</p>

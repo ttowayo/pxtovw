@@ -1,0 +1,153 @@
+<p>デザインカンプのpx値を1つずつvwに計算して書く代わりに、ビルド時に自動で変換してくれるPostCSSプラグインが<code>postcss-px-to-viewport</code>です。CSSはカンプどおりpxで書き、出力だけがvwになります。この記事では、いまインストールすべきパッケージ、オプションの決め方、自動変換に任せてはいけない値をまとめます。</p>
+
+      <h2>1. 何をしてくれるプラグインですか</h2>
+      <p>設定したカンプの幅（<code>viewportWidth</code>）を基準に、CSS内のpxをvwに変換します。計算式は手計算のときと同じです。</p>
+      <pre class="code"><code>vw = px ÷ カンプの幅 × 100
+
+/* 入力（375pxカンプ基準） */
+.card {
+  width: 100px;
+  padding: 12px 20px;
+  font-size: 16px;
+  border: 1px solid #ddd;
+}
+
+/* 出力 */
+.card {
+  width: 26.66667vw;
+  padding: 3.2vw 5.33333vw;
+  font-size: 4.26667vw;
+  border: 1px solid #ddd;
+}</code></pre>
+      <p>1pxのボーダーはそのまま残っています。初期設定では1px以下を変換しないためです。値が合っているかは、<a href="/ja/px-to-vw/375.html">375px基準の変換表</a>や<a href="/ja/">PX to VW 変換ツール</a>ですぐに確認できます。</p>
+
+      <h2>2. どのパッケージをインストールすればいいですか</h2>
+      <p>よく似た名前のパッケージが2つあります。</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>パッケージ</th>
+            <th>最終リリース</th>
+            <th>PostCSS 8</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>postcss-px-to-viewport</code></td><td>1.1.1（2019年7月）</td><td>動作するが警告が出る</td></tr>
+          <tr><td><code>postcss-px-to-viewport-8-plugin</code></td><td>1.2.5（2024年3月）</td><td>対応</td></tr>
+        </tbody>
+      </table></div>
+      <p>元のパッケージは2019年以降リリースがなく、PostCSS 8で使うとビルドのたびに次の警告が表示されます。</p>
+      <pre class="code"><code>postcss-px-to-viewport: postcss.plugin was deprecated.
+Migration guide: https://evilmartians.com/chronicles/postcss-8-plugin-migration</code></pre>
+      <p>Vite、Next.js、最近のwebpack構成はいずれもPostCSS 8を使っているので、新しいプロジェクトでは<code>postcss-px-to-viewport-8-plugin</code>をインストールしてください。オプション名は元のパッケージと同じなので、既存の設定をそのまま移せます。</p>
+      <pre class="code"><code>npm install -D postcss postcss-px-to-viewport-8-plugin</code></pre>
+
+      <h2>3. 基本の設定</h2>
+      <p>PostCSSの設定ファイルを使うプロジェクト（webpack、Next.jsなど）では、<code>postcss.config.js</code>に追加します。</p>
+      <pre class="code"><code>// postcss.config.js
+module.exports = {
+  plugins: {
+    "postcss-px-to-viewport-8-plugin": {
+      viewportWidth: 375,          // カンプの幅
+      unitPrecision: 5,            // 小数点以下の桁数
+      minPixelValue: 1,            // 1px以下は変換しない
+      exclude: [/node_modules/],   // ライブラリのCSSは除外
+    },
+  },
+};</code></pre>
+      <p>Viteでは<code>vite.config.ts</code>の<code>css.postcss</code>に指定します。</p>
+      <pre class="code"><code>// vite.config.ts
+import { defineConfig } from "vite";
+import pxToViewport from "postcss-px-to-viewport-8-plugin";
+
+export default defineConfig({
+  css: {
+    postcss: {
+      plugins: [
+        pxToViewport({
+          viewportWidth: 375,
+          unitPrecision: 5,
+          minPixelValue: 1,
+          exclude: [/node_modules/],
+        }),
+      ],
+    },
+  },
+});</code></pre>
+
+      <h2>4. オプション一覧</h2>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>オプション</th>
+            <th>初期値</th>
+            <th>説明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>unitToConvert</code></td><td><code>"px"</code></td><td>変換する単位</td></tr>
+          <tr><td><code>viewportWidth</code></td><td><code>320</code></td><td>カンプの幅。8-pluginではファイルパスを受け取る関数も指定可能</td></tr>
+          <tr><td><code>unitPrecision</code></td><td><code>5</code></td><td>変換結果の小数点以下の桁数</td></tr>
+          <tr><td><code>propList</code></td><td><code>["*"]</code></td><td>変換するプロパティ。<code>!</code>で除外、<code>*</code>で部分一致</td></tr>
+          <tr><td><code>viewportUnit</code></td><td><code>"vw"</code></td><td>変換後の単位</td></tr>
+          <tr><td><code>fontViewportUnit</code></td><td><code>"vw"</code></td><td>フォント関連プロパティの変換後の単位</td></tr>
+          <tr><td><code>selectorBlackList</code></td><td><code>[]</code></td><td>変換しないセレクタ（文字列を含むもの、または正規表現）</td></tr>
+          <tr><td><code>minPixelValue</code></td><td><code>1</code></td><td>この値以下は変換しない</td></tr>
+          <tr><td><code>mediaQuery</code></td><td><code>false</code></td><td>メディアクエリの条件内のpxも変換するか</td></tr>
+          <tr><td><code>replace</code></td><td><code>true</code></td><td>falseにするとpxの宣言を残し、その後ろにvwの宣言を追加</td></tr>
+          <tr><td><code>exclude</code></td><td>なし</td><td>変換しないファイル（正規表現、またはその配列）</td></tr>
+          <tr><td><code>include</code></td><td>なし</td><td>指定すると、一致するファイルだけを変換</td></tr>
+          <tr><td><code>landscape</code></td><td><code>false</code></td><td>横向き用のメディアクエリもあわせて生成</td></tr>
+          <tr><td><code>landscapeUnit</code></td><td><code>"vw"</code></td><td>横向きでの変換後の単位</td></tr>
+          <tr><td><code>landscapeWidth</code></td><td><code>568</code></td><td>横向きでの基準幅</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>mediaQuery</code>はオフのまま使ってください。オンにすると<code>@media (min-width: 768px)</code>の768pxまでvwに変換され、ブレークポイントが意味を失います。</p>
+
+      <h2>5. 変換してはいけない値を除外する</h2>
+      <p>すべてのpxをvwに変えると問題が起きる値があります。除外する方法は4つあります。</p>
+      <pre class="code"><code>pxToViewport({
+  viewportWidth: 375,
+  // 1) プロパティ単位で除外：ボーダーとフォントサイズはpxのまま
+  propList: ["*", "!border*", "!font-size"],
+  // 2) セレクタ単位で除外：.keep-pxを含むルール
+  selectorBlackList: [".keep-px"],
+  // 3) ファイル単位で除外：外部ライブラリ
+  exclude: [/node_modules/],
+});</code></pre>
+      <pre class="code"><code>/* 4) 行単位で除外：コメント */
+.modal {
+  max-width: 480px; /* px-to-viewport-ignore */
+  /* px-to-viewport-ignore-next */
+  min-height: 44px;
+  padding: 20px;    /* この行は変換される */
+}</code></pre>
+      <aside class="callout callout-warning"><p class="callout-title">フォントサイズをvwだけにしないでください</p><p>vwに変換された文字は、ブラウザの拡大（Ctrl +）やフォントサイズの設定に反応しないため、アクセシビリティの基準を満たせないことがあります。<code>propList</code>で<code>font-size</code>を除外し、フォントサイズはremや<code>clamp()</code>で直接書くほうが安全です。詳しくは<a href="/ja/blog-vw-accessibility.html">vw単位とWebアクセシビリティ</a>にまとめています。</p></aside>
+
+      <h2>6. スマホとPCでカンプの幅が違うとき</h2>
+      <p>スマホのカンプが375px、PCのカンプが1920pxのように基準が2つある場合は、<code>viewportWidth</code>を関数にして、ファイルごとに違う値を使います。この機能は8-pluginにしかありません。</p>
+      <pre class="code"><code>pxToViewport({
+  // パスに /mobile/ があれば375、それ以外は1920
+  viewportWidth: (file) => (file.includes("/mobile/") ? 375 : 1920),
+  exclude: [/node_modules/],
+});</code></pre>
+      <p>スマホ用のスタイルだけをvwに変換し、PC用はpxのままにしたいときは、<code>include: [/\/src\/mobile\//]</code>のように変換するファイルを指定します。1つのファイルの中でメディアクエリを使ってスマホとPCを分けている構成では、基準幅を1つしか使えないため、ファイルを分けるか、PCの範囲は自分で計算する必要があります。</p>
+
+      <h2>7. 使う前に知っておきたい限界</h2>
+      <ul>
+        <li><strong>大きな画面ではどこまでも大きくなります。</strong>vwには上限がないため、375pxカンプの16pxの文字は、1920pxのモニターでは82pxになります。スマホ専用のページでなければ、コンテンツ領域に<code>max-width</code>を指定してその内側はpxやremにするなど、範囲を制限する必要があります。</li>
+        <li><strong>インラインスタイルやJavaScriptの値は変換されません。</strong>プラグインが処理するのはCSSファイルだけです。<code>style="width: 100px"</code>やスクリプトで設定する値は、自分でvwに計算して指定します。</li>
+        <li><strong>1pxの線が消えることがあります。</strong><code>minPixelValue</code>を0に下げると、1pxのボーダーが0.26667vwになり、狭い画面では見えなくなります。初期値の1のままにしてください。</li>
+        <li><strong>結果を目で確認しにくくなります。</strong>ソースはpxなのに、開発者ツールにはvwが表示されます。値がおかしいときは、pxを基準幅で割って100を掛けた値と比べてください。</li>
+      </ul>
+
+      <h2>8. プラグインを使わずに変換する方法</h2>
+      <p>ビルドツールを使っていない場合や、一部のファイルを一度だけ変換したい場合は、プラグインは必要ありません。</p>
+      <ul>
+        <li><a href="/ja/">PX to VW 変換ツール</a>のCSS一括変換にコードを貼り付けると、pxがvwに変換された結果が得られます。1px以下をそのまま残す、元の値をコメントで残すといったオプションがあります。</li>
+        <li>スクリプトで処理したい場合は、同じ変換ロジックを収めたnpmパッケージ<code>pxtovw-units</code>の<code>convertCss()</code>が使えます。</li>
+        <li>Sassを使っているなら、<code>@function vw($px) { @return math.div($px, 375) * 100vw; }</code>のような関数を作り、必要な箇所だけに適用する方法もあります。変換する値を自分で選ぶので、例外の指定が要りません。</li>
+      </ul>
+
+      <h2>まとめ</h2>
+      <p>新しいプロジェクトでは<code>postcss-px-to-viewport-8-plugin</code>を使い、<code>viewportWidth</code>をカンプの幅に合わせたうえで、<code>exclude</code>でライブラリを、<code>propList</code>でボーダーとフォントサイズを除外するのが基本の構成です。どの値をvwにしてはいけないかは、<a href="/ja/blog-when-not-to-use-vw.html">vwを使ってはいけない6つのケース</a>でさらに詳しく解説しています。</p>

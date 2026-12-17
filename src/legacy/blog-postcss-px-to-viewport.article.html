@@ -1,0 +1,153 @@
+<p>시안의 px 값을 하나씩 vw로 계산해 적는 대신, 빌드할 때 자동으로 바꿔 주는 PostCSS 플러그인이 <code>postcss-px-to-viewport</code>입니다. CSS는 시안 그대로 px로 쓰고 결과물만 vw로 나옵니다. 이 글은 지금 어떤 패키지를 설치해야 하는지, 옵션을 어떻게 잡아야 하는지, 자동 변환에 맡기면 안 되는 값은 무엇인지 정리합니다.</p>
+
+      <h2>1. 무엇을 해 주는 플러그인인가요</h2>
+      <p>설정한 시안 너비(<code>viewportWidth</code>)를 기준으로 CSS 안의 px를 vw로 바꿉니다. 계산식은 직접 할 때와 같습니다.</p>
+      <pre class="code"><code>vw = px ÷ 시안 너비 × 100
+
+/* 입력 (시안 375px 기준) */
+.card {
+  width: 100px;
+  padding: 12px 20px;
+  font-size: 16px;
+  border: 1px solid #ddd;
+}
+
+/* 출력 */
+.card {
+  width: 26.66667vw;
+  padding: 3.2vw 5.33333vw;
+  font-size: 4.26667vw;
+  border: 1px solid #ddd;
+}</code></pre>
+      <p>1px 보더는 그대로 남았습니다. 기본 설정에서 1px 이하는 변환하지 않기 때문입니다. 값이 맞는지는 <a href="/px-to-vw/375.html">375px 기준 변환표</a>나 <a href="/">PX to VW 변환기</a>로 바로 확인할 수 있습니다.</p>
+
+      <h2>2. 어떤 패키지를 설치해야 하나요</h2>
+      <p>이름이 비슷한 패키지가 둘 있습니다.</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>패키지</th>
+            <th>마지막 배포</th>
+            <th>PostCSS 8</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>postcss-px-to-viewport</code></td><td>1.1.1 (2019년 7월)</td><td>동작하지만 경고가 뜸</td></tr>
+          <tr><td><code>postcss-px-to-viewport-8-plugin</code></td><td>1.2.5 (2024년 3월)</td><td>지원</td></tr>
+        </tbody>
+      </table></div>
+      <p>원본 패키지는 2019년 이후 배포가 없고, PostCSS 8에서 쓰면 빌드할 때마다 아래 경고가 나옵니다.</p>
+      <pre class="code"><code>postcss-px-to-viewport: postcss.plugin was deprecated.
+Migration guide: https://evilmartians.com/chronicles/postcss-8-plugin-migration</code></pre>
+      <p>Vite, Next.js, 최신 webpack 구성은 모두 PostCSS 8을 쓰므로 새 프로젝트라면 <code>postcss-px-to-viewport-8-plugin</code>을 설치하세요. 옵션 이름은 원본과 같아서 기존 설정을 그대로 옮길 수 있습니다.</p>
+      <pre class="code"><code>npm install -D postcss postcss-px-to-viewport-8-plugin</code></pre>
+
+      <h2>3. 기본 설정</h2>
+      <p>PostCSS 설정 파일을 쓰는 프로젝트(webpack, Next.js 등)는 <code>postcss.config.js</code>에 추가합니다.</p>
+      <pre class="code"><code>// postcss.config.js
+module.exports = {
+  plugins: {
+    "postcss-px-to-viewport-8-plugin": {
+      viewportWidth: 375,          // 시안 너비
+      unitPrecision: 5,            // 소수점 자릿수
+      minPixelValue: 1,            // 1px 이하는 변환하지 않음
+      exclude: [/node_modules/],   // 라이브러리 CSS는 제외
+    },
+  },
+};</code></pre>
+      <p>Vite는 <code>vite.config.ts</code>의 <code>css.postcss</code>에 넣습니다.</p>
+      <pre class="code"><code>// vite.config.ts
+import { defineConfig } from "vite";
+import pxToViewport from "postcss-px-to-viewport-8-plugin";
+
+export default defineConfig({
+  css: {
+    postcss: {
+      plugins: [
+        pxToViewport({
+          viewportWidth: 375,
+          unitPrecision: 5,
+          minPixelValue: 1,
+          exclude: [/node_modules/],
+        }),
+      ],
+    },
+  },
+});</code></pre>
+
+      <h2>4. 옵션 전체</h2>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>옵션</th>
+            <th>기본값</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>unitToConvert</code></td><td><code>"px"</code></td><td>변환할 단위</td></tr>
+          <tr><td><code>viewportWidth</code></td><td><code>320</code></td><td>시안 너비. 8-plugin은 파일 경로를 받는 함수도 가능</td></tr>
+          <tr><td><code>unitPrecision</code></td><td><code>5</code></td><td>변환 결과의 소수점 자릿수</td></tr>
+          <tr><td><code>propList</code></td><td><code>["*"]</code></td><td>변환할 속성. <code>!</code>로 제외, <code>*</code>로 부분 일치</td></tr>
+          <tr><td><code>viewportUnit</code></td><td><code>"vw"</code></td><td>결과 단위</td></tr>
+          <tr><td><code>fontViewportUnit</code></td><td><code>"vw"</code></td><td>글꼴 관련 속성의 결과 단위</td></tr>
+          <tr><td><code>selectorBlackList</code></td><td><code>[]</code></td><td>변환하지 않을 셀렉터 (문자열 포함 또는 정규식)</td></tr>
+          <tr><td><code>minPixelValue</code></td><td><code>1</code></td><td>이 값 이하는 변환하지 않음</td></tr>
+          <tr><td><code>mediaQuery</code></td><td><code>false</code></td><td>미디어 쿼리 조건의 px도 변환할지</td></tr>
+          <tr><td><code>replace</code></td><td><code>true</code></td><td>false면 px 선언을 남기고 vw 선언을 뒤에 추가</td></tr>
+          <tr><td><code>exclude</code></td><td>없음</td><td>변환하지 않을 파일 (정규식 또는 정규식 배열)</td></tr>
+          <tr><td><code>include</code></td><td>없음</td><td>지정하면 일치하는 파일만 변환</td></tr>
+          <tr><td><code>landscape</code></td><td><code>false</code></td><td>가로 방향용 미디어 쿼리를 함께 생성</td></tr>
+          <tr><td><code>landscapeUnit</code></td><td><code>"vw"</code></td><td>가로 방향 결과 단위</td></tr>
+          <tr><td><code>landscapeWidth</code></td><td><code>568</code></td><td>가로 방향 기준 너비</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>mediaQuery</code>는 꺼 둔 채로 쓰세요. 켜면 <code>@media (min-width: 768px)</code>의 768px까지 vw로 바뀌어 브레이크포인트가 의미를 잃습니다.</p>
+
+      <h2>5. 변환하면 안 되는 값 빼기</h2>
+      <p>모든 px를 vw로 바꾸면 문제가 생기는 값이 있습니다. 네 가지 방법으로 뺄 수 있습니다.</p>
+      <pre class="code"><code>pxToViewport({
+  viewportWidth: 375,
+  // 1) 속성 단위로 제외: 보더와 글자 크기는 px로 남김
+  propList: ["*", "!border*", "!font-size"],
+  // 2) 셀렉터 단위로 제외: .keep-px가 들어간 규칙
+  selectorBlackList: [".keep-px"],
+  // 3) 파일 단위로 제외: 외부 라이브러리
+  exclude: [/node_modules/],
+});</code></pre>
+      <pre class="code"><code>/* 4) 줄 단위로 제외: 주석 */
+.modal {
+  max-width: 480px; /* px-to-viewport-ignore */
+  /* px-to-viewport-ignore-next */
+  min-height: 44px;
+  padding: 20px;    /* 이 줄은 변환됨 */
+}</code></pre>
+      <aside class="callout callout-warning"><p class="callout-title">글자 크기는 vw만으로 두지 마세요</p><p>vw로 바뀐 글자는 브라우저 확대(Ctrl +)와 글꼴 크기 설정에 반응하지 않아 접근성 기준을 통과하지 못할 수 있습니다. <code>propList</code>에서 <code>font-size</code>를 빼고, 글자 크기는 rem이나 <code>clamp()</code>로 직접 쓰는 편이 안전합니다. 자세한 내용은 <a href="/blog-vw-accessibility.html">VW 단위와 웹 접근성</a>에 정리했습니다.</p></aside>
+
+      <h2>6. 모바일과 데스크톱 시안 너비가 다를 때</h2>
+      <p>모바일 시안은 375px, 데스크톱 시안은 1920px처럼 기준이 둘이면 <code>viewportWidth</code>를 함수로 넘겨 파일마다 다른 값을 쓰게 합니다. 이 기능은 8-plugin에만 있습니다.</p>
+      <pre class="code"><code>pxToViewport({
+  // 경로에 /mobile/이 있으면 375, 나머지는 1920
+  viewportWidth: (file) => (file.includes("/mobile/") ? 375 : 1920),
+  exclude: [/node_modules/],
+});</code></pre>
+      <p>모바일 스타일만 vw로 바꾸고 데스크톱은 px로 두려면 <code>include: [/\/src\/mobile\//]</code>처럼 변환할 파일을 지정합니다. 한 파일 안에서 미디어 쿼리로 모바일과 데스크톱을 나누는 구조라면 기준 너비를 하나만 쓸 수 있으므로, 파일을 나누거나 데스크톱 구간은 직접 계산해야 합니다.</p>
+
+      <h2>7. 쓰기 전에 알아 둘 한계</h2>
+      <ul>
+        <li><strong>큰 화면에서 계속 커집니다.</strong> vw에는 상한이 없어서 375px 시안의 16px 글자가 1920px 모니터에서는 82px이 됩니다. 모바일 전용 페이지가 아니라면 본문 영역에 <code>max-width</code>를 주고 그 안쪽은 px나 rem으로 두는 식으로 범위를 제한해야 합니다.</li>
+        <li><strong>인라인 스타일과 자바스크립트 값은 바뀌지 않습니다.</strong> 플러그인은 CSS 파일만 처리합니다. <code>style="width: 100px"</code>이나 스크립트에서 넣는 값은 직접 vw로 계산해 넣어야 합니다.</li>
+        <li><strong>1px 선이 사라질 수 있습니다.</strong> <code>minPixelValue</code>를 0으로 내리면 1px 보더가 0.26667vw가 되어 좁은 화면에서 보이지 않습니다. 기본값 1을 유지하세요.</li>
+        <li><strong>결과를 눈으로 확인하기 어렵습니다.</strong> 소스는 px인데 개발자 도구에는 vw가 보입니다. 값이 이상하면 px를 기준 너비로 나눠 100을 곱한 값과 비교하세요.</li>
+      </ul>
+
+      <h2>8. 플러그인 없이 바꾸는 방법</h2>
+      <p>빌드 도구를 쓰지 않거나 일부 파일만 한 번 바꾸면 될 때는 플러그인이 필요 없습니다.</p>
+      <ul>
+        <li><a href="/">PX to VW 변환기</a>의 CSS 일괄 변환에 코드를 붙여 넣으면 px가 vw로 바뀐 결과가 나옵니다. 1px 이하 유지, 원래 값 주석 남기기 옵션이 있습니다.</li>
+        <li>스크립트로 처리하려면 같은 변환 로직을 담은 npm 패키지 <code>pxtovw-units</code>의 <code>convertCss()</code>를 쓸 수 있습니다.</li>
+        <li>Sass를 쓴다면 <code>@function vw($px) { @return math.div($px, 375) * 100vw; }</code> 같은 함수를 만들어 필요한 곳에만 적용하는 방법도 있습니다. 변환할 값을 직접 고르므로 예외 처리가 필요 없습니다.</li>
+      </ul>
+
+      <h2>정리</h2>
+      <p>새 프로젝트에는 <code>postcss-px-to-viewport-8-plugin</code>을 쓰고, <code>viewportWidth</code>를 시안 너비에 맞춘 뒤 <code>exclude</code>로 라이브러리를, <code>propList</code>로 보더와 글자 크기를 빼는 것이 기본 구성입니다. 어떤 값을 vw로 바꾸면 안 되는지는 <a href="/blog-when-not-to-use-vw.html">VW를 쓰면 안 되는 6가지 경우</a>에서 더 자세히 다룹니다.</p>
