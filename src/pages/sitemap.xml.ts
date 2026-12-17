@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { BASES, GUIDES, SITE_URL, basePath, basePathEn, basePathJa } from "../data/site";
 import { PAPER_DETAIL_IDS } from "../lib/print";
+import { DEVICE_SLUGS } from "../data/devices";
 
 // src/pages의 모든 페이지를 모아 sitemap.xml 생성 (기존 URL과 동일한 /sitemap.xml 유지)
 // lastmod는 페이지 파일과 그 페이지가 import하는 본문·도구 컴포넌트 파일의 마지막 git 커밋 날짜
@@ -99,6 +100,12 @@ export const GET: APIRoute = () => {
     .concat(PAPER_DETAIL_IDS.map((id) => ({ path: `/en/paper-size/${id}.html`, file: "./en/paper-size/[size].astro" })))
     .concat(pages["./ja/px-to-vw/[base].astro"] ? BASES.map((b) => ({ path: basePathJa(b.width), file: "./ja/px-to-vw/[base].astro" })) : [])
     .concat(pages["./ja/paper-size/[size].astro"] ? PAPER_DETAIL_IDS.map((id) => ({ path: `/ja/paper-size/${id}.html`, file: "./ja/paper-size/[size].astro" })) : [])
+    .concat(
+      ["", "/en", "/ja"].flatMap((p) => {
+        const file = `.${p}/screen-sizes/[device].astro`;
+        return pages[file] ? DEVICE_SLUGS.map((slug) => ({ path: `${p}/screen-sizes/${slug}.html`, file })) : [];
+      }),
+    )
     .filter((e) => !HIDDEN.has(e.path))
     .sort((a, b) => (a.path === "/" ? -1 : b.path === "/" ? 1 : a.path.localeCompare(b.path)));
 

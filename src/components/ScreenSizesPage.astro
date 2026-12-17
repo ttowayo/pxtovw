@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { BASES, LANG_PREFIX, SITE_URL, basePath, basePathEn, basePathJa, type Lang } from "../data/site";
-import { DEVICE_GROUPS, DEVICES_CHECKED, MONITORS, type Device } from "../data/devices";
+import { DEVICE_GROUPS, DEVICE_MODELS, DEVICES_CHECKED, MONITORS, type Device } from "../data/devices";
 import { simplify } from "../lib/ratio";
 
 interface Props {
@@ -18,6 +18,9 @@ const basePathFor = { ko: basePath, en: basePathEn, ja: basePathJa }[lang];
 /** 그 너비의 PX → VW 변환표가 있으면 표로, 없으면 변환기에 기준 너비를 넣어 연결 */
 const vwHref = (w: number) => (baseWidths.has(w) ? basePathFor(w) : `${p}/?base=${w}`);
 const size = ([w, h]: [number, number]) => `${w} × ${h}`;
+/** 그 묶음에서 상세 페이지가 있는 기종 */
+const modelsOf = (groupId: string) => DEVICE_MODELS.filter((m) => m.group === groupId);
+const modelsLabel = { ko: "기종별 상세:", en: "By model:", ja: "機種別の詳細：" }[lang];
 /** 언어별 기기 이름 (번역이 없으면 영문, 그다음 원래 이름) */
 const deviceName = (d: Device) => (lang === "ja" && d.nameJa) || (!ko && d.nameEn) || d.name;
 
@@ -320,6 +323,16 @@ const jsonLd = [
               </tbody>
             </table>
           </div>
+          {modelsOf(g.id).length > 0 && (
+            <div class="chip-row ss-models">
+              <span class="ss-models-label">{modelsLabel}</span>
+              {modelsOf(g.id).map((m) => (
+                <a class="chip" href={`${p}/screen-sizes/${m.slug}.html`}>
+                  {m.name[lang]}
+                </a>
+              ))}
+            </div>
+          )}
         </section>
       ))
     }
@@ -463,6 +476,15 @@ const jsonLd = [
   .cv-table.ss-table td.ss-css {
     font-weight: 700;
     color: var(--accent-ink);
+  }
+  .ss-models {
+    align-items: center;
+    margin-top: 16px;
+  }
+  .ss-models-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
   }
   .ss-note {
     margin: 0;

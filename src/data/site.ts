@@ -8,7 +8,7 @@ export const LANG_NAME: Record<Lang, string> = { ko: "한국어", en: "English",
 export type Alternate = Partial<Record<Lang, string>>;
 
 export const SITE_URL = "https://pxtovw.co.kr";
-export const VERSION = "v3.9.1";
+export const VERSION = "v3.10.0";
 
 export type ToolGroup = "units" | "layout" | "style";
 
@@ -123,6 +123,15 @@ export const TOOLS: Tool[] = [
     group: "units",
     label: { ko: "DP·SP ↔ PX", en: "DP·SP ↔ PX", ja: "DP·SP ↔ PX" },
     desc: { ko: "안드로이드 dp·sp를 밀도별 픽셀로", en: "Android dp·sp to pixels by density", ja: "Androidのdp・spを密度別ピクセルに" },
+  },
+  {
+    id: "tailwind",
+    href: "/px-to-tailwind.html",
+    enHref: "/en/px-to-tailwind.html",
+    jaHref: "/ja/px-to-tailwind.html",
+    group: "units",
+    label: { ko: "PX ↔ Tailwind", en: "PX ↔ Tailwind", ja: "PX ↔ Tailwind" },
+    desc: { ko: "px를 Tailwind 클래스·rem으로", en: "px to Tailwind classes and rem", ja: "pxをTailwindのクラス・remに" },
   },
   {
     id: "flexbox",
@@ -326,11 +335,13 @@ export const GUIDES: Record<Lang, Guide[]> = {
     { href: "/blog-clamp-vs-vw.html", title: "clamp() vs VW 차이와 계산법", desc: "기울기·절편 계산과 rem을 섞는 이유", category: "vw", date: "2025-07-21", updated: "2026-10-15", tool: CLAMP_TOOL },
     { href: "/blog-when-not-to-use-vw.html", title: "VW를 쓰면 안 되는 6가지 경우", desc: "보더·폰트·100vw 가로 스크롤 주의사항", category: "vw", date: "2025-07-20", updated: "2026-10-15", tool: VW_TOOL },
     { href: "/blog-vw-accessibility.html", title: "VW 단위와 웹 접근성", desc: "확대·글꼴 설정 문제 해결법", category: "vw", date: "2025-07-24", updated: "2026-10-15", tool: REM_TOOL },
+    { href: "/blog-postcss-px-to-viewport.html", title: "postcss-px-to-viewport 설정법", desc: "px를 vw로 자동 변환: Vite 설정·옵션·한계", category: "vw", date: "2026-12-17", tool: { href: "/", label: "PX to VW 변환기" } },
     { href: "/blog-viewport-units.html", title: "CSS 뷰포트 단위 가이드", desc: "vw·vh와 svh·dvh·lvh 차이", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: VW_TOOL },
     { href: "/blog-css-units.html", title: "CSS 단위 가이드", desc: "px·rem·em·%·vw부터 svh·ch·cqi까지", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: REM_TOOL },
     { href: "/blog-responsive-design.html", title: "반응형 웹 디자인 기초", desc: "뷰포트·미디어 쿼리·컨테이너 쿼리·반응형 이미지", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: CLAMP_TOOL },
     { href: "/blog-mobile-first.html", title: "모바일 퍼스트 CSS 실전 가이드", desc: "min-width 작성 순서와 모바일 UI 패턴", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: { href: "/px-to-vw/360.html", label: "360px 기준 변환표" } },
     { href: "/blog-css-best-practices.html", title: "반응형 CSS 단위 모범 사례", desc: "rem·em·vw·clamp 실무 규칙 10가지", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: REM_TOOL },
+    { href: "/blog-breakpoints.html", title: "반응형 브레이크포인트 정하는 법", desc: "프레임워크 기본값·기기 너비·자주 하는 실수", category: "basics", date: "2026-12-17", tool: { href: "/screen-sizes.html", label: "기기별 해상도·뷰포트 크기 표" } },
   ],
   en: [
     { href: "/en/how-to-use.html", title: "How to Use the PX to VW Converter", desc: "Base width, batch CSS conversion and SCSS functions", category: "start", date: "2025-07-13", updated: "2026-10-14", tool: { href: "/en/", label: "PX to VW Converter" } },
@@ -339,11 +350,13 @@ export const GUIDES: Record<Lang, Guide[]> = {
     { href: "/en/blog-clamp-vs-vw.html", title: "clamp() vs vw", desc: "Slope, intercept and why to mix in rem", category: "vw", date: "2025-07-21", updated: "2026-10-15", tool: { href: "/en/clamp-generator.html", label: "CSS Clamp Generator" } },
     { href: "/en/blog-when-not-to-use-vw.html", title: "When NOT to use vw", desc: "6 cases where viewport units backfire", category: "vw", date: "2025-07-20", updated: "2026-10-15", tool: { href: "/en/", label: "PX to VW Converter" } },
     { href: "/en/blog-vw-accessibility.html", title: "vw Units and Accessibility", desc: "Why vw text ignores zoom, and the rem + clamp() fix", category: "vw", date: "2025-07-24", updated: "2026-11-25", tool: { href: "/en/px-to-rem.html", label: "PX ↔ REM Converter" } },
+    { href: "/en/blog-postcss-px-to-viewport.html", title: "postcss-px-to-viewport Setup Guide", desc: "Automatic px to vw: Vite setup, options and limits", category: "vw", date: "2026-12-17", tool: { href: "/en/", label: "PX to VW Converter" } },
     { href: "/en/blog-viewport-units.html", title: "Viewport units explained", desc: "vw, vh, vmin, vmax and svh vs dvh vs lvh", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: { href: "/en/", label: "PX to VW Converter" } },
     { href: "/en/blog-css-units.html", title: "CSS Units Guide", desc: "px, rem, em, %, vw, vh, svh, ch and cqi — what each is relative to", category: "basics", date: "2025-07-11", updated: "2026-10-15", tool: { href: "/en/px-to-rem.html", label: "PX ↔ REM Converter" } },
     { href: "/en/blog-responsive-design.html", title: "Responsive Web Design Basics", desc: "Viewport, media & container queries, srcset, clamp()", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/en/clamp-generator.html", label: "CSS Clamp Generator" } },
     { href: "/en/blog-mobile-first.html", title: "Mobile-First CSS: A Practical Guide", desc: "min-width order, menus, tab bars and mobile forms", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/en/px-to-vw/360.html", label: "360px PX to VW table" } },
     { href: "/en/blog-css-best-practices.html", title: "Responsive CSS Unit Best Practices", desc: "10 rules for rem, em, vw and clamp()", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/en/px-to-rem.html", label: "PX ↔ REM Converter" } },
+    { href: "/en/blog-breakpoints.html", title: "Responsive Breakpoints", desc: "Framework defaults, device widths and common mistakes", category: "basics", date: "2026-12-17", tool: { href: "/en/screen-sizes.html", label: "Device Screen Sizes chart" } },
   ],
   ja: [
     { href: "/ja/how-to-use.html", title: "PX to VW変換ツールの使い方", desc: "基準幅の設定からCSS一括変換まで", category: "start", date: "2025-07-13", updated: "2026-11-25", tool: { href: "/ja/", label: "PX to VW 変換ツール" } },
@@ -352,11 +365,13 @@ export const GUIDES: Record<Lang, Guide[]> = {
     { href: "/ja/blog-clamp-vs-vw.html", title: "clamp()とvwの違いと計算方法", desc: "傾き・切片の計算とremを混ぜる理由", category: "vw", date: "2025-07-21", updated: "2026-11-25", tool: { href: "/ja/clamp-generator.html", label: "CSS Clampジェネレーター" } },
     { href: "/ja/blog-when-not-to-use-vw.html", title: "vwを使ってはいけない6つのケース", desc: "ボーダー・フォント・100vwの横スクロール", category: "vw", date: "2025-07-20", updated: "2026-11-25", tool: { href: "/ja/", label: "PX to VW 変換ツール" } },
     { href: "/ja/blog-vw-accessibility.html", title: "vw単位とWebアクセシビリティ", desc: "拡大・フォント設定の問題と解決方法", category: "vw", date: "2025-07-24", updated: "2026-11-25", tool: { href: "/ja/px-to-rem.html", label: "PX ↔ REM 変換ツール" } },
+    { href: "/ja/blog-postcss-px-to-viewport.html", title: "postcss-px-to-viewportの設定方法", desc: "pxをvwに自動変換：Viteの設定・オプション・限界", category: "vw", date: "2026-12-17", tool: { href: "/ja/", label: "PX to VW 変換ツール" } },
     { href: "/ja/blog-viewport-units.html", title: "CSSビューポート単位の使い方", desc: "vw・vhとsvh・dvh・lvhの違い", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/ja/", label: "PX to VW 変換ツール" } },
     { href: "/ja/blog-css-units.html", title: "CSS単位の違いと使い分け", desc: "px・rem・em・%・vwからsvh・ch・cqiまで", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/ja/px-to-rem.html", label: "PX ↔ REM 変換ツール" } },
     { href: "/ja/blog-responsive-design.html", title: "レスポンシブWebデザインの基本", desc: "viewport・メディアクエリ・コンテナクエリ・srcset", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/ja/clamp-generator.html", label: "CSS Clampジェネレーター" } },
     { href: "/ja/blog-mobile-first.html", title: "モバイルファーストCSS実践ガイド", desc: "min-widthの書き方とモバイルUIパターン", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/ja/px-to-vw/360.html", label: "360px基準の変換表" } },
     { href: "/ja/blog-css-best-practices.html", title: "レスポンシブCSS単位のベストプラクティス", desc: "rem・em・vw・clampの実務ルール10選", category: "basics", date: "2025-07-11", updated: "2026-11-25", tool: { href: "/ja/px-to-rem.html", label: "PX ↔ REM 変換ツール" } },
+    { href: "/ja/blog-breakpoints.html", title: "ブレークポイントの決め方", desc: "フレームワークの標準値・デバイス幅・よくある間違い", category: "basics", date: "2026-12-17", tool: { href: "/ja/screen-sizes.html", label: "画面サイズ・ビューポート一覧" } },
   ],
 };
 
@@ -364,6 +379,16 @@ export const findGuide = (href: string) => [...GUIDES.ko, ...GUIDES.en, ...GUIDE
 
 /** 변경 이력. ja가 없는 항목은 일본어 페이지에서 영문으로 표시 */
 export const CHANGELOG: { version: string; date: string; items: { ko: string; en: string; ja?: string }[] }[] = [
+  {
+    version: "v3.10.0",
+    date: "2026.12.17",
+    items: [
+      { ko: "기종별 해상도·뷰포트 상세 페이지 28개 추가: 아이폰 18 Pro·17·16·15, 갤럭시 S26·S25·S24, 픽셀 10, 아이패드의 뷰포트 크기·해상도·DPR·px → vw 변환값", en: "28 new per-device viewport pages: iPhone 18 Pro, 17, 16 and 15, Galaxy S26, S25 and S24, Pixel 10 and iPad, each with viewport size, resolution, DPR and px to vw values", ja: "機種別の画面サイズ・ビューポート詳細ページを28機種追加：iPhone 18 Pro・17・16・15、Galaxy S26・S25・S24、Pixel 10、iPadのビューポートサイズ・解像度・DPR・px → vw変換値" },
+      { ko: "PX ↔ Tailwind 변환기 추가: px를 Tailwind 클래스·rem으로 변환하고 스페이싱·글자 크기·둥근 모서리·브레이크포인트 표 제공 (v4·v3 차이 포함)", en: "New PX to Tailwind converter: px to Tailwind classes and rem, with spacing, font size, border radius and breakpoint charts (v4 and v3 differences included)", ja: "PX ↔ Tailwind変換ツールを追加：pxをTailwindのクラス・remに変換し、余白・文字サイズ・角丸・ブレークポイントの早見表を掲載（v4とv3の違いを含む）" },
+      { ko: "가이드 2편 추가: 반응형 브레이크포인트 정하는 법, postcss-px-to-viewport 설정법", en: "Two new guides: choosing responsive breakpoints, and the postcss-px-to-viewport setup guide", ja: "ガイドを2本追加：ブレークポイントの決め方、postcss-px-to-viewportの設定方法" },
+      { ko: "용지 사이즈 개별 페이지의 '한눈에 보기' 카드에 스타일이 적용되지 않던 문제 수정", en: "Fixed the unstyled 'At a glance' cards on the per-size paper pages", ja: "用紙サイズの個別ページで「ひと目でわかるサイズ」のカードにスタイルが適用されていなかった問題を修正" },
+    ],
+  },
   {
     version: "v3.9.1",
     date: "2026.12.04",

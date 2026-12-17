@@ -165,3 +165,121 @@ export const MONITORS: { name: string; w: number; h: number; ratio?: string }[] 
   { name: "5K", w: 5120, h: 2880 },
   { name: "8K UHD", w: 7680, h: 4320 },
 ];
+
+/** 개별 상세 페이지(/screen-sizes/<slug>.html)를 만드는 기종 */
+export interface DeviceModel {
+  slug: string;
+  /** DEVICE_GROUPS의 id */
+  group: string;
+  /** 값을 가져올 표의 행 (Device.name과 같아야 함) */
+  row: string;
+  name: L10n;
+  /** 출시 연도 */
+  year: string;
+  /** 화면 대각선 (인치). 표의 행이 범위로 적혀 있을 때 이 기종의 값 */
+  inch?: string;
+  /** 비교할 이전 기종의 slug */
+  prev?: string;
+}
+
+const ROW = {
+  proMax: "iPhone 18 Pro Max · 17 Pro Max · 16 Pro Max",
+  pro: "iPhone 18 Pro · 17 Pro · 17 · 16 Pro",
+  plus: "iPhone 16 Plus · 15 Pro Max · 15 Plus · 14 Pro Max",
+  i16: "iPhone 16 · 15 Pro · 15 · 14 Pro",
+  i14: "iPhone 17e · 16e · 14 · 13 · 13 Pro · 12 · 12 Pro",
+  se: "iPhone SE (2·3세대) · 8 · 7 · 6s · 6",
+  s26: "Galaxy S26 · S25 · S24",
+};
+
+const iphone = (slug: string, model: string, row: string, year: string, prev?: string): DeviceModel => ({
+  slug,
+  group: "iphone",
+  row,
+  name: { ko: `아이폰 ${model}`, en: `iPhone ${model}`, ja: `iPhone ${model}` },
+  year,
+  prev,
+});
+
+const galaxy = (slug: string, model: string, row: string, year: string, inch: string, prev?: string): DeviceModel => ({
+  slug,
+  group: "galaxy",
+  row,
+  name: { ko: `갤럭시 ${model}`, en: `Galaxy ${model}`, ja: `Galaxy ${model}` },
+  year,
+  inch,
+  prev,
+});
+
+export const DEVICE_MODELS: DeviceModel[] = [
+  iphone("iphone-18-pro-max", "18 Pro Max", ROW.proMax, "2026", "iphone-17-pro-max"),
+  iphone("iphone-18-pro", "18 Pro", ROW.pro, "2026", "iphone-17-pro"),
+  iphone("iphone-air", "Air", "iPhone Air", "2025"),
+  iphone("iphone-17-pro-max", "17 Pro Max", ROW.proMax, "2025", "iphone-16-pro-max"),
+  iphone("iphone-17-pro", "17 Pro", ROW.pro, "2025", "iphone-16-pro"),
+  iphone("iphone-17", "17", ROW.pro, "2025", "iphone-16"),
+  iphone("iphone-17e", "17e", ROW.i14, "2026", "iphone-16e"),
+  iphone("iphone-16-pro-max", "16 Pro Max", ROW.proMax, "2024", "iphone-15-pro-max"),
+  iphone("iphone-16-pro", "16 Pro", ROW.pro, "2024", "iphone-15-pro"),
+  iphone("iphone-16-plus", "16 Plus", ROW.plus, "2024"),
+  iphone("iphone-16", "16", ROW.i16, "2024", "iphone-15"),
+  iphone("iphone-16e", "16e", ROW.i14, "2025", "iphone-se"),
+  iphone("iphone-15-pro-max", "15 Pro Max", ROW.plus, "2023"),
+  iphone("iphone-15-pro", "15 Pro", ROW.i16, "2023"),
+  iphone("iphone-15", "15", ROW.i16, "2023", "iphone-14"),
+  iphone("iphone-14", "14", ROW.i14, "2022", "iphone-13"),
+  iphone("iphone-13", "13", ROW.i14, "2021"),
+  {
+    slug: "iphone-se",
+    group: "iphone",
+    row: ROW.se,
+    name: { ko: "아이폰 SE (2·3세대)", en: "iPhone SE (2nd, 3rd gen)", ja: "iPhone SE（第2・第3世代）" },
+    year: "2020~2022",
+  },
+  galaxy("galaxy-s26", "S26", ROW.s26, "2026", "6.3", "galaxy-s25"),
+  galaxy("galaxy-s25", "S25", ROW.s26, "2025", "6.2", "galaxy-s24"),
+  galaxy("galaxy-s24", "S24", ROW.s26, "2024", "6.2"),
+  galaxy("galaxy-s24-ultra", "S24 Ultra", "Galaxy S24 Ultra · S24+", "2024", "6.8"),
+  { slug: "pixel-10-pro", group: "pixel", row: "Pixel 10 Pro · 9 Pro", name: { ko: "픽셀 10 Pro", en: "Pixel 10 Pro", ja: "Pixel 10 Pro" }, year: "2025" },
+  { slug: "pixel-10", group: "pixel", row: "Pixel 10 · 9 · 9a", name: { ko: "픽셀 10", en: "Pixel 10", ja: "Pixel 10" }, year: "2025" },
+  {
+    slug: "ipad-pro-13",
+    group: "ipad",
+    row: "iPad Pro 13″ (M4·M5)",
+    name: { ko: "아이패드 프로 13 (M4·M5)", en: "iPad Pro 13-inch (M4, M5)", ja: "iPad Pro 13インチ（M4・M5）" },
+    year: "2024~2025",
+  },
+  {
+    slug: "ipad-pro-11",
+    group: "ipad",
+    row: "iPad Pro 11″ (M4·M5)",
+    name: { ko: "아이패드 프로 11 (M4·M5)", en: "iPad Pro 11-inch (M4, M5)", ja: "iPad Pro 11インチ（M4・M5）" },
+    year: "2024~2025",
+  },
+  {
+    slug: "ipad-air-11",
+    group: "ipad",
+    row: "iPad Air 11″ (M2 이후) · iPad (A16)",
+    name: { ko: "아이패드 에어 11 (M2 이후)", en: "iPad Air 11-inch (M2 and later)", ja: "iPad Air 11インチ（M2以降）" },
+    year: "2024~",
+  },
+  {
+    slug: "ipad-mini",
+    group: "ipad",
+    row: "iPad mini (A17 Pro) · mini 6",
+    name: { ko: "아이패드 미니 (A17 Pro)", en: "iPad mini (A17 Pro)", ja: "iPad mini（A17 Pro）" },
+    year: "2024",
+  },
+];
+
+export const DEVICE_SLUGS = DEVICE_MODELS.map((m) => m.slug);
+
+/** 상세 페이지 기종과 그 기종의 표 값. 행 이름이 표와 어긋나면 빌드에서 바로 드러나게 예외를 던진다 */
+export function findModel(slug: string) {
+  const model = DEVICE_MODELS.find((m) => m.slug === slug);
+  if (!model) throw new Error(`기기 상세 페이지 slug를 찾을 수 없음: ${slug}`);
+  const group = DEVICE_GROUPS.find((g) => g.id === model.group);
+  const device = group?.devices.find((d) => d.name === model.row);
+  if (!group || !device) throw new Error(`기기 표에서 행을 찾을 수 없음: ${model.row}`);
+  return { model, group, device };
+}

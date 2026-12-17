@@ -1,0 +1,12 @@
+---
+import Page from "../../../components/DeviceDetail.astro";
+import { DEVICE_SLUGS } from "../../../data/devices";
+
+export function getStaticPaths() {
+  return DEVICE_SLUGS.map((slug) => ({ params: { device: slug }, props: { slug } }));
+}
+
+const { slug } = Astro.props;
+---
+
+<Page lang="ja" slug={slug} />

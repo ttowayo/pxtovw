@@ -1,0 +1,114 @@
+<p>ブレークポイントは、レイアウトが切り替わる画面幅のことです。大切なのは数値そのものより「なぜその値なのか」です。この記事では、フレームワークの初期値と実際のデバイスのビューポート幅を並べて、プロジェクトに合った値を決める手順をまとめます。</p>
+
+      <h2>1. ブレークポイントはビューポート幅が基準です</h2>
+      <p>メディアクエリの<code>min-width</code>は、画面解像度ではなくCSSのビューポート幅を見ています。解像度が1206pxのiPhone 17もビューポート幅は402pxなので、<code>@media (min-width: 768px)</code>は適用されません。機種ごとの値は<a href="/ja/screen-sizes.html">画面サイズ・ビューポート一覧</a>で確認できます。</p>
+      <p>書き方は2通りあります。狭い画面のスタイルを基本にして<code>min-width</code>で広い画面を追加するモバイルファーストと、その逆の<code>max-width</code>方式です。フレームワークの初期値はすべて<code>min-width</code>基準です。</p>
+
+      <h2>2. フレームワークの標準ブレークポイント</h2>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>名前</th>
+            <th>Tailwind CSS</th>
+            <th>Bootstrap 5</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>sm</td><td>640px (40rem)</td><td>576px</td></tr>
+          <tr><td>md</td><td>768px (48rem)</td><td>768px</td></tr>
+          <tr><td>lg</td><td>1024px (64rem)</td><td>992px</td></tr>
+          <tr><td>xl</td><td>1280px (80rem)</td><td>1200px</td></tr>
+          <tr><td>2xl / xxl</td><td>1536px (96rem)</td><td>1400px</td></tr>
+        </tbody>
+      </table></div>
+      <p>Material Design 3は、値ではなく範囲に名前を付けています。</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>ウィンドウサイズクラス</th>
+            <th>幅</th>
+            <th>主なデバイス</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Compact</td><td>600未満</td><td>スマホ（縦向き）</td></tr>
+          <tr><td>Medium</td><td>600〜839</td><td>タブレット（縦向き）、開いた折りたたみ端末</td></tr>
+          <tr><td>Expanded</td><td>840〜1199</td><td>タブレット（横向き）、小型ノートPC</td></tr>
+          <tr><td>Large</td><td>1200〜1599</td><td>ノートPC、デスクトップ</td></tr>
+          <tr><td>Extra-large</td><td>1600以上</td><td>大型モニター</td></tr>
+        </tbody>
+      </table></div>
+      <p>3つの体系に共通する境目は、600〜768px（スマホとタブレットの間）と1024〜1200px（タブレットとデスクトップの間）です。</p>
+
+      <h2>3. 実際のデバイスはどこにあるか</h2>
+      <p>ブレークポイントは、デバイスのビューポート幅の「すき間」に置くと、同じ種類のデバイスに同じレイアウトが表示されます。</p>
+      <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th>デバイス</th>
+            <th>ビューポート幅</th>
+            <th>例</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>スマホ縦向き（最近の機種）</td><td>360〜440px</td><td>Galaxy S26 360、iPhone 17 402、iPhone 17 Pro Max 440</td></tr>
+          <tr><td>タブレット縦向き</td><td>744〜1032px</td><td>iPad mini 744、iPad Air 11インチ 820、iPad Pro 13インチ 1032</td></tr>
+          <tr><td>タブレット横向き</td><td>1024〜1376px</td><td>旧型iPad 1024、iPad mini 1133、iPad Air 11インチ 1180</td></tr>
+          <tr><td>ノートPC</td><td>1280〜1728px</td><td>MacBook Air 13インチ 1470、1920のモニターを125%表示 1536</td></tr>
+          <tr><td>デスクトップモニター</td><td>1920px以上</td><td>フルHD 1920、WQHD 2560</td></tr>
+        </tbody>
+      </table></div>
+      <p>スマホは440pxで終わり、タブレットは744pxから始まります。その間ならどこに境目を置いても結果は同じなので、600pxでも768pxでもスマホとタブレットは分かれます。違いが出るのはiPad miniです。境目が768pxだと、744pxのiPad miniにはスマホ用のレイアウトが表示されます。iPad miniにタブレット用のレイアウトを見せたいなら、境目を600〜740pxの間に下げてください。</p>
+
+      <h2>4. 最初は3区分で十分です</h2>
+      <p>スマホ・タブレット・デスクトップの3区分から始めて、内容が実際に崩れる位置にだけブレークポイントを追加すると管理しやすくなります。</p>
+      <pre class="code"><code>/* 基本：スマホ（0〜767px） */
+.grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+/* タブレット（768px〜） */
+@media (min-width: 768px) {
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+}
+
+/* デスクトップ（1280px〜） */
+@media (min-width: 1280px) {
+  .grid { grid-template-columns: repeat(4, 1fr); }
+}</code></pre>
+      <p>デスクトップの境目を1024pxにするか1280pxにするかは、横向きのタブレットをどちらとして扱うかで決まります。タブレット横向き（1024〜1376px）でデスクトップ用のメニューが余裕をもって収まるなら1024px、窮屈なら1280pxが適しています。</p>
+
+      <aside class="callout callout-tip"><p class="callout-title">値は1か所にまとめましょう</p><p>メディアクエリの条件にはCSS変数を使えません。Sassの変数、PostCSSの<code>@custom-media</code>、Tailwindのテーマ設定など、ビルド時に置き換えられる場所に定義しておけば、値を変えるときに1か所の修正で済みます。</p></aside>
+
+      <h2>5. デバイスではなく内容に合わせて決める</h2>
+      <p>ブラウザのウィンドウをゆっくり広げていき、レイアウトが不自然になる位置が、そのデザインのブレークポイントです。確認するポイントは次のとおりです。</p>
+      <ul>
+        <li>本文の1行が日本語で40文字前後を超えたら、段組みにするか最大幅を指定します。</li>
+        <li>カード1枚の幅が280pxを下回ったら、列数を減らします。</li>
+        <li>横並びのメニューが2行に折り返すなら、その手前の幅でハンバーガーメニューに切り替えます。</li>
+        <li>表の列が画面に収まらなくなったら、横スクロールにするかカード型に変えます。</li>
+      </ul>
+
+      <h2>6. ブレークポイントの間は可変の値で埋める</h2>
+      <p>ブレークポイントを増やすほど、管理するスタイルも増えます。フォントサイズや余白は、メディアクエリの代わりに<code>clamp()</code>で範囲全体をなめらかに変化させると、ブレークポイントの数を減らせます。</p>
+      <pre class="code"><code>/* 375pxで24px → 1440pxで40px */
+h1 { font-size: clamp(1.5rem, 1.148rem + 1.502vw, 2.5rem); }
+
+/* 列数はメディアクエリなしで自動調整 */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }</code></pre>
+      <p><code>clamp()</code>の値は、<a href="/ja/clamp-generator.html">Clampジェネレーター</a>に2つの画面幅とサイズを入れるとすぐに求められます。使い回すコンポーネントは、画面ではなく自分が置かれた枠の幅に反応させたいので、コンテナクエリのほうが向いています。</p>
+      <pre class="code"><code>.card-wrap { container-type: inline-size; }
+
+@container (min-width: 480px) {
+  .card { display: grid; grid-template-columns: 160px 1fr; }
+}</code></pre>
+
+      <h2>7. よくある間違い</h2>
+      <ul>
+        <li><strong>境目で2つの条件が重なる。</strong><code>max-width: 768px</code>と<code>min-width: 768px</code>は、ちょうど768pxのとき両方が適用されます。範囲構文の<code>@media (width &lt; 768px)</code>と<code>@media (width &gt;= 768px)</code>を使えば重なりません。現在の主要ブラウザはすべて対応しています。</li>
+        <li><strong>1機種だけを狙う。</strong><code>(min-width: 402px) and (max-width: 402px)</code>のような条件は、次の機種で崩れます。範囲で指定してください。</li>
+        <li><strong>解像度と混同する。</strong>1920 × 1080のモニターも、Windowsの拡大率125%ではビューポートが1536pxになります。デスクトップのデザインカンプが1920px基準なら、1536pxでも確認が必要です。</li>
+        <li><strong>高さを見ていない。</strong>横向きのスマホは高さが360〜440pxしかありません。固定ヘッダーや全画面のセクションは、<code>(max-height: 480px)</code>のような高さの条件もあわせて確認します。</li>
+        <li><strong>ブレークポイントが多すぎる。</strong>6つ以上になると、区間ごとに確認する画面が増えて保守が難しくなります。まず可変の値に置き換えられないか検討してください。</li>
+      </ul>
+
+      <h2>まとめ</h2>
+      <p>768pxと1280px（または1024px）の2つから始めて、内容が崩れる位置にだけブレークポイントを追加しましょう。その間は<code>clamp()</code>と自動グリッドで埋め、コンポーネントの内側はコンテナクエリで対応します。モバイルファーストで書く順番は<a href="/ja/blog-mobile-first.html">モバイルファーストCSS実践ガイド</a>に、メディアクエリとコンテナクエリの基本は<a href="/ja/blog-responsive-design.html">レスポンシブWebデザインの基本</a>にまとめています。</p>

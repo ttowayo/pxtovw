@@ -1,0 +1,599 @@
+---
+import Base from "../layouts/Base.astro";
+import { LANG_PREFIX, SITE_URL, type Lang } from "../data/site";
+import { fmt } from "../lib/vw";
+import { SPACING, TEXT, RADIUS, BREAKPOINTS, CONTAINERS, LEADING, TRACKING, PREFIXES } from "../lib/tailwind";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const p = LANG_PREFIX[lang];
+const path = `${p}/px-to-tailwind.html`;
+
+const px = (rem: number) => fmt(rem * 16, 2);
+const cols = <T,>(list: T[], n: number) => {
+  const size = Math.ceil(list.length / n);
+  return Array.from({ length: n }, (_, i) => list.slice(i * size, (i + 1) * size));
+};
+
+const c = {
+  ko: {
+    title: "PX to Tailwind 변환기 | Tailwind CSS 단위 표 (px·rem·클래스)",
+    description:
+      "px를 Tailwind CSS 클래스로 바로 변환합니다. p-4는 16px, text-lg는 18px. 스페이싱·글자 크기·둥근 모서리·브레이크포인트의 px·rem 값을 표로 정리했고 v4와 v3 차이도 함께 확인할 수 있습니다.",
+    keywords: "tailwind px 변환, px to tailwind, tailwind 단위, tailwind spacing px, tailwind rem px, tailwind 글자 크기, tailwind 브레이크포인트, tailwind p-4 px, 테일윈드 단위 표, 테일윈드 px",
+    eyebrow: "px to Tailwind · Tailwind to px",
+    h1: "PX ↔ Tailwind 변환기",
+    lead: "시안의 px 값을 Tailwind CSS 클래스와 rem으로 바꾸고, 클래스의 숫자를 px로 되돌립니다. 결과를 클릭하면 복사됩니다.",
+    appDesc: "px를 Tailwind CSS 스페이싱·글자 크기 클래스와 rem으로, Tailwind 숫자를 px로 변환하는 도구입니다.",
+    home: "PX to VW 변환기",
+    prefix: "속성",
+    toTw: "px → Tailwind",
+    toTwSub: "시안의 px 값을 입력하세요",
+    toPx: "Tailwind → px",
+    toPxSub: "클래스의 숫자를 입력하세요 (p-4의 4)",
+    lblClass: "클래스",
+    lblArb: "임의 값",
+    lblText: "글자 크기",
+    copy: "복사",
+    copied: "복사됨",
+    v3Hint: "v3에서는 이 숫자가 기본 스케일에 없습니다. 임의 값 표기를 쓰세요.",
+    spTitle: "Tailwind 스페이싱 표 (px·rem)",
+    spSub: "padding, margin, gap, width, height가 함께 쓰는 값입니다. 숫자 1은 0.25rem, 곧 4px입니다. v4는 0.25 단위의 모든 숫자를 받으므로 표에 없는 p-13(52px)이나 p-4.5(18px)도 그대로 쓸 수 있습니다.",
+    spCols: ["숫자", "rem", "px"],
+    txTitle: "Tailwind 글자 크기 표",
+    txSub: "text-* 클래스는 글자 크기와 기본 행간을 함께 지정합니다.",
+    txCols: ["클래스", "글자 크기", "px", "기본 행간"],
+    rdTitle: "Tailwind 둥근 모서리 표",
+    rdSub: "v4에서 이름이 한 칸씩 밀렸습니다. v3의 rounded-sm은 v4의 rounded-xs, v3의 rounded는 v4의 rounded-sm입니다.",
+    rdCols: ["v4 클래스", "v3 클래스", "rem", "px"],
+    none: "없음",
+    bpTitle: "Tailwind 브레이크포인트와 컨테이너 너비",
+    bpSub: "브레이크포인트는 '이 너비 이상'일 때 적용되는 min-width 기준입니다. md:flex는 768px 이상에서 flex가 됩니다.",
+    bpCols: ["접두사", "rem", "px"],
+    ctSub: "max-w-* 클래스에 쓰는 컨테이너 너비입니다.",
+    ctCols: ["클래스", "rem", "px"],
+    tyTitle: "행간·자간 클래스",
+    tyCols: ["클래스", "값"],
+    howTitle: "px를 Tailwind 클래스로 바꾸는 공식",
+    how: [
+      "Tailwind의 스페이싱 숫자는 0.25rem의 배수입니다. 루트 글자 크기가 16px일 때 숫자 1이 4px이므로, px 값을 4로 나누면 클래스에 쓸 숫자가 나옵니다.",
+      "표에 없는 값이나 소수 px는 대괄호 안에 값을 그대로 적는 임의 값 표기를 씁니다. px, rem, vw 등 모든 CSS 단위를 넣을 수 있습니다.",
+    ],
+    formulas: ["Tailwind 숫자 = px ÷ 4", "px = Tailwind 숫자 × 4", "rem = px ÷ 16", "", "24px → p-6 (1.5rem)", "18px → p-4.5 (v4) 또는 p-[18px]", "13.5px → p-[13.5px]"],
+    vwTitle: "Tailwind에서 vw를 쓰려면",
+    vw: [
+      "Tailwind 기본 스케일은 rem 기준이라 화면 너비에 비례하지 않습니다. 시안 비율을 그대로 유지하려면 임의 값에 vw를 넣습니다. 1920px 시안의 320px은 16.667vw이므로 w-[16.667vw]로 씁니다.",
+      "글자 크기는 vw만 쓰면 확대가 되지 않으므로 clamp()와 함께 씁니다. 임의 값 안에서는 공백 대신 밑줄을 씁니다.",
+    ],
+    vwCode: `<div class="w-[16.667vw] p-[1.25vw]">…</div>\n\n<h1 class="text-[clamp(1.5rem,1.148rem_+_1.502vw,2.5rem)]">…</h1>`,
+    faqTitle: "자주 묻는 질문",
+    faq: [
+      { q: "Tailwind p-4는 몇 px인가요?", a: "p-4는 1rem, 루트 글자 크기 16px 기준으로 16px입니다. 숫자에 4를 곱하면 px가 됩니다. p-2는 8px, p-6은 24px, p-8은 32px입니다." },
+      { q: "Tailwind 숫자 1은 몇 px인가요?", a: "0.25rem, 곧 4px입니다. Tailwind v4에서는 --spacing 변수 하나(0.25rem)에 숫자를 곱해 모든 스페이싱 값을 만듭니다." },
+      { q: "18px처럼 표에 없는 값은 어떻게 쓰나요?", a: "v4에서는 0.25 단위의 숫자를 모두 쓸 수 있어 p-4.5가 18px입니다. v3에서는 기본 스케일에 없으므로 p-[18px]처럼 임의 값 표기를 쓰거나 설정 파일에 값을 추가합니다." },
+      { q: "text-lg는 몇 px인가요?", a: "text-lg는 1.125rem, 곧 18px이고 기본 행간은 28px입니다. text-sm은 14px, text-base는 16px, text-xl은 20px, text-2xl은 24px입니다." },
+      { q: "Tailwind 값은 왜 px가 아니라 rem인가요?", a: "rem은 사용자가 브라우저에서 정한 글자 크기를 따라 함께 커지기 때문입니다. 루트 글자 크기가 16px이 아니면 표의 px 값도 같은 비율로 달라집니다." },
+    ],
+    related: "함께 쓰는 도구",
+    links: [
+      { href: "/px-to-rem.html", title: "PX ↔ REM 변환기", desc: "루트 폰트 기준 rem 변환과 변환표" },
+      { href: "/", title: "PX to VW 변환기", desc: "임의 값에 넣을 vw 계산" },
+      { href: "/clamp-generator.html", title: "Clamp 생성기", desc: "text-[clamp()]에 넣을 값 생성" },
+      { href: "/screen-sizes.html", title: "기기별 해상도 표", desc: "브레이크포인트를 정할 때 보는 뷰포트 크기" },
+    ],
+  },
+  en: {
+    title: "PX to Tailwind Converter | Tailwind CSS Spacing & Font Size Chart (px, rem)",
+    description:
+      "Convert px to Tailwind CSS classes instantly: p-4 is 16px, text-lg is 18px. Charts for spacing, font size, border radius and breakpoints in px and rem, with the differences between v4 and v3.",
+    keywords: "px to tailwind, tailwind px converter, tailwind spacing px, tailwind rem to px, tailwind font size px, tailwind spacing scale, tailwind breakpoints px, tailwind p-4 in px, tailwind units chart",
+    eyebrow: "px to Tailwind · Tailwind to px",
+    h1: "PX to Tailwind Converter",
+    lead: "Turn mockup px values into Tailwind CSS classes and rem, or turn a class number back into px. Click a result to copy it.",
+    appDesc: "Converts px to Tailwind CSS spacing and font-size classes and rem, and Tailwind numbers back to px.",
+    home: "PX to VW Converter",
+    prefix: "Property",
+    toTw: "px → Tailwind",
+    toTwSub: "Enter a px value from your mockup",
+    toPx: "Tailwind → px",
+    toPxSub: "Enter the number in the class (the 4 in p-4)",
+    lblClass: "Class",
+    lblArb: "Arbitrary",
+    lblText: "Font size",
+    copy: "Copy",
+    copied: "Copied",
+    v3Hint: "This number is not in the v3 default scale. Use the arbitrary value there.",
+    spTitle: "Tailwind spacing scale (px and rem)",
+    spSub: "Shared by padding, margin, gap, width and height. One unit is 0.25rem, which is 4px. v4 accepts any number in 0.25 steps, so values missing from the chart such as p-13 (52px) or p-4.5 (18px) work as they are.",
+    spCols: ["Number", "rem", "px"],
+    txTitle: "Tailwind font size chart",
+    txSub: "Each text-* class sets a font size and a default line height.",
+    txCols: ["Class", "Font size", "px", "Default line height"],
+    rdTitle: "Tailwind border radius chart",
+    rdSub: "The names shifted by one step in v4: v3's rounded-sm is rounded-xs in v4, and v3's rounded is rounded-sm.",
+    rdCols: ["v4 class", "v3 class", "rem", "px"],
+    none: "none",
+    bpTitle: "Tailwind breakpoints and container widths",
+    bpSub: "Breakpoints are min-width values that apply at that width and up: md:flex becomes flex from 768px.",
+    bpCols: ["Prefix", "rem", "px"],
+    ctSub: "Container widths used by the max-w-* classes.",
+    ctCols: ["Class", "rem", "px"],
+    tyTitle: "Line height and letter spacing classes",
+    tyCols: ["Class", "Value"],
+    howTitle: "The px to Tailwind formula",
+    how: [
+      "Tailwind spacing numbers are multiples of 0.25rem. With a 16px root font size one unit is 4px, so dividing a px value by 4 gives the number to put in the class.",
+      "For values outside the scale, or fractional px, write the value in square brackets. Arbitrary values accept any CSS unit, including px, rem and vw.",
+    ],
+    formulas: ["Tailwind number = px ÷ 4", "px = Tailwind number × 4", "rem = px ÷ 16", "", "24px → p-6 (1.5rem)", "18px → p-4.5 (v4) or p-[18px]", "13.5px → p-[13.5px]"],
+    vwTitle: "Using vw in Tailwind",
+    vw: [
+      "The default scale is rem-based, so it does not follow the screen width. To keep mockup proportions, put vw in an arbitrary value: 320px on a 1920px mockup is 16.667vw, written as w-[16.667vw].",
+      "Font sizes in plain vw cannot be zoomed, so pair them with clamp(). Inside an arbitrary value, use underscores instead of spaces.",
+    ],
+    vwCode: `<div class="w-[16.667vw] p-[1.25vw]">…</div>\n\n<h1 class="text-[clamp(1.5rem,1.148rem_+_1.502vw,2.5rem)]">…</h1>`,
+    faqTitle: "Frequently asked questions",
+    faq: [
+      { q: "How many px is p-4 in Tailwind?", a: "p-4 is 1rem, which is 16px at the default 16px root font size. Multiply the number by 4 to get px: p-2 is 8px, p-6 is 24px and p-8 is 32px." },
+      { q: "How many px is one Tailwind spacing unit?", a: "0.25rem, or 4px. Tailwind v4 builds every spacing value by multiplying a single --spacing variable (0.25rem) by the number in the class." },
+      { q: "How do I use a value that is not in the scale, like 18px?", a: "In v4 any number in 0.25 steps works, so p-4.5 is 18px. In v3 it is not in the default scale, so use an arbitrary value such as p-[18px] or add the value to your config." },
+      { q: "How many px is text-lg?", a: "text-lg is 1.125rem, or 18px, with a default line height of 28px. text-sm is 14px, text-base is 16px, text-xl is 20px and text-2xl is 24px." },
+      { q: "Why does Tailwind use rem instead of px?", a: "rem follows the font size the user sets in their browser, so the whole layout scales with it. If the root font size is not 16px, the px values in these charts change by the same ratio." },
+    ],
+    related: "Related tools",
+    links: [
+      { href: "/en/px-to-rem.html", title: "PX to REM Converter", desc: "rem conversion and chart by root font size" },
+      { href: "/en/", title: "PX to VW Converter", desc: "vw values for arbitrary classes" },
+      { href: "/en/clamp-generator.html", title: "Clamp Generator", desc: "Values for text-[clamp()]" },
+      { href: "/en/screen-sizes.html", title: "Device Screen Sizes", desc: "Viewport sizes for choosing breakpoints" },
+    ],
+  },
+  ja: {
+    title: "px Tailwind 変換ツール｜Tailwind CSSの余白・文字サイズ早見表（px・rem）",
+    description:
+      "pxをTailwind CSSのクラスにすぐ変換できます。p-4は16px、text-lgは18px。余白・文字サイズ・角丸・ブレークポイントのpx・rem値を早見表にまとめ、v4とv3の違いも確認できます。",
+    keywords: "tailwind px 変換, px tailwind 変換, tailwind 余白 px, tailwind rem px, tailwind 文字サイズ px, tailwind spacing 一覧, tailwind ブレークポイント px, tailwind p-4 px, tailwind 単位 早見表",
+    eyebrow: "px to Tailwind · Tailwind to px",
+    h1: "PX ↔ Tailwind 変換ツール",
+    lead: "デザインカンプのpx値をTailwind CSSのクラスとremに変換し、クラスの数値からpxに戻すこともできます。結果をクリックするとコピーされます。",
+    appDesc: "pxをTailwind CSSの余白・文字サイズのクラスとremに、Tailwindの数値をpxに変換するツールです。",
+    home: "PX to VW 変換ツール",
+    prefix: "プロパティ",
+    toTw: "px → Tailwind",
+    toTwSub: "デザインカンプのpx値を入力してください",
+    toPx: "Tailwind → px",
+    toPxSub: "クラスの数値を入力してください（p-4の4）",
+    lblClass: "クラス",
+    lblArb: "任意の値",
+    lblText: "文字サイズ",
+    copy: "コピー",
+    copied: "コピーしました",
+    v3Hint: "この数値はv3の標準スケールにありません。v3では任意の値の書き方を使ってください。",
+    spTitle: "Tailwindの余白（spacing）早見表（px・rem）",
+    spSub: "padding・margin・gap・width・heightで共通して使う値です。数値の1は0.25rem、つまり4pxです。v4では0.25刻みのすべての数値が使えるため、表にないp-13（52px）やp-4.5（18px）もそのまま書けます。",
+    spCols: ["数値", "rem", "px"],
+    txTitle: "Tailwindの文字サイズ早見表",
+    txSub: "text-*クラスは、文字サイズと標準の行間をあわせて指定します。",
+    txCols: ["クラス", "文字サイズ", "px", "標準の行間"],
+    rdTitle: "Tailwindの角丸早見表",
+    rdSub: "v4では名前が1段階ずつずれました。v3のrounded-smはv4のrounded-xs、v3のroundedはv4のrounded-smにあたります。",
+    rdCols: ["v4のクラス", "v3のクラス", "rem", "px"],
+    none: "なし",
+    bpTitle: "Tailwindのブレークポイントとコンテナ幅",
+    bpSub: "ブレークポイントは「この幅以上」で適用されるmin-width基準です。md:flexは768px以上でflexになります。",
+    bpCols: ["接頭辞", "rem", "px"],
+    ctSub: "max-w-*クラスで使うコンテナ幅です。",
+    ctCols: ["クラス", "rem", "px"],
+    tyTitle: "行間・字間のクラス",
+    tyCols: ["クラス", "値"],
+    howTitle: "pxをTailwindのクラスに変換する計算式",
+    how: [
+      "Tailwindの余白の数値は0.25remの倍数です。ルートの文字サイズが16pxなら数値の1が4pxなので、px値を4で割るとクラスに書く数値になります。",
+      "表にない値や小数のpxは、角括弧の中に値をそのまま書く任意の値（arbitrary value）を使います。px・rem・vwなど、すべてのCSS単位を指定できます。",
+    ],
+    formulas: ["Tailwindの数値 = px ÷ 4", "px = Tailwindの数値 × 4", "rem = px ÷ 16", "", "24px → p-6 (1.5rem)", "18px → p-4.5 (v4) または p-[18px]", "13.5px → p-[13.5px]"],
+    vwTitle: "Tailwindでvwを使うには",
+    vw: [
+      "Tailwindの標準スケールはrem基準なので、画面幅には連動しません。デザインカンプの比率をそのまま保ちたいときは、任意の値にvwを指定します。1920pxカンプの320pxは16.667vwなので、w-[16.667vw]と書きます。",
+      "文字サイズはvwだけだと拡大できなくなるため、clamp()と組み合わせます。任意の値の中では、空白の代わりにアンダースコアを使います。",
+    ],
+    vwCode: `<div class="w-[16.667vw] p-[1.25vw]">…</div>\n\n<h1 class="text-[clamp(1.5rem,1.148rem_+_1.502vw,2.5rem)]">…</h1>`,
+    faqTitle: "よくある質問",
+    faq: [
+      { q: "Tailwindのp-4は何pxですか？", a: "p-4は1remで、ルートの文字サイズが16pxなら16pxです。数値に4を掛けるとpxになります。p-2は8px、p-6は24px、p-8は32pxです。" },
+      { q: "Tailwindの数値1は何pxですか？", a: "0.25rem、つまり4pxです。Tailwind v4では、--spacing変数（0.25rem）にクラスの数値を掛けてすべての余白の値を作ります。" },
+      { q: "18pxのように表にない値はどう書きますか？", a: "v4では0.25刻みの数値がすべて使えるので、p-4.5が18pxです。v3では標準スケールにないため、p-[18px]のように任意の値で書くか、設定ファイルに値を追加します。" },
+      { q: "text-lgは何pxですか？", a: "text-lgは1.125rem、つまり18pxで、標準の行間は28pxです。text-smは14px、text-baseは16px、text-xlは20px、text-2xlは24pxです。" },
+      { q: "Tailwindの値はなぜpxではなくremなのですか？", a: "remはユーザーがブラウザで設定した文字サイズに合わせて拡大・縮小されるためです。ルートの文字サイズが16pxでない場合、表のpx値も同じ比率で変わります。" },
+    ],
+    related: "あわせて使いたいツール",
+    links: [
+      { href: "/ja/px-to-rem.html", title: "PX ↔ REM 変換", desc: "ルートfont-size基準のrem変換と変換表" },
+      { href: "/ja/", title: "PX to VW 変換ツール", desc: "任意の値に入れるvwを計算" },
+      { href: "/ja/clamp-generator.html", title: "Clamp生成ツール", desc: "text-[clamp()]に入れる値を生成" },
+      { href: "/ja/screen-sizes.html", title: "画面サイズ一覧", desc: "ブレークポイントを決めるときのビューポートサイズ" },
+    ],
+  },
+}[lang];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: c.h1,
+    url: SITE_URL + path,
+    description: c.appDesc,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "All",
+    offers: { "@type": "Offer", price: "0", priceCurrency: { ko: "KRW", en: "USD", ja: "JPY" }[lang] },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: c.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: c.home, item: SITE_URL + p + "/" },
+      { "@type": "ListItem", position: 2, name: c.h1, item: SITE_URL + path },
+    ],
+  },
+];
+---
+
+<Base lang={lang} path={path} title={c.title} description={c.description} keywords={c.keywords} jsonLd={jsonLd} active="tailwind">
+  <div class="page-hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.h1}</h1>
+    <p>{c.lead}</p>
+  </div>
+
+  <section class="vt" data-tailwind>
+    <div class="card vt-settings">
+      <div class="vt-base">
+        <span class="vt-label">{c.prefix}</span>
+        <div class="chip-row" role="group" aria-label={c.prefix}>
+          {
+            PREFIXES.map((name, i) => (
+              <button type="button" class="chip" data-prefix={name} aria-pressed={i === 0 ? "true" : "false"}>
+                {name}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+    <div class="vt-pair">
+      <div class="card vt-card">
+        <div class="vt-card-head"><h2><label for="tw-px">{c.toTw}</label></h2></div>
+        <p class="vt-card-sub">{c.toTwSub}</p>
+        <div class="vt-input">
+          <input id="tw-px" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="16" autofocus />
+          <span class="unit">px</span>
+        </div>
+        <div class="vt-results">
+          <button type="button" class="vt-result is-compact" data-out="class">
+            <span class="vt-result-label">{c.lblClass}</span>
+            <span class="vt-result-value is-empty">p-4</span>
+            <span class="vt-result-copy">{c.copy}</span>
+          </button>
+          <button type="button" class="vt-result is-compact" data-out="arb">
+            <span class="vt-result-label">{c.lblArb}</span>
+            <span class="vt-result-value is-empty">p-[16px]</span>
+            <span class="vt-result-copy">{c.copy}</span>
+          </button>
+          <button type="button" class="vt-result is-compact" data-out="rem">
+            <span class="vt-result-label">rem</span>
+            <span class="vt-result-value is-empty">1rem</span>
+            <span class="vt-result-copy">{c.copy}</span>
+          </button>
+          <button type="button" class="vt-result is-compact" data-out="text">
+            <span class="vt-result-label">{c.lblText}</span>
+            <span class="vt-result-value is-empty">text-base</span>
+            <span class="vt-result-copy">{c.copy}</span>
+          </button>
+        </div>
+        <p class="tw-hint" id="tw-hint" hidden>{c.v3Hint}</p>
+      </div>
+      <div class="card vt-card">
+        <div class="vt-card-head"><h2><label for="tw-n">{c.toPx}</label></h2></div>
+        <p class="vt-card-sub">{c.toPxSub}</p>
+        <div class="vt-input">
+          <input id="tw-n" class="field" type="number" inputmode="decimal" min="0" step="any" placeholder="4" />
+          <span class="unit" id="tw-n-unit">p-N</span>
+        </div>
+        <div class="vt-results">
+          <button type="button" class="vt-result is-compact" data-out="n-px">
+            <span class="vt-result-label">px</span>
+            <span class="vt-result-value is-empty">16px</span>
+            <span class="vt-result-copy">{c.copy}</span>
+          </button>
+          <button type="button" class="vt-result is-compact" data-out="n-rem">
+            <span class="vt-result-label">rem</span>
+            <span class="vt-result-value is-empty">1rem</span>
+            <span class="vt-result-copy">{c.copy}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="tw-toast" role="status" data-label={c.copied}></div>
+  </section>
+
+  <div class="doc">
+    <section class="card doc-block">
+      <h2>{c.spTitle}</h2>
+      <p>{c.spSub}</p>
+      <div class="cv-tables tw-tables">
+        {
+          cols(SPACING, 3).map((list) => (
+            <table class="cv-table">
+              <thead>
+                <tr>{c.spCols.map((col) => <th scope="col">{col}</th>)}</tr>
+              </thead>
+              <tbody>
+                {list.map((s) => (
+                  <tr>
+                    <td>{s.key}</td>
+                    <td>{s.key === "px" ? "1px" : `${fmt(s.rem, 4)}rem`}</td>
+                    <td>{px(s.rem)}px</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.txTitle}</h2>
+      <p>{c.txSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>{c.txCols.map((col) => <th scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              TEXT.map((t) => (
+                <tr>
+                  <th scope="row">text-{t.key}</th>
+                  <td>{fmt(t.rem, 4)}rem</td>
+                  <td>{px(t.rem)}px</td>
+                  <td>{t.lh === null ? "1" : `${px(t.lh)}px (${fmt(t.lh, 4)}rem)`}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.howTitle}</h2>
+      {c.how.map((text) => <p>{text}</p>)}
+      <pre class="code">{c.formulas.join("\n")}</pre>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.rdTitle}</h2>
+      <p>{c.rdSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>{c.rdCols.map((col) => <th scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              RADIUS.map((r) => (
+                <tr>
+                  <th scope="row">{r.v4}</th>
+                  <td>{r.v3 ?? c.none}</td>
+                  <td>{fmt(r.rem, 4)}rem</td>
+                  <td>{px(r.rem)}px</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.bpTitle}</h2>
+      <p>{c.bpSub}</p>
+      <div class="table-scroll">
+        <table class="cv-table ar-table">
+          <thead>
+            <tr>{c.bpCols.map((col) => <th scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              BREAKPOINTS.map((b) => (
+                <tr>
+                  <th scope="row">{b.key}:</th>
+                  <td>{b.rem}rem</td>
+                  <td>{px(b.rem)}px</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>{c.ctSub}</p>
+      <div class="cv-tables tw-tables">
+        {
+          cols(CONTAINERS, 3).map((list) => (
+            <table class="cv-table">
+              <thead>
+                <tr>{c.ctCols.map((col) => <th scope="col">{col}</th>)}</tr>
+              </thead>
+              <tbody>
+                {list.map((b) => (
+                  <tr>
+                    <td>max-w-{b.key}</td>
+                    <td>{b.rem}rem</td>
+                    <td>{px(b.rem)}px</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.tyTitle}</h2>
+      <div class="tw-two">
+        <table class="cv-table">
+          <thead>
+            <tr>{c.tyCols.map((col) => <th scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              LEADING.map((l) => (
+                <tr>
+                  <td>leading-{l.key}</td>
+                  <td>{l.value}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <table class="cv-table">
+          <thead>
+            <tr>{c.tyCols.map((col) => <th scope="col">{col}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              TRACKING.map((l) => (
+                <tr>
+                  <td>tracking-{l.key}</td>
+                  <td>{l.value}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.vwTitle}</h2>
+      {c.vw.map((text) => <p>{text}</p>)}
+      <pre class="code">{c.vwCode}</pre>
+    </section>
+
+    <section class="card doc-block faq">
+      <h2>{c.faqTitle}</h2>
+      {
+        c.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="card doc-block">
+      <h2>{c.related}</h2>
+      <div class="link-grid">
+        {
+          c.links.map((l) => (
+            <a class="link-card" href={l.href}>
+              <strong>{l.title}</strong>
+              <span>{l.desc}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style is:global>
+  .tw-hint {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .tw-tables {
+    align-items: start;
+  }
+  .tw-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+  }
+  @media (max-width: 520px) {
+    .tw-two {
+      grid-template-columns: 1fr;
+    }
+  }
+  [data-tailwind] .vt-base {
+    flex-wrap: wrap;
+  }
+</style>
+
+<script>
+  import { fmt } from "../lib/vw";
+  import { spacingClass, arbitraryClass, textClass, inV3Scale } from "../lib/tailwind";
+  import { byId, copyText, loadPrefs, num, savePrefs, setResult } from "../lib/client";
+
+  const root = document.querySelector<HTMLElement>("[data-tailwind]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const pxEl = byId<HTMLInputElement>("tw-px");
+    const nEl = byId<HTMLInputElement>("tw-n");
+    const hint = byId("tw-hint");
+    const nUnit = byId("tw-n-unit");
+    const toast = byId("tw-toast");
+    const chips = [...root.querySelectorAll<HTMLButtonElement>("[data-prefix]")];
+    const out = (key: string) => root.querySelector<HTMLElement>(`[data-out="${key}"]`)!;
+
+    const KEY = "pxtovw.tailwind";
+    let prefix = loadPrefs(KEY).prefix || "p";
+    if (!chips.some((chip) => chip.dataset.prefix === prefix)) prefix = "p";
+    const query = new URLSearchParams(location.search);
+    if (query.get("px")) pxEl.value = query.get("px")!;
+    if (query.get("n")) nEl.value = query.get("n")!;
+
+    function render() {
+      chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.prefix === prefix)));
+      nUnit.textContent = `${prefix}-N`;
+
+      const px = num(pxEl);
+      const ok = px !== null && px >= 0;
+      const cls = ok ? spacingClass(prefix, px) : null;
+      setResult(out("class"), ok ? (cls ?? arbitraryClass(prefix, px)) : null, `${prefix}-4`);
+      setResult(out("arb"), ok ? arbitraryClass(prefix, px) : null, `${prefix}-[16px]`);
+      setResult(out("rem"), ok ? fmt(px / 16, 4) + "rem" : null, "1rem");
+      setResult(out("text"), ok && px > 0 ? textClass(px) : null, "text-base");
+      hint.hidden = !(ok && cls !== null && !inV3Scale(px / 4));
+
+      const n = num(nEl);
+      const okN = n !== null && n >= 0;
+      setResult(out("n-px"), okN ? fmt(n * 4, 2) + "px" : null, "16px");
+      setResult(out("n-rem"), okN ? fmt(n / 4, 4) + "rem" : null, "1rem");
+    }
+
+    chips.forEach((chip) =>
+      chip.addEventListener("click", () => {
+        prefix = chip.dataset.prefix!;
+        savePrefs(KEY, { prefix });
+        render();
+      }),
+    );
+    [pxEl, nEl].forEach((el) => el.addEventListener("input", render));
+    root.querySelectorAll<HTMLElement>(".vt-result").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.value || "", toast)));
+    render();
+  }
+</script>
