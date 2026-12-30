@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import VwTool from "../../components/VwTool.astro";
+import AdSlot from "../../components/AdSlot.astro";
 import { BASES, GUIDES, TOOLS, SITE_URL, basePathEn, toolHref } from "../../data/site";
 
 const faq = [
@@ -66,6 +67,8 @@ const referenceTools = REFERENCE_IDS.map((id) => TOOLS.find((t) => t.id === id))
   </div>
 
   <VwTool lang="en" />
+
+  <AdSlot slot="belowTool" lang="en" />
 
   <div class="doc">
     <section class="card doc-block">

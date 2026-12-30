@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import VwTool from "../../components/VwTool.astro";
+import AdSlot from "../../components/AdSlot.astro";
 import { BASES, GUIDES, TOOLS, SITE_URL, basePathJa, toolHref } from "../../data/site";
 
 const faq = [
@@ -68,6 +69,8 @@ const reading = GUIDES.ja.slice(0, 6);
   </div>
 
   <VwTool lang="ja" />
+
+  <AdSlot slot="belowTool" lang="ja" />
 
   <div class="doc">
     <section class="card doc-block">

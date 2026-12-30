@@ -1,5 +1,6 @@
 ---
 import Base from "./Base.astro";
+import AdSlot from "../components/AdSlot.astro";
 import { GUIDES, GUIDE_CATEGORY, LANG_PREFIX, findGuide, type Lang } from "../data/site";
 import { formatDate, readMinutes } from "../lib/text";
 
@@ -96,6 +97,8 @@ const guidesHref = `${LANG_PREFIX[lang]}/guides.html`;
         </a>
       )
     }
+
+    <AdSlot slot="inArticle" lang={lang} />
 
     {
       related.length > 0 && (

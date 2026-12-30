@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import AdSlot from "./AdSlot.astro";
 import { BASES, LANG_PREFIX, SITE_URL, basePath, basePathEn, basePathJa, type Lang } from "../data/site";
 import { DEVICE_GROUPS, DEVICE_MODELS, DEVICES_CHECKED, MONITORS, type Device } from "../data/devices";
 import { simplify } from "../lib/ratio";
@@ -53,7 +54,7 @@ const BOOTSTRAP: [string, number][] = [
 
 const c = {
   ko: {
-    title: "기기별 해상도·뷰포트 크기 표 | 아이폰·갤럭시·아이패드 화면 크기 (CSS px)",
+    title: "기기별 해상도·뷰포트 크기 표 (2026 최신) | 아이폰 17·16·갤럭시·아이패드 CSS px",
     description:
       "아이폰, 갤럭시, 아이패드, 픽셀의 화면 해상도와 CSS 뷰포트 크기, 기기 픽셀 비율(DPR)을 표로 정리했습니다. 반응형 웹 시안의 기준 너비와 브레이크포인트를 정할 때 바로 찾아보세요.",
     keywords: "아이폰 해상도, 아이폰 뷰포트, 갤럭시 해상도, 갤럭시 뷰포트, 아이패드 해상도, 모바일 해상도, 기기별 해상도, 뷰포트 크기, 반응형 브레이크포인트, 모니터 해상도 표, 모바일 화면 크기 px",
@@ -103,7 +104,7 @@ const c = {
     ],
   },
   en: {
-    title: "Device Screen Sizes | iPhone, Galaxy and iPad Viewport Sizes (CSS px)",
+    title: "Device Screen & Viewport Sizes (2026) | iPhone, Galaxy & iPad CSS px Chart",
     description:
       "Screen resolution, CSS viewport size and device pixel ratio (DPR) for iPhone, Samsung Galaxy, iPad and Pixel devices. Look up base widths and breakpoints for responsive design.",
     keywords: "iphone viewport size, iphone screen size css, galaxy viewport size, ipad viewport size, device viewport sizes, screen resolution chart, device pixel ratio, responsive breakpoints, mobile screen sizes",
@@ -153,7 +154,7 @@ const c = {
     ],
   },
   ja: {
-    title: "iPhone・スマホ画面サイズ一覧 | ビューポート・解像度・DPR（CSS px）",
+    title: "iPhone・スマホ画面サイズ一覧【2026最新】ビューポート・解像度・DPR（CSS px）",
     description:
       "iPhone・Galaxy・iPad・Pixelの画面解像度、CSSビューポートサイズ、デバイスピクセル比（DPR）を一覧表にまとめました。レスポンシブデザインの基準幅やブレークポイントを決めるときにすぐ確認できます。",
     keywords: "iPhone 画面サイズ 一覧, スマホ 画面サイズ 一覧, ビューポート サイズ, iPhone ビューポート, iPad 画面サイズ, Android 画面サイズ, 解像度 一覧, デバイスピクセル比, DPR, ブレークポイント 一般的, モニター 解像度 一覧",
@@ -287,6 +288,8 @@ const jsonLd = [
         {DEVICE_GROUPS.map((g) => <a class="chip" href={`#${g.id}`}>{g.title[lang]}</a>)}
       </div>
     </section>
+
+    <AdSlot slot="belowTool" lang={lang} />
 
     {
       DEVICE_GROUPS.map((g) => (

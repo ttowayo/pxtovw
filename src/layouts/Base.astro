@@ -1,6 +1,7 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import AdSlot from "../components/AdSlot.astro";
 import { LANGS, SITE_URL, type Alternate, type Lang } from "../data/site";
 import { asset } from "../lib/assets";
 import { alternatesOf } from "../lib/i18n";
@@ -97,6 +98,7 @@ const head = rawHead?.replace(/[ \t]*<link rel="alternate" hreflang="[^"]*" href
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title="PX to VW 변환기 RSS" href="/rss.xml" />
     <meta name="theme-color" content="#2563eb" />
     <meta name="naver-site-verification" content="20103ff533a39100e375ea8cc675b287b31cadb6" />
     <meta name="google-site-verification" content="vIfbWBh0H5UPBCqtAVVb7PiNFfPiswQ6N6SRisPMDTs" />
@@ -148,6 +150,7 @@ const head = rawHead?.replace(/[ \t]*<link rel="alternate" hreflang="[^"]*" href
       }
       <slot />
     </main>
+    {!noindex && <AdSlot slot="desktopSide" lang={lang} />}
     <Footer lang={lang} />
     <!-- Naver Analytics -->
     <script is:inline type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>

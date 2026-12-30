@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import AdSlot from "./AdSlot.astro";
 import { LANG_PREFIX, SITE_URL, type Lang } from "../data/site";
 import { fmt } from "../lib/vw";
 import { ptToPx, pxToPt } from "../lib/print";
@@ -263,6 +264,8 @@ const LABEL: Record<string, string> = { px: "px", pt: "pt", rem: "rem", pct: "%"
     </div>
     <div class="toast" id="pp-toast" role="status" data-label={c.copied}></div>
   </section>
+
+  <AdSlot slot="belowTool" lang={lang} />
 
   <div class="doc">
     <section class="card doc-block">
