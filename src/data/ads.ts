@@ -7,11 +7,11 @@ export const ADSENSE_CLIENT = "ca-pub-4275974341995601";
  */
 export const AD_SLOTS = {
   /** 도구 결과 바로 아래 (도구와 설명문 사이 · 수평 반응형 디스플레이 권장) */
-  belowTool: "",
+  belowTool: "8662245454",
   /** 가이드/참고표 본문 하단 (수평 반응형 또는 인아티클 권장) */
-  inArticle: "",
-  /** 데스크톱(1560px+) 우측 고정 사이드바 (160×600 수직 디스플레이 권장) */
-  desktopSide: "",
+  inArticle: "9578430820",
+  /** 데스크톱(1560px+) 우측 고정 사이드바 (수직 반응형 디스플레이 권장) */
+  desktopSide: "6376039642",
 } as const;
 
 export type AdSlotKey = keyof typeof AD_SLOTS;

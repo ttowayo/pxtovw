@@ -3,20 +3,20 @@ import { ADSENSE_CLIENT, AD_SLOTS, type AdSlotKey } from "../data/ads";
 import type { Lang } from "../data/site";
 
 interface Props {
-  slot: AdSlotKey;
+  name: AdSlotKey;
   lang?: Lang;
   format?: "auto" | "horizontal" | "vertical" | "fluid";
   className?: string;
 }
 
-const { slot, lang = "ko", format = slot === "desktopSide" ? "vertical" : "auto", className = "" } = Astro.props;
-const slotId = AD_SLOTS[slot];
+const { name, lang = "ko", format = name === "desktopSide" ? "vertical" : "auto", className = "" } = Astro.props;
+const slotId = AD_SLOTS[name];
 const adLabel = { ko: "광고", en: "Advertisement", ja: "広告" }[lang];
 ---
 
 {
   slotId && (
-    <aside class:list={["ad-slot", `ad-slot--${slot}`, className]} aria-label={adLabel}>
+    <aside class:list={["ad-slot", `ad-slot--${name}`, className]} aria-label={adLabel}>
       <span class="ad-slot-label">{adLabel}</span>
       <ins
         class="adsbygoogle"
@@ -24,11 +24,21 @@ const adLabel = { ko: "광고", en: "Advertisement", ja: "広告" }[lang];
         data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={slotId}
         data-ad-format={format}
-        data-full-width-responsive={slot === "desktopSide" ? "false" : "true"}
+        data-full-width-responsive={name === "desktopSide" ? "false" : "true"}
       />
-      <script is:inline>
-        (adsbygoogle = window.adsbygoogle || []).push({});
-      </script>
+      {
+        name === "desktopSide" ? (
+          <script is:inline>
+            if (window.matchMedia("(min-width: 1560px)").matches) {
+              (adsbygoogle = window.adsbygoogle || []).push({});
+            }
+          </script>
+        ) : (
+          <script is:inline>
+            (adsbygoogle = window.adsbygoogle || []).push({});
+          </script>
+        )
+      }
     </aside>
   )
 }

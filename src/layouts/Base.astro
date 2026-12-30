@@ -150,7 +150,7 @@ const head = rawHead?.replace(/[ \t]*<link rel="alternate" hreflang="[^"]*" href
       }
       <slot />
     </main>
-    {!noindex && <AdSlot slot="desktopSide" lang={lang} />}
+    {!noindex && <AdSlot name="desktopSide" lang={lang} />}
     <Footer lang={lang} />
     <!-- Naver Analytics -->
     <script is:inline type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
