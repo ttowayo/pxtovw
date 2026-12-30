@@ -287,7 +287,18 @@ const t = {
     if (saved.dec != null) decEl.value = String(saved.dec);
     const q = new URLSearchParams(location.search);
     if (q.get("base")) baseEl.value = q.get("base")!;
-    if (q.get("px")) inputs.px.value = q.get("px")!;
+    if (q.get("root")) rootEl.value = q.get("root")!;
+    if (q.get("parent")) parentEl.value = q.get("parent")!;
+    if (q.get("pw")) pwEl.value = q.get("pw")!;
+    if (q.get("dec") && /^[0-5]$/.test(q.get("dec")!)) decEl.value = q.get("dec")!;
+    for (const u of UNITS) {
+      const v = q.get(u);
+      if (v !== null && Number.isFinite(parseFloat(v))) {
+        inputs[u].value = v;
+        source = u;
+        break;
+      }
+    }
 
     const save = () => savePrefs(KEY, { base: baseEl.value, root: rootEl.value, parent: parentEl.value, pw: pwEl.value, dec: +decEl.value });
     const ctx = () => ({ base: num(baseEl) || 0, root: num(rootEl) || 0, parent: num(parentEl) || 0, pw: num(pwEl) || 0 });

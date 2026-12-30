@@ -245,6 +245,25 @@ const t = {
         if (v) tr.querySelectorAll("input").forEach((inp, j) => (inp.value = v[j] ?? inp.value));
       });
     }
+    // URL 쿼리 우선: ?min=16&max=32&minVp=360&maxVp=1440&root=16&unit=rem&dec=4
+    const q = new URLSearchParams(location.search);
+    for (const [el, k] of [
+      [minVpEl, "minVp"],
+      [maxVpEl, "maxVp"],
+      [minEl, "min"],
+      [maxEl, "max"],
+      [rootEl, "root"],
+    ] as const) {
+      const v = q.get(k);
+      if (v !== null && Number.isFinite(parseFloat(v))) el.value = v;
+    }
+    if (q.get("unit") === "px" || q.get("unit") === "rem") unit = q.get("unit") as "px" | "rem";
+    if (q.get("dec") && /^[2-4]$/.test(q.get("dec")!)) decEl.value = q.get("dec")!;
+    if (q.get("minVp") || q.get("maxVp")) {
+      const a = parseFloat(minVpEl.value);
+      const b = parseFloat(maxVpEl.value);
+      if (Number.isFinite(a) && Number.isFinite(b)) widthEl.value = String(Math.round((a + b) / 2));
+    }
 
     const scaleValues = () => [...rows.querySelectorAll("tr")].map((tr) => [...tr.querySelectorAll("input")].map((i) => i.value));
     const save = () =>

@@ -256,6 +256,7 @@ const usage = { ko: "사용", en: "Usage", ja: "使い方" }[lang];
     if (!fixed && saved.base) baseEl.value = saved.base;
     if (q.get("base")) baseEl.value = q.get("base")!;
     if (saved.dec != null) decEl.value = String(saved.dec);
+    if (q.get("dec") && /^[0-5]$/.test(q.get("dec")!)) decEl.value = q.get("dec")!;
     if (saved.unit != null) unitEl.checked = saved.unit;
     if (saved.round != null) roundEl.checked = saved.round;
     if (saved.keep1 != null) keep1El.checked = saved.keep1;
@@ -264,6 +265,7 @@ const usage = { ko: "사용", en: "Usage", ja: "使い方" }[lang];
     if (saved.dir) dir = saved.dir;
     if (saved.css) cssIn.value = saved.css;
     if (q.get("px")) pxEl.value = q.get("px")!;
+    if (q.get("vw")) vwEl.value = q.get("vw")!;
 
     const save = () => {
       try {
@@ -422,6 +424,7 @@ $design-width: ${b || 1920};
       const url = new URL(location.origin + location.pathname);
       url.searchParams.set("base", String(base()));
       if (pxEl.value) url.searchParams.set("px", pxEl.value);
+      if (vwEl.value) url.searchParams.set("vw", vwEl.value);
       copy(url.toString());
     });
 

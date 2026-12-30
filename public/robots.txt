@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# AI 검색·LLM 크롤러 명시 허용 (llms.txt는 /llms.txt)
+# AI 검색·LLM·에이전트 크롤러 명시 허용 (llms.txt는 /llms.txt, 전체 참조는 /llms-full.txt)
 User-agent: GPTBot
 Allow: /
 User-agent: OAI-SearchBot
@@ -10,11 +10,21 @@ User-agent: ChatGPT-User
 Allow: /
 User-agent: ClaudeBot
 Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
 User-agent: PerplexityBot
+Allow: /
+User-agent: Perplexity-User
 Allow: /
 User-agent: Google-Extended
 Allow: /
 User-agent: Applebot-Extended
+Allow: /
+User-agent: Meta-ExternalAgent
+Allow: /
+User-agent: Yeti
 Allow: /
 
 Sitemap: https://pxtovw.co.kr/sitemap.xml

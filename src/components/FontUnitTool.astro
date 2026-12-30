@@ -223,6 +223,14 @@ const sample = ".card {\n  font-size: 18px;\n  line-height: 28px;\n  padding: 24
     if (saved.only != null) onlyEl.checked = saved.only;
     if (saved.dir === "to" || saved.dir === "from") dir = saved.dir;
     if (saved.css) cssIn.value = saved.css;
+    // URL 쿼리 우선: ?px=24&root=16&dec=3 (base는 root 별칭, rem/em 역변환도 지원)
+    const q = new URLSearchParams(location.search);
+    const qRoot = q.get("root") ?? q.get("base");
+    if (qRoot && Number.isFinite(parseFloat(qRoot)) && parseFloat(qRoot) > 0) rootEl.value = qRoot;
+    if (q.get("dec") && /^[0-5]$/.test(q.get("dec")!)) decEl.value = q.get("dec")!;
+    if (q.get("px") && Number.isFinite(parseFloat(q.get("px")!))) pxEl.value = q.get("px")!;
+    const qUnit = q.get(unit);
+    if (qUnit && Number.isFinite(parseFloat(qUnit))) remEl.value = qUnit;
 
     const save = () =>
       savePrefs(KEY, {

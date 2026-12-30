@@ -193,6 +193,25 @@ const t = {
     const saved = loadPrefs(KEY);
     if (saved.rw) rwEl.value = saved.rw;
     if (saved.rh) rhEl.value = saved.rh;
+    // URL 쿼리 우선: ?ratio=16:9 또는 ?rw=16&rh=9&w=1920&h=1080&sw=1366&sh=768
+    const q = new URLSearchParams(location.search);
+    const qRatio = q.get("ratio");
+    if (qRatio && /^\d+(\.\d+)?[:/x×]\d+(\.\d+)?$/i.test(qRatio.trim())) {
+      const [a, b] = qRatio.trim().split(/[:/x×]/i);
+      rwEl.value = a;
+      rhEl.value = b;
+    }
+    for (const [el, k] of [
+      [rwEl, "rw"],
+      [rhEl, "rh"],
+      [wEl, "w"],
+      [hEl, "h"],
+      [swEl, "sw"],
+      [shEl, "sh"],
+    ] as const) {
+      const v = q.get(k);
+      if (v !== null && Number.isFinite(parseFloat(v)) && parseFloat(v) >= 0) el.value = v;
+    }
 
     const ratio = () => {
       const rw = num(rwEl);

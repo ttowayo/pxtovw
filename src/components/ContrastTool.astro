@@ -163,8 +163,10 @@ background-color: {BG};</pre>
 
     const KEY = "pxtovw.contrast";
     const saved = loadPrefs(KEY);
+    const q = new URLSearchParams(location.search);
     for (const k of ["fg", "bg"] as const) {
-      const rgb = typeof saved[k] === "string" ? parseHex(saved[k]) : null;
+      const raw = q.get(k) ?? (typeof saved[k] === "string" ? saved[k] : null);
+      const rgb = raw ? parseHex(raw) : null;
       if (rgb) colors[k] = rgb;
     }
 

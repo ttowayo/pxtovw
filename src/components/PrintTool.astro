@@ -314,7 +314,7 @@ const t = {
       fields[0].focus();
     });
 
-    // 주소의 ?px=1920, ?cm=21 같은 값으로 시작
+    // 주소의 ?px=1920, ?cm=21 및 가로×세로 ?w=3.5&h=4.5&unit=cm&dpi=300 지원
     for (const f of fields) {
       const q = query.get(f.dataset.unit!);
       if (q !== null && Number.isFinite(parseFloat(q))) {
@@ -323,6 +323,12 @@ const t = {
         break;
       }
     }
+    const qW = query.get("w");
+    const qH = query.get("h");
+    const qUnit = query.get("unit");
+    if (qW !== null && Number.isFinite(parseFloat(qW)) && parseFloat(qW) >= 0) swEl.value = qW;
+    if (qH !== null && Number.isFinite(parseFloat(qH)) && parseFloat(qH) >= 0) shEl.value = qH;
+    if (qUnit && ["px", "cm", "mm", "in"].includes(qUnit)) suEl.value = qUnit;
     render();
   }
 </script>
