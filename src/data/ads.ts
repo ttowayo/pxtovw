@@ -10,8 +10,8 @@ export const AD_SLOTS = {
   belowTool: "8662245454",
   /** 가이드/참고표 본문 하단 (수평 반응형 또는 인아티클 권장) */
   inArticle: "9578430820",
-  /** 데스크톱(1560px+) 우측 고정 사이드바 (수직 반응형 디스플레이 권장) */
-  desktopSide: "6376039642",
+  /** 데스크톱 우측 사이드바 — 자동 광고 사이드 레일과 중복되어 비활성화 */
+  desktopSide: "",
 } as const;
 
 export type AdSlotKey = keyof typeof AD_SLOTS;
